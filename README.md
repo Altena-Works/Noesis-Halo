@@ -21,17 +21,17 @@
   <a href="https://huggingface.co/4ltena/Muse-Glimmer-1.5-30B-INT4-noesis-halo">Muse-Glimmer 30B INT4</a>
 </p>
 
-任意の事前学習済み Hugging Face LLM に対し、**バックボーン重みを 0-bit 無改変**のまま **Strict Total-$O(1)$ メモリ（GPU VRAM 増分 `0 B`・Host RAM 増分 `0 B`・ディスク退避 `0 B`・1 ステップ検索計算量 $O(1)$）** を後付けする長文記憶アーキテクチャおよびツールキットです。
+任意の事前学習済み Hugging Face LLM に対し、**バックボーン重みを 0-bit 無改変**のまま **Strict Total-O(1) メモリ（GPU VRAM 増分 `0 B`・Host RAM 増分 `0 B`・ディスク退避 `0 B`・1 ステップ検索計算量 O(1)）** を後付けする長文記憶アーキテクチャおよびツールキットです。
 
 標準的な Decoder Transformer（Qwen2.5 / Llama / GPT-2 等）から、Hybrid SWA-Global・NoPE・Attention Softcap・GQA・30B INT4 Out-of-Core モデル（Gemma-3 / Qwen3.5 / LFM3 / Muse-Glimmer 30B 等）まで、モデルコードを改変せず読み取り専用フックと `Cache` インターフェースのみで動作します。
 
 - **技術レポート（詳細ベンチマーク・考察・Q&A, JA）**: [`docs/technical_report.md`](docs/technical_report.md)
-- **Strict Total-$O(1)$ 設計仕様書**: [`docs/strict_o1_total_memory_spec.md`](docs/strict_o1_total_memory_spec.md)
+- **Strict Total-O(1) 設計仕様書**: [`docs/strict_o1_total_memory_spec.md`](docs/strict_o1_total_memory_spec.md)
 - **C++17 ネイティブコア & `llama.cpp` 統合**: [`cpp/include/llama-noesis-halo.h`](cpp/include/llama-noesis-halo.h) / [`Altena-Works/llama.cpp-noesis`](https://github.com/Altena-Works/llama.cpp-noesis)
 - **30B INT4 後付けモデルバンドル**: [`4ltena/Muse-Glimmer-1.5-30B-INT4-noesis-halo`](https://huggingface.co/4ltena/Muse-Glimmer-1.5-30B-INT4-noesis-halo) *(`meta-models/Muse-Glimmer-1.5-30B-INT4` バックボーン 0-bit 無改変)*
 - **関連アーキテクチャ（Zero-KV ネイティブ事前学習）**: [`Altena-Works/Noesis`](https://github.com/Altena-Works/Noesis)
 
-> **ステータス（2026-12-25）**: 標準 Noesis-Halo（`O1-Std` / `TBCR_Base`）の Strict Total-$O(1)$ コア（`HostPyramidKV` + `BoundedIdentifierDict` + `EpisodeGistBank` + `TBCRStrictO1Controller`）、SafeTensors 直接統合、および外部依存ゼロの C++17 ネイティブ実装が完了しています。`Qwen2.5-1.5B`・`Qwen2.5-3B-Instruct`・`Muse-Glimmer-1.5-30B-INT4` における通常 LLM（`Full-KV` / `Bounded K=0`）との比較検証が完了しています（[§9 検証結果サマリー](#9-検証結果サマリー通常-llm-との比較) 参照）。なお、Blind LoCoMo 多セッション QA および自然文（非コード）敵対的棄権は既知の境界領域として引き続き改善中です。
+> **ステータス（2026-12-25）**: 標準 Noesis-Halo（`O1-Std` / `TBCR_Base`）の Strict Total-O(1) コア（`HostPyramidKV` + `BoundedIdentifierDict` + `EpisodeGistBank` + `TBCRStrictO1Controller`）、SafeTensors 直接統合、および外部依存ゼロの C++17 ネイティブ実装が完了しています。`Qwen2.5-1.5B`・`Qwen2.5-3B-Instruct`・`Muse-Glimmer-1.5-30B-INT4` における通常 LLM（`Full-KV` / `Bounded K=0`）との比較検証が完了しています（[§9 検証結果サマリー](#9-検証結果サマリー通常-llm-との比較) 参照）。なお、Blind LoCoMo 多セッション QA および自然文（非コード）敵対的棄権は既知の境界領域として引き続き改善中です。
 
 ![Noesis-Halo Architecture](docs/assets/architecture_noesis_halo_v2.png)
 
@@ -44,18 +44,18 @@ Noesis-Halo は、以下の 7 条件を全モデル・全評価で無例外に�
 | ID | 不変条件 | 厳密定義 |
 | :--- | :--- | :--- |
 | **INV-1** | **0-bit バックボーン凍結** | 元 LLM の全重みテンソルの SHA-256 が完全に不変。モデル本体へのモンキーパッチを行わず、フックと `Cache` API のみで介入する。 |
-| **INV-2** | **0-bit 短文完全同一** | 追い出し未発生区間（$T \le W$）では Recall・多重度マスク・補助経路を完全バイパスし、元モデルと `diff_bits == 0` で一致する。 |
-| **INV-3** | **0-bit ゼロ先読み因果性** | チャンク内位置 $t_0 + c$ のロジットが未来トークン $t_0 + c'$（$c' > c$）の摂動に対して `diff_bits == 0` で完全不変。 |
-| **INV-4** | **厳密 $O(1)$ GPU VRAM** | 初期化後、$T = 4\text{K} \to 64\text{K} \to 1\text{M}+$ にわたり永続 GPU バッファ増分が厳密 **`0 bytes`**。 |
-| **INV-5** | **厳密 $O(1)$ Host RAM & `0 B` ディスク** | 初期化時に全 Host 配列を固定確保し、増分 **`0 bytes`**・ディスク退避（SQLite 等）**`0 bytes`** を強制する。 |
-| **INV-6** | **厳密 $O(1)$ ステップ検索時間** | 走査上限を固定ブロック数 $N_{\text{tot}} = 2{,}048$・固定エピソード数 $N_{\text{ep}} = 256$ に制限し、検索遅延が $T$ に依存しない。 |
-| **INV-7** | **チャンク不変性 & `0%` Revoked 漏洩** | `R → M → L` 昇格とエピソード分割はストリーミングチャンク幅 $C \in \{1, 4, 16, 32\}$ に対してビット一致。`Revoked (11)` 記憶は全経路で $-\infty$ 遮断（漏洩 `0%`）。 |
+| **INV-2** | **0-bit 短文完全同一** | 追い出し未発生区間（ $`T \le W`$ ）では Recall・多重度マスク・補助経路を完全バイパスし、元モデルと `diff_bits == 0` で一致する。 |
+| **INV-3** | **0-bit ゼロ先読み因果性** | チャンク内位置 $`t_0 + c`$ のロジットが未来トークン $`t_0 + c'`$ （ $`c' > c`$ ）の摂動に対して `diff_bits == 0` で完全不変。 |
+| **INV-4** | **厳密 O(1) GPU VRAM** | 初期化後、 $`T = 4\text{K} \to 64\text{K} \to 1\text{M}+`$ にわたり永続 GPU バッファ増分が厳密 **`0 bytes`**。 |
+| **INV-5** | **厳密 O(1) Host RAM & `0 B` ディスク** | 初期化時に全 Host 配列を固定確保し、増分 **`0 bytes`**・ディスク退避（SQLite 等）**`0 bytes`** を強制する。 |
+| **INV-6** | **厳密 O(1) ステップ検索時間** | 走査上限を固定ブロック数 $`N_{\text{tot}} = 2{,}048`$ ・固定エピソード数 $`N_{\text{ep}} = 256`$ に制限し、検索遅延が $`T`$ に依存しない。 |
+| **INV-7** | **チャンク不変性 & `0%` Revoked 漏洩** | `R → M → L` 昇格とエピソード分割はストリーミングチャンク幅 $`C \in \{1, 4, 16, 32\}`$ に対してビット一致。`Revoked (11)` 記憶は全経路で $`-\infty`$ 遮断（漏洩 `0%`）。 |
 
 ---
 
 ## 2. 全体アーキテクチャ
 
-Noesis-Halo は、**「近い記憶は生 KV、遠い記憶ほど位相整合しつつ粗粒化し、固有名詞は固定辞書＋逐語保護枠へ、話題の流れと方向性はエピソード要約バンクへ分離し、境界コントローラで $O(1)$ 再構成する」** 5 層（Tier-0 〜 Tier-3）構成をとります。
+Noesis-Halo は、**「近い記憶は生 KV、遠い記憶ほど位相整合しつつ粗粒化し、固有名詞は固定辞書＋逐語保護枠へ、話題の流れと方向性はエピソード要約バンクへ分離し、境界コントローラで O(1) 再構成する」** 5 層（Tier-0 〜 Tier-3）構成をとります。
 
 ```mermaid
 flowchart TD
@@ -86,7 +86,7 @@ flowchart TD
 単一の `StrictO1PyramidConfig`（単一ロック設定 `W=1024, S=4, K=512`、棄権ゲート常時 ON）のまま、用途に応じて以下の 2 経路が自動で協調します。
 
 1. **連続ストリーム経路（CSR: Causal-Staircase Recall）**: 言語モデリング・連続生成時に稼働。ゼロ先読み階段マスクと 2 段階 Quest 上界により、短期〜中期の PPL をほぼ無劣化（`< +0.1%` 級）に保ちます。
-2. **境界再構成経路（Adaptive Per-Turn TBCR）**: ターン境界・質問境界で稼働。4 チャネル非対称 RRF（辞書・意味重心・Quest・エピソード Gist）と Dual Abstention Gate により、超長文から関連ブロックのみを $O(1)$ 時間で GPU Recall 枠へ復帰させます。
+2. **境界再構成経路（Adaptive Per-Turn TBCR）**: ターン境界・質問境界で稼働。4 チャネル非対称 RRF（辞書・意味重心・Quest・エピソード Gist）と Dual Abstention Gate により、超長文から関連ブロックのみを O(1) 時間で GPU Recall 枠へ復帰させます。
 
 ---
 
@@ -95,30 +95,30 @@ flowchart TD
 ### 3.1 Tier-0: GPU Working Desk（`StrictO1PyramidLayer`）
 実装: [`tbcr_o1_controller.py`](o1_engram_retrofit/cache/tbcr_o1_controller.py)
 
-- **固定レイアウト**: `[Sink(S=4) | Recall(K=512) | RecentRing(W=1024)]` を Global Attention 層（$L_g$ 層）のみに適用します。ネイティブの SWA / Linear / SSM 層は既に $O(1)$ のため無介入で透過します。
-- **共有スクラッチマスクによるゼロ重み改変 $+\log m_r$ 注入**:
-  - 初期化時に全層共有の固定 GPU バッファ 1 本（`[1, Hq_max, C_max, kv_max]`、約 `2〜3.6 MiB`、$L_g$ に比例しない）を確保します。
-  - Recall 枠に多重度 $m_r > 1$（Tier-M / Tier-L プロトタイプ）が含まれる場合のみ、`forward_pre_hook` で共有マスクを差し替え、直後の `Cache.update()` で有効位置にのみ `+\log m_r` を in-place 加算します。
+- **固定レイアウト**: `[Sink(S=4) | Recall(K=512) | RecentRing(W=1024)]` を Global Attention 層（ $`L_g`$ 層）のみに適用します。ネイティブの SWA / Linear / SSM 層は既に O(1) のため無介入で透過します。
+- **共有スクラッチマスクによるゼロ重み改変 $`+\log m_r`$ 注入**:
+  - 初期化時に全層共有の固定 GPU バッファ 1 本（`[1, Hq_max, C_max, kv_max]`、約 `2〜3.6 MiB`、 $`L_g`$ に比例しない）を確保します。
+  - Recall 枠に多重度 $`m_r > 1`$ （Tier-M / Tier-L プロトタイプ）が含まれる場合のみ、`forward_pre_hook` で共有マスクを差し替え、直後の `Cache.update()` で有効位置にのみ $`+\log m_r`$ を in-place 加算します。
   - `attention_mask` は Softcap 適用後・`softmax` 直前に加算されるため、Gemma-3 / Muse-Glimmer 等の Attention Softcap 付きモデルでも数学的に完全厳密です。
 
 ### 3.2 Tier-1: 階層曖昧化 KV ピラミッド（`HostPyramidKV`）
 実装: [`pyramid_kv.py`](o1_engram_retrofit/cache/pyramid_kv.py)
 
-全 Host 退避記憶を共通ブロック幅 $P = 16$ スロットの単一連続配列 `slot_id ∈ [0, N_tot - 1]` で管理します（標準プロファイル `O1-Std`: $N_{\text{tot}} = 2{,}048$ ブロック、`O1-Lite`: 半分の $1{,}024$ ブロック）。
+全 Host 退避記憶を共通ブロック幅 $`P = 16`$ スロットの単一連続配列 `slot_id ∈ [0, N_tot - 1]` で管理します（標準プロファイル `O1-Std`: $`N_{\text{tot}} = 2{,}048`$ ブロック、`O1-Lite`: 半分の $`1{,}024`$ ブロック）。
 
-| 層 | 固定ブロック数 | 圧縮率 | 1 ブロック構成（$P=16$ スロット） | 論理被覆幅 | 置換ポリシー |
+| 層 | 固定ブロック数 | 圧縮率 | 1 ブロック構成（ $`P=16`$ スロット） | 論理被覆幅 | 置換ポリシー |
 | :--- | :---: | :---: | :--- | :---: | :--- |
-| **Tier-R**（直近生退避） | `256` | `1×` | 生 INT8 KV `16` スロット（全 $m_s = 1$） | `4,096` tok | FIFO リング（溢れを Tier-M ステージへ） |
-| **Tier-M**（中距離曖昧化） | `512` | `4×` | 逐語アンカー `A_M=6` ($m=1$) + 位相整合プロトタイプ `B_M=10` ($\sum m = 58$) | `32,768` tok | FIFO リング（溢れを Tier-L ステージへ） |
-| **Tier-L**（長期粗ブロック） | `1,024` | `16×` | 逐語アンカー `A_L=4` ($m=1$) + 再統合プロトタイプ `B_L=12` ($\sum m = 252$) | `262,144+` tok | 優先度置換（Salience × Access × 2-bit 状態） |
-| **Tier-D**（辞書逐語保護） | `256` | `1×` | 識別子・訂正事実の逐語 INT8 KV `16`（全 $m_s = 1$） | 任意距離 ($T \to \infty$) | 2-bit 状態 + Salience/IDF 置換 |
+| **Tier-R**（直近生退避） | `256` | `1×` | 生 INT8 KV `16` スロット（全 $`m_s = 1`$ ） | `4,096` tok | FIFO リング（溢れを Tier-M ステージへ） |
+| **Tier-M**（中距離曖昧化） | `512` | `4×` | 逐語アンカー `A_M=6` ( $`m=1`$ ) + 位相整合プロトタイプ `B_M=10` ( $`\sum m = 58`$ ) | `32,768` tok | FIFO リング（溢れを Tier-L ステージへ） |
+| **Tier-L**（長期粗ブロック） | `1,024` | `16×` | 逐語アンカー `A_L=4` ( $`m=1`$ ) + 再統合プロトタイプ `B_L=12` ( $`\sum m = 252`$ ) | `262,144+` tok | 優先度置換（Salience × Access × 2-bit 状態） |
+| **Tier-D**（辞書逐語保護） | `256` | `1×` | 識別子・訂正事実の逐語 INT8 KV `16`（全 $`m_s = 1`$ ） | 任意距離 ( $`T \to \infty`$ ) | 2-bit 状態 + Salience/IDF 置換 |
 
 主な機構:
 - **KIVI スタイル混合 INT8 量子化**: Key はブロック内チャネル外れ値に強い **per-channel INT8**（`_quantize_int8_per_channel`）、Value は **per-token 対称 INT8**（`_quantize_int8_sym`）で格納。
-- **チャンクサイズ不変昇格**: 追い出しトークンがちょうど `16` 個揃うたびに Tier-R へ確定し、`4` R-ページで 1 M-ブロック、`4` M-ブロックで 1 L-マクロへ昇格するため、チャンクサイズ $C$ に依存せずビット一致します。
-- **全層同期 Salience 選定**: 識別子一致・正規化 IDF・70% 深度隠れ状態ノルム・Key ノルムの加重和で全層共通の重要度 $u_i$ を計算し、逐語アンカー（`A_M=6`, `A_L=4`）を決定的に保護します。
+- **チャンクサイズ不変昇格**: 追い出しトークンがちょうど `16` 個揃うたびに Tier-R へ確定し、`4` R-ページで 1 M-ブロック、`4` M-ブロックで 1 L-マクロへ昇格するため、チャンクサイズ $`C`$ に依存せずビット一致します。
+- **全層同期 Salience 選定**: 識別子一致・正規化 IDF・70% 深度隠れ状態ノルム・Key ノルムの加重和で全層共通の重要度 $`u_i`$ を計算し、逐語アンカー（`A_M=6`, `A_L=4`）を決定的に保護します。
 - **Phase-Aligned FP32 RoPE Coarsening & 多重度保存**:
-  背景サブグループ $C_c$ を代表位置 $p_c = \lfloor \sum m_i p_i / m_c \rceil$ へ厳密 FP32 相対回転 $\tilde{k}_i = R(p_c - p_i) k_i$ で位相整合した上で多重度加重平均し（NoPE 層は恒等）、Attention 時に $+\log m_c$ を加算して確率質量を保存します（常に $\sum_{s=0}^{15} m_{b,s} \in \{16, 64, 256\}$）。
+  背景サブグループ $`C_c`$ を代表位置 $`p_c = \lfloor \sum m_i p_i / m_c \rceil`$ へ厳密 FP32 相対回転 $`\tilde{k}_i = R(p_c - p_i) k_i`$ で位相整合した上で多重度加重平均し（NoPE 層は恒等）、Attention 時に $`+\log m_c`$ を加算して確率質量を保存します（常に $`\sum_{s=0}^{15} m_{b,s} \in \{16, 64, 256\}`$ ）。
 - **統合固定索引**: 全ブロックの Quest 包絡線（`p_kmin / p_kmax` fp16）および孤立／双方向補間済み意味重心（`sem_iso / sem_ctx` fp16）を事前確保配列へ in-place 更新します。
 
 ### 3.3 Tier-2: 純粋 RAM 完結・有界識別子辞書（`BoundedIdentifierDict`）
@@ -127,35 +127,35 @@ flowchart TD
 曖昧化（Tier-M / L）で薄れやすい固有名詞・コード・数値・日付・訂正事実を、補助 LLM なしで決定的に保持します。
 
 - **8-Way Set-Associative 固定ハッシュテーブル**: `2,048 sets × 8 ways = 16,384` キー × 最大 `8` 投稿（`disk_spill_enabled = False` をコード上で強制）。
-- **世代番号整合（$O(1)$ GC ゼロ無効化）**: ブロック $b$ が上書きされると `block_gen[b] += 1` されるだけで、辞書側の旧投稿は照合時の `post_gen != block_gen[b]` 判定により $O(1)$ で無効化されます。
-- **`Tier-D` 自動ピン留め**: ページ最大 Salience が閾値（既定 `pin_salience_thresh = 2.10`）を超えると、そのページの生 KV を `Tier-D` にもコピー保護し、背景ストリームが `1M` トークン以上流れても無劣化（$m=1$）で保持します。
+- **世代番号整合（O(1) GC ゼロ無効化）**: ブロック $`b`$ が上書きされると `block_gen[b] += 1` されるだけで、辞書側の旧投稿は照合時の `post_gen != block_gen[b]` 判定により O(1) で無効化されます。
+- **`Tier-D` 自動ピン留め**: ページ最大 Salience が閾値（既定 `pin_salience_thresh = 2.10`）を超えると、そのページの生 KV を `Tier-D` にもコピー保護し、背景ストリームが `1M` トークン以上流れても無劣化（ $`m=1`$ ）で保持します。
 - **2-bit 信念状態 & Active Revision / Revocation**:
   - `00 Empty` / `01 Active` / `10 Superseded` / `11 Revoked`
   - 同一エンティティの訂正マーカー（`updated / changed / revised / instead / 変更 / 修正 / 更新` 等）を検出すると旧 `Tier-D` ブロックへ自動で `Superseded` ペナルティを付与。
-  - 明示的 `revoke`（`11`）は不可逆であり、全検索経路で $-\infty$ 遮断されます。
+  - 明示的 `revoke`（`11`）は不可逆であり、全検索経路で $`-\infty`$ 遮断されます。
 
 ### 3.4 Tier-2.5: コンパクト話題・方向性要約バンク（`EpisodeGistBank` + `NeuralTopicGistEncoder`）
 実装: [`episode_gist.py`](o1_engram_retrofit/cache/episode_gist.py), [`gist_trainer.py`](o1_engram_retrofit/training/gist_trainer.py)
 
-TBCR の固有名詞コアを保ったまま、「何の話題について話しており、どこへ向かったか」という中規模（メソスケール）の文脈概要を $O(1)$ で保持する補助チャネル（Channel D）です。
+TBCR の固有名詞コアを保ったまま、「何の話題について話しており、どこへ向かったか」という中規模（メソスケール）の文脈概要を O(1) で保持する補助チャネル（Channel D）です。
 
 - **`EpisodeGistBank`（固定 `N_ep = 256` エピソード）**:
   - 確定した 16 トークンページ単位でオンライン因果的に話題境界（コサイン類似度 `< 0.30`、構造ヘッダ、または最大 `12` ページ上限）を検出し、チャンク不変にエピソードを区切ります。
   - 各エピソードに重心 `ep_gist_vec`・冒頭 `ep_head_vec`・末尾 `ep_tail_vec`・**推移方向 `ep_dir_vec = normalize(tail - head)`** に加え、上位 `16` 語の機械的語幹スケッチと `4` 個の時間アンカー（年月）を固定配列で保持します。
 - **`NeuralTopicGistEncoder`（オプション・既定 ON、約 `0.5M〜0.7M` パラメータ）**:
   - 既存の汎用埋め込みモデル（BGE / E5 / SBERT 等）と異なり、生テキストを外部エンコーダで再計算せず、**本体 LLM の 70% 深度隠れ状態**をそのまま流用します。
-  - 構造: 背景平均除去 $x = h - \mu_{\text{bg}}$ → 閉形式の**スペクトル白色化射影** $W_{\text{whiten}} \in \mathbb{R}^{256 \times D}$（All-but-the-Top + べき乗則により構文・位置の異方性ノイズを除去）→ **ゼロ初期化低ランク残差** $B(\mathrm{SiLU}(A x))$（`rank = 64`、最悪でも解析的白色化と同等以上を構造保証）→ $L_2$ 単位球正規化。
+  - 構造: 背景平均除去 $`x = h - \mu_{\text{bg}}`$ → 閉形式の**スペクトル白色化射影** $`W_{\text{whiten}} \in \mathbb{R}^{256 \times D}`$ （All-but-the-Top + べき乗則により構文・位置の異方性ノイズを除去）→ **ゼロ初期化低ランク残差** $`B(\mathrm{SiLU}(A x))`$ （`rank = 64`、最悪でも解析的白色化と同等以上を構造保証）→ $`L_2`$ 単位球正規化。
   - **厳格な非汚染学習（Anti-Benchmaxing）**: 一般テキスト（WikiText-2 `train` / `validation`）のみを使用し、同一段落の前半↔後半対照学習で数秒（`2〜3 s`）で完結します。LongMemEval / LoCoMo 等の対話・QA ベンチマークデータは一切使用しません。
   - エンコーダ未装着時は自動的にパラメータゼロの機械的 + Salience 加重 Gist にフォールバックします。
 
 ### 3.5 Tier-3: 適応境界再構成コントローラ（`TBCRStrictO1Controller`）
 実装: [`tbcr_o1_controller.py`](o1_engram_retrofit/cache/tbcr_o1_controller.py)
 
-クエリ／ターン境界で、有効かつ非 `Revoked` なブロック集合（最大 `2,048` ブロック）に対し以下を $O(1)$ 時間で実行します。
+クエリ／ターン境界で、有効かつ非 `Revoked` なブロック集合（最大 `2,048` ブロック）に対し以下を O(1) 時間で実行します。
 
 1. **4 チャネル非対称 RRF + Gram-Schmidt 直交残差拡張 + Per-Turn Continuity**:
    - **Channel A（Lexical）**: `BoundedIdentifierDict` の特異度加重 BM25 + Bigram（重み `1.1`）
-   - **Channel B（Semantic + Gram-Schmidt）**: 双方向隣接補間済み意味重心 `SemCtx`（$\gamma_{\text{prev}}=0.25, \gamma_{\text{next}}=0.15$、重み `1.4`）＋ 上位 2 アンカーへの直交射影残差 $q_\perp$ による最大 `10` 件の多ホップ・言い換えブリッジ抽出
+   - **Channel B（Semantic + Gram-Schmidt）**: 双方向隣接補間済み意味重心 `SemCtx`（ $`\gamma_{\text{prev}} = 0.25,\; \gamma_{\text{next}} = 0.15`$ 、重み `1.4`）＋ 上位 2 アンカーへの直交射影残差 $`q_\perp`$ による最大 `10` 件の多ホップ・言い換えブリッジ抽出
    - **Channel C（Quest Attention 上界）**: 最終 Global 層の Quest 上界スコア（重み `0.8`）
    - **Channel D（Episode / Topic-Direction Gist）**: `EpisodeGistBank` による重心・末尾・推移方向＋語幹・日付一致スコア（重み `1.3`）
    - 指示語やフォローアップ質問では前ターンの EMA 文脈を引き継ぐ Per-Turn Continuity を適用。
@@ -163,21 +163,21 @@ TBCR の固有名詞コアを保ったまま、「何の話題について話し
    - 同一論理ページが複数層に存在する場合は常に細かい層（`Tier-D > Tier-R > Tier-M > Tier-L`）を採用し二重計上を防止。
    - 高特異度コード・複合識別子を含むクエリに対して不一致候補へ Soft-ID ペナルティを適用し、`Superseded` ブロックを減衰、`Revoked` は完全除外。
 3. **常時 ON Dual Abstention Gate（誤記憶混入防止）**:
-   - **Relevance Floor**: 絶対証拠スコアが $\tau_{\text{rel}} = 0.18$ 未満かつ希少識別子一致ゼロなら棄権。
-   - **反事実スワップマージン $\Lambda_{\text{swap}}$**: クエリ中の固有エンティティを候補内の別エンティティへ置換した反事実スコア $S_{\text{alt}}^*$ との差が閾値を下回る場合、別エンティティ記憶の誤帰属と判定して過去想起を棄権。
+   - **Relevance Floor**: 絶対証拠スコアが $`\tau_{\text{rel}} = 0.18`$ 未満かつ希少識別子一致ゼロなら棄権。
+   - **反事実スワップマージン $`\Lambda_{\text{swap}}`$**: クエリ中の固有エンティティを候補内の別エンティティへ置換した反事実スコア $`S_{\text{alt}}^*`$ との差が閾値を下回る場合、別エンティティ記憶の誤帰属と判定して過去想起を棄権。
 4. **Score-Variance 適応枠配分 + 時間分散 MMR**:
-   - **Peaked**（単一針・固有事実: $\Delta_5 \ge 0.18$ かつトップ確信度 $\ge 0.45$）: `K_blk = 8`（`128` スロット）に絞り局所隣接 `±1` を補完。
-   - **Flat-Hybrid**（多ホップ・要約・対話）: `K_blk = 24`（`384` スロット）を確保し、時間分散ペナルティ付き MMR（$\eta_{\text{time}} = 0.35$）で複数時期から収集。
+   - **Peaked**（単一針・固有事実: $`\Delta_5 \ge 0.18`$ かつトップ確信度 $`\ge 0.45`$ ）: `K_blk = 8`（`128` スロット）に絞り局所隣接 `±1` を補完。
+   - **Flat-Hybrid**（多ホップ・要約・対話）: `K_blk = 24`（`384` スロット）を確保し、時間分散ペナルティ付き MMR（ $`\eta_{\text{time}} = 0.35`$ ）で複数時期から収集。
 5. **Span-Aware Contiguous-Run FP32 RoPE Rephasing**:
    - 現在位置との距離が `rephase_recall_beyond`（既定 `16,384`、NoPE モデルは無効）を超える Recall スロット群に対し、連続ランの相対位置間隔を保ったまま FP32 厳密回転で作業窓直前へ再位相化します。
 
 ---
 
-## 4. メモリ予算（$T \to \infty$ 完全固定）
+## 4. メモリ予算（T → ∞ 完全固定）
 
-`O1-Std` プロファイル（$P=16, N_{\text{tot}}=2{,}048, V_{\text{dict}}=16{,}384, N_{\text{ep}}=256$）における永続メモリ上限です。$T = 64\text{K} \to 1\text{M} \to 1\text{B}$ へ伸長しても増分は **`0 B`** です（`O1-Lite` では Host ピラミッドが半分になります）。
+`O1-Std` プロファイル（ $`P = 16,\; N_{\text{tot}} = 2{,}048,\; V_{\text{dict}} = 16{,}384,\; N_{\text{ep}} = 256`$ ）における永続メモリ上限です。 $`T = 64\text{K} \to 1\text{M} \to 1\text{B}`$ へ伸長しても増分は **`0 B`** です（`O1-Lite` では Host ピラミッドが半分になります）。
 
-| モデル | $L_g / H_{kv} / D_h / D$ | 固定 GPU VRAM（KV + 共有マスク） | 固定 Host RAM（`O1-Std` 実測/設計） | 旧 $O(T)$ 実装（@1M 参考） |
+| モデル | $`L_g / H_{kv} / D_h / D`$ | 固定 GPU VRAM（KV + 共有マスク） | 固定 Host RAM（`O1-Std` 実測/設計） | 旧 O(T) 実装（@1M 参考） |
 | :--- | :--- | :---: | :---: | :---: |
 | **`Qwen2.5-1.5B`** | `28 / 2 / 128 / 1536` | `48.0 MiB` | `548.0 MiB` | ~28 GiB |
 | **`Qwen2.5-3B-Instruct`** | `36 / 2 / 128 / 2048` | `61.9 MiB` | `704.2 MiB` | ~36 GiB |
@@ -209,8 +209,8 @@ TBCR の固有名詞コアを保ったまま、「何の話題について話し
 2. **`unified`**: 統合アダプタファイル `noesis_halo.safetensors` へ格納。
 3. **`standalone`**: 専用ファイル `noesis_halo_gist.safetensors` へ格納。
 
-### $O(1)$ 自動ロード優先順位（`load_gist_from_bundle_dir`）
-`safe_open` のヘッダインデックスを使い、巨大なベース重みを読み込まず対象 4〜5 テンソルのみを $O(1)$ シーク読込します。
+### O(1) 自動ロード優先順位（`load_gist_from_bundle_dir`）
+`safe_open` のヘッダインデックスを使い、巨大なベース重みを読み込まず対象 4〜5 テンソルのみを O(1) シーク読込します。
 1. `model.safetensors.index.json`
 2. 単一 `model.safetensors`
 3. 統合 `noesis_halo.safetensors`
@@ -220,10 +220,10 @@ TBCR の固有名詞コアを保ったまま、「何の話題について話し
 
 ## 6. ネイティブ C++17 実装（`cpp/` & `llama.cpp-noesis` 連携）
 
-Python 実装と数理・不変条件を完全同期した外部依存ゼロの C++17 コアを [`cpp/include/llama-noesis-halo.h`](cpp/include/llama-noesis-halo.h)・[`cpp/src/llama-noesis-halo.cpp`](cpp/src/llama-noesis-halo.cpp)・[`cpp/tests/test-noesis-halo.cpp`](cpp/tests/test-noesis-halo.cpp) に同梱しており、[`Altena-Works/llama.cpp-noesis`](https://github.com/Altena-Works/llama.cpp-noesis) にも統合されています。
+Python 実装と数理・不変条件を完全同期した外部依存ゼロの C++17 コアを [`cpp/include/llama-noesis-halo.h`](cpp/include/llama-noesis-halo.h)・[`cpp/src/llama-noesis-halo.cpp`](cpp/src/llama-noesis-halo.cpp)・[`cpp/tests/test-noesis-halo.cpp`](cpp/tests/test-noesis-halo.cpp) に同梱しており、[`Altena-Works/llama.cpp-noesis`](https://github.com/Altena-Works/llama.cpp-noesis) にも統合されています（Python / PyTorch 推論だけで完結する場合は `llama.cpp-noesis` は不要です）。
 
-- **実装コンポーネント**: `HostPyramidKV`（`R/M/L/D` + Phase-Aligned FP32 RoPE Coarsening + `+\log m_r` マスク注入）、8-Way `BoundedIdentifierDict`、`EpisodeGistBank`、Adaptive Per-Turn TBCR 6 ステップルーター、不可逆 `llama_noesis_halo_revoke()`。
-- **ゼロ依存 SafeTensors $O(1)$ シークローダー**:
+- **実装コンポーネント**: `HostPyramidKV`（`R/M/L/D` + Phase-Aligned FP32 RoPE Coarsening + $`+\log m_r`$ マスク注入）、8-Way `BoundedIdentifierDict`、`EpisodeGistBank`、Adaptive Per-Turn TBCR 6 ステップルーター、不可逆 `llama_noesis_halo_revoke()`。
+- **ゼロ依存 SafeTensors O(1) シークローダー**:
   - `llama_noesis_halo_load_gist_safetensors(ctx, path)` が `model.safetensors` / `model.safetensors.index.json` / `noesis_halo.safetensors` / `noesis_halo_gist.safetensors`（`F32` / `F16` / `BF16`、prefix 有無両対応）を外部ライブラリなしで直接シーク読込します。
   - 実機計測: `2,946.4 MiB` の実 `Qwen2.5-1.5B` `model.safetensors` から **`1.07 ms`** で読込完了、Python↔C++ 射影最大絶対誤差 **`3.28e-7`**（`Qwen2.5-3B`: `1.36 ms`, `3.13e-7`）。
   - `-O2 -Wall -Wextra -Werror` で警告ゼロ・全単体テスト PASS（Host 増分 `0 B`、チャンク不変、ゼロ固有名詞エピソード想起、SafeTensors ローダー）。
@@ -348,13 +348,13 @@ Noesis-Halo/
 
 ## 9. 検証結果サマリー（通常 LLM との比較）
 
-以下はすべて単一の 16 GB GPU（RTX 5070 Ti）上で計測した、**標準 Noesis-Halo（`O1-Std` / `TBCR_Base`、単一ロック設定 `W=1024, S=4, K=512`・棄権常時 ON）** と **通常 LLM（`Full-KV` $O(T)$ / `Bounded K=0`）** の直接比較結果です。詳細な計測条件・考察・Q&A は [`docs/technical_report.md`](docs/technical_report.md) を参照してください。
+以下はすべて単一の 16 GB GPU（RTX 5070 Ti）上で計測した、**標準 Noesis-Halo（`O1-Std` / `TBCR_Base`、単一ロック設定 `W=1024, S=4, K=512`・棄権常時 ON）** と **通常 LLM（`Full-KV` O(T) / `Bounded K=0`）** の直接比較結果です。詳細な計測条件・考察・Q&A は [`docs/technical_report.md`](docs/technical_report.md) を参照してください。
 
 ### 確定済み検証ゲート（G5-0〜G5-3・G5-D・対称 Chat-Lane）
 
 | 検証ゲート | 判定 | 主な実測値 |
 | :--- | :---: | :--- |
-| **G5-0: 厳密 Total-$O(1)$ & 数理不変条件** | **PASS** | `4K → 1M` GPU/Host/Disk 増分 **`0 B`**、RSS 差 **`+0.50 MiB`**、遅延比 `1M/64K = 0.471×`、`+\log m_r` SDPA 誤差 `1.43e-6`（Softcap `1.55e-6`）、`C=1/16/32` ビット一致、RoPE 位相整合 `1.000 vs 0.845`、短文・ゼロ先読み・バックボーン `0-bit` 不変、Revoked 漏洩 `0%` |
+| **G5-0: 厳密 Total-O(1) & 数理不変条件** | **PASS** | `4K → 1M` GPU/Host/Disk 増分 **`0 B`**、RSS 差 **`+0.50 MiB`**、遅延比 `1M/64K = 0.471×`、 $`+\log m_r`$ SDPA 誤差 `1.43e-6`（Softcap `1.55e-6`）、`C=1/16/32` ビット一致、RoPE 位相整合 `1.000 vs 0.845`、短文・ゼロ先読み・バックボーン `0-bit` 不変、Revoked 漏洩 `0%` |
 | **G5-1: WikiText-2 PPL & 強制 Tier-M 粗視化** | **3B PASS / 1.5B 微超過** | `Qwen2.5-3B`（GPU `61.9M`/Host `704.2M`）: `T=2048` **`-0.081%`**, `T=4096` **`+0.050%`**, 強制 Tier-M **`+0.652%`** << `Bounded K=0` `+3.449%`（誤差 `-81%`）。`Qwen2.5-1.5B`（GPU `48.0M`/Host `548.0M`）: `T=2048` **`-0.013%`**, `T=4096` `+0.104%`（`+0.100%` 基準を `+0.004pt` 超過、`late +0.041%`）, 強制 Tier-M **`+0.495%`** << `Bounded K=0` `+3.117%`（誤差 `-84%`） |
 | **G5-2: 64K & 1M 精密想起・敵対的棄権** | **高達成（2 例外あり）** | `3B 64K`・`1.5B 1M` は全項目 100% PASS。全 4 ラン合計: S-NIAH `19/20`（`3B 1M sniah_02` で 1 桁ズレ `482→488`）、Multi-Needle **`12/12`**、Active Revision `3/4`（`1.5B 64K` のみ `0/1`・旧値漏洩 `0`）、Paraphrased QA **`4/4`**、敵対的棄権 **`16/16`**（漏洩 `0`）、GPU/Host 増分 **`0 B`** |
 | **G5-3: `Muse-Glimmer-1.5-30B-INT4` 全検証** | **PASS** | 全不変条件 PASS（`0-bit` 短文・ゼロ先読み、GPU/Host 増分 `0 B`）。PPL: `T=2048` **`-0.021%`**（`C=8`）/ **`+0.011%`**（`C=4`、GPU `101.2M`/Host `312.9M`）；`T=4096` **`+0.044%`**・強制 Tier-M **`+0.617%`** vs `Bounded K=0` `+2.332%`。**64K 精密想起 全項目 PASS**（S-NIAH `5/5`, Multi `3/3`, Active Revision `1/1`, Paraphrase `1/1`, 敵対的棄権 `4/4`, `223.0 tok/s`, Host `300.4M`, `Δ=0 B`） |
@@ -371,8 +371,8 @@ Noesis-Halo/
 
 ## 10. 理論的限界と既知の制約
 
-1. **情報理論的容量上限（鳩の巣原理）**: 厳密 Total-$O(1)$ のため、1 ストリーム内に `N_D = 256` 件を大きく超える独立ランダム識別子が同時投入されると、優先度の低い旧識別子は `Tier-D` から淘汰されます（`Tier-L` 逐語アンカーが第二防衛線となり、想起不能時は Dual Abstention Gate が捏造を抑制します）。
-2. **遠距離背景の細部文体曖昧化**: `Tier-M`（`4×`）および `Tier-L`（`16×`）の背景スロットは位相整合プロトタイプへ統合されるため、背景箇所の一字一句の再現性は生 KV より緩やかに低下します（`Phase-Aligned RoPE + \log m_r` により大意と Attention 分母バランスを保存します）。
+1. **情報理論的容量上限（鳩の巣原理）**: 厳密 Total-O(1) のため、1 ストリーム内に `N_D = 256` 件を大きく超える独立ランダム識別子が同時投入されると、優先度の低い旧識別子は `Tier-D` から淘汰されます（`Tier-L` 逐語アンカーが第二防衛線となり、想起不能時は Dual Abstention Gate が捏造を抑制します）。
+2. **遠距離背景の細部文体曖昧化**: `Tier-M`（`4×`）および `Tier-L`（`16×`）の背景スロットは位相整合プロトタイプへ統合されるため、背景箇所の一字一句の再現性は生 KV より緩やかに低下します（Phase-Aligned RoPE + $`\log m_r`$ により大意と Attention 分母バランスを保存します）。
 3. **`NeuralTopicGistEncoder` のバックボーン依存性**: 各バックボーン固有の 70% 深度隠れ空間に紐づくため、別モデルへ直接流用はできません（ただし一般テキスト WikiText-2 からの閉形式白色化＋軽量残差学習は数秒で完結します）。
 
 ---
