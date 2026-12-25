@@ -1,0 +1,38 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+.pytest_cache/
+
+# Model weights, caches, and large local artifacts
+models/
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.gguf
+*.onnx
+backups/
+data/
+results/*.log
+results/*.json
+
+# C++ build artifacts
+*.o
+*.obj
+*.exe
+*.dll
+*.so
+*.dylib
+cmake-build-*/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

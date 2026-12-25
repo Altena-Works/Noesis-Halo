@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "noesis-halo"
+version = "2.3.0-dev0"
+description = "Noesis-Halo: Strict Total-O(1) KV-Cache & Hierarchical Memory Architecture for Frozen Pretrained LLMs"
+readme = "README.md"
+license = "LicenseRef-MITNC-1.0"
+license-files = ["LICENSE", "NOTICE"]
+authors = [{ name = "Altena Works" }]
+requires-python = ">=3.10"
+dependencies = [
+    "torch>=2.5.0",
+    "transformers>=5.0.0",
+    "numpy>=1.24.0",
+    "safetensors>=0.4.0",
+]
+
+[project.optional-dependencies]
+eval = ["datasets", "huggingface_hub", "matplotlib", "cairosvg"]
+dev = ["pytest"]
+
+[project.urls]
+Homepage = "https://github.com/Altena-Works/Noesis-Halo"
+Repository = "https://github.com/Altena-Works/Noesis-Halo"
+"Pretrained Bundle (30B INT4)" = "https://huggingface.co/4ltena/Muse-Glimmer-1.5-30B-INT4-noesis-halo"
+"C++ Engine (llama.cpp-noesis)" = "https://github.com/Altena-Works/llama.cpp-noesis"
+
+[project.scripts]
+noesis-halo = "o1_engram_retrofit.cli:main"
+o1-retrofit = "o1_engram_retrofit.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["o1_engram_retrofit*"]
