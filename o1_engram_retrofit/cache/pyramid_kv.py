@@ -52,7 +52,7 @@ TIER_D: int = 3
 
 @dataclass(frozen=True)
 class StrictO1PyramidConfig:
-    """Configuration for Strict Total-O(1) Memory Architecture (`Noesis-Halo v2 / Gate 5`)."""
+    """Configuration for Strict Total-O(1) Memory Architecture (`Noesis-Halo v1 / Gate 5`)."""
 
     # Tier-0 GPU working window
     window_size: int = 1024

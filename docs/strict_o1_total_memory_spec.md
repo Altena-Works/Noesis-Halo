@@ -1,4 +1,4 @@
-# Strict Total-O(1) Memory Architecture Specification (`Noesis-Halo v2 / Gate 5`)
+# Strict Total-O(1) Memory Architecture Specification (`Noesis-Halo v1 / Gate 5`)
 
 **文書ID**: `SPEC-O1-TOTAL-V2`
 **対象リポジトリ**: `Altena-Works/Noesis-Halo`

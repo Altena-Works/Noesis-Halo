@@ -1,7 +1,7 @@
 <h1 align="center">Noesis-Halo</h1>
 
 <p align="center">
-  <img alt="Version v2.3.0-dev0" src="https://img.shields.io/badge/version-v2.3.0--dev0-35505B?style=for-the-badge&labelColor=182D36">
+  <img alt="Version v1" src="https://img.shields.io/badge/version-v1-35505B?style=for-the-badge&labelColor=182D36">
   <img alt="Python 3.10+" src="https://img.shields.io/badge/Python-3.10%2B-35505B?style=for-the-badge&labelColor=182D36&logo=python&logoColor=white">
   <img alt="C++17 Zero-Dep" src="https://img.shields.io/badge/C%2B%2B17-Zero--Dep-35505B?style=for-the-badge&labelColor=182D36&logo=cplusplus&logoColor=white">
   <img alt="Memory Strict Total-O(1)" src="https://img.shields.io/badge/Memory-Strict_Total--O(1)-35505B?style=for-the-badge&labelColor=182D36">
@@ -31,7 +31,7 @@
 - **30B INT4 後付けモデルバンドル**: [`4ltena/Muse-Glimmer-1.5-30B-INT4-noesis-halo`](https://huggingface.co/4ltena/Muse-Glimmer-1.5-30B-INT4-noesis-halo) *(`meta-models/Muse-Glimmer-1.5-30B-INT4` バックボーン 0-bit 無改変)*
 - **関連アーキテクチャ（Zero-KV ネイティブ事前学習）**: [`Altena-Works/Noesis`](https://github.com/Altena-Works/Noesis)
 
-> **ステータス（2026-12-25）**: 標準 Noesis-Halo（`O1-Std` / `TBCR_Base`）の Strict Total-O(1) コア（`HostPyramidKV` + `BoundedIdentifierDict` + `EpisodeGistBank` + `TBCRStrictO1Controller`）、SafeTensors 直接統合、および外部依存ゼロの C++17 ネイティブ実装が完了しています。`Qwen2.5-1.5B`・`Qwen2.5-3B-Instruct`・`Muse-Glimmer-1.5-30B-INT4` における通常 LLM（`Full-KV` / `Bounded K=0`）との比較検証が完了しています（[§9 検証結果サマリー](#9-検証結果サマリー通常-llm-との比較) 参照）。なお、Blind LoCoMo 多セッション QA および自然文（非コード）敵対的棄権は既知の境界領域として引き続き改善中です。
+> **ステータス（2026-12-25 / Noesis-Halo v1）**: Noesis-Halo v1（`O1-Std` / `TBCR_Base`）の Strict Total-O(1) コア（`HostPyramidKV` + `BoundedIdentifierDict` + `EpisodeGistBank` + `TBCRStrictO1Controller`）、SafeTensors 直接統合、および外部依存ゼロの C++17 ネイティブ実装が完了しています。`Qwen2.5-1.5B`・`Qwen2.5-3B-Instruct`・`Muse-Glimmer-1.5-30B-INT4` における通常 LLM（`Full-KV` / `Bounded K=0`）との比較検証が完了しています（[§9 検証結果サマリー](#9-検証結果サマリー通常-llm-との比較) 参照）。なお、Blind LoCoMo 多セッション QA および自然文（非コード）敵対的棄権は既知の境界領域として引き続き改善中です。
 
 ![Noesis-Halo Architecture](docs/assets/architecture_noesis_halo_v2.png)
 

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "noesis-halo"
-version = "2.3.0-dev0"
+version = "1.0.0"
 description = "Noesis-Halo: Strict Total-O(1) KV-Cache & Hierarchical Memory Architecture for Frozen Pretrained LLMs"
 readme = "README.md"
 license = "LicenseRef-MITNC-1.0"

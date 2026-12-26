@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LicenseRef-MITNC-1.0
 // Copyright (c) 2026 Altena Works
-// test-noesis-halo.cpp — Native C++17 Verification Suite for Noesis-Halo v2 Strict Total-O(1)
+// test-noesis-halo.cpp — Native C++17 Verification Suite for Noesis-Halo v1 Strict Total-O(1)
 // Verifies:
 //   1. Strict O(1) Host RAM (0 B growth across 4K -> 64K -> 256K tokens, Tier-R/M/L/D active)
 //   2. Chunk-size invariance (C=1 vs C=16 vs C=32 identical metrics, tiers, and invariants)
