@@ -82,28 +82,6 @@ def badge(cx: float, cy: float, w: float, h: float, text: str, tone: str, stroke
     ]
 
 
-def icon_badge(cx: float, cy: float, w: float, h: float, kind: str, stroke: str | None = None) -> list[str]:
-    """Render a crisp vector checkmark (ok) or cross (err) badge for recall outcomes."""
-    if kind == "check":
-        bg, fg = SAGE_BG, SAGE
-        icon = (
-            f'<path d="M {cx - 4.4:.1f} {cy + 0.2:.1f} L {cx - 1.2:.1f} {cy + 3.4:.1f} L {cx + 4.8:.1f} {cy - 3.4:.1f}" '
-            f'fill="none" stroke="{fg}" stroke-width="1.9" stroke-linecap="square" stroke-linejoin="miter"/>'
-        )
-    else:
-        bg, fg = ORANGE_BG, ORANGE
-        icon = (
-            f'<path d="M {cx - 3.6:.1f} {cy - 3.6:.1f} L {cx + 3.6:.1f} {cy + 3.6:.1f} '
-            f'M {cx + 3.6:.1f} {cy - 3.6:.1f} L {cx - 3.6:.1f} {cy + 3.6:.1f}" '
-            f'fill="none" stroke="{fg}" stroke-width="1.9" stroke-linecap="square"/>'
-        )
-    st_attr = f' stroke="{stroke}" stroke-width="1"' if stroke else ""
-    return [
-        f'<rect x="{cx - w / 2:.1f}" y="{cy - h / 2:.1f}" width="{w:.1f}" height="{h:.1f}" rx="0" fill="{bg}"{st_attr}/>',
-        icon,
-    ]
-
-
 def short_model_name(full: str) -> tuple[str, str]:
     mapping = {
         "Qwen/Qwen2.5-0.5B": ("Qwen2.5-0.5B", "Base · Dense"),
@@ -310,17 +288,17 @@ def build_svg(prog: dict, g50: dict) -> str:
 
     # Inline badge legend right below Panel 02 header
     ly2 = p2y + 54
-    s.extend(icon_badge(p2x + 30, ly2, 26, 15, "check"))
-    s.append(f'<text x="{p2x + 49}" y="{ly2 + 3.2}" font-family="{FONT_SANS}" font-size="9.0" fill="{INK}">Correct Recall</text>')
+    s.extend(badge(p2x + 34, ly2, 36, 15, "PASS", "pass"))
+    s.append(f'<text x="{p2x + 58}" y="{ly2 + 3.2}" font-family="{FONT_SANS}" font-size="9.0" fill="{INK}">Correct Recall</text>')
 
-    s.extend(icon_badge(p2x + 150, ly2, 26, 15, "cross"))
-    s.append(f'<text x="{p2x + 169}" y="{ly2 + 3.2}" font-family="{FONT_SANS}" font-size="9.0" fill="{INK}">Wrong Answer</text>')
+    s.extend(badge(p2x + 160, ly2, 36, 15, "MISS", "warn"))
+    s.append(f'<text x="{p2x + 184}" y="{ly2 + 3.2}" font-family="{FONT_SANS}" font-size="9.0" fill="{INK}">Wrong Answer</text>')
 
     s.extend(badge(p2x + 278, ly2, 36, 15, "SAFE", "info"))
     s.append(f'<text x="{p2x + 302}" y="{ly2 + 3.2}" font-family="{FONT_SANS}" font-size="9.0" fill="{INK}">No Leak / Abstained (Adversarial)</text>')
 
-    s.extend(badge(p2x + 506, ly2, 36, 15, "LEAK", "warn"))
-    s.append(f'<text x="{p2x + 530}" y="{ly2 + 3.2}" font-family="{FONT_SANS}" font-size="9.0" fill="{INK}">Hallucinated / Wrong Speaker</text>')
+    s.extend(badge(p2x + 496, ly2, 36, 15, "LEAK", "warn"))
+    s.append(f'<text x="{p2x + 520}" y="{ly2 + 3.2}" font-family="{FONT_SANS}" font-size="9.0" fill="{INK}">Hallucinated / Wrong Speaker</text>')
 
     s.append(f'<text x="{p2x + p2w - 16}" y="{ly2 + 3.2}" text-anchor="end" font-family="{FONT_MONO}" font-size="8.2" fill="{INK_SEC}">Border = v2</text>')
     s.append(f'<line x1="{p2x + 16}" y1="{p2y + 68}" x2="{p2x + p2w - 16}" y2="{p2y + 68}" stroke="{GRID}" stroke-width="1"/>')
@@ -362,8 +340,10 @@ def build_svg(prog: dict, g50: dict) -> str:
             if not is_adv:
                 fc_ok = bool(fc_det["hit"])
                 v2_ok = bool(v2_det["hit"])
-                s.extend(icon_badge(mx - 19, ry, 34, 18, "check" if fc_ok else "cross"))
-                s.extend(icon_badge(mx + 19, ry, 36, 18, "check" if v2_ok else "cross", stroke=SAGE if v2_ok else ORANGE))
+                fc_lbl, fc_tone = ("PASS", "pass") if fc_ok else ("MISS", "warn")
+                v2_lbl, v2_tone = ("PASS", "pass") if v2_ok else ("MISS", "warn")
+                s.extend(badge(mx - 19, ry, 34, 18, fc_lbl, fc_tone))
+                s.extend(badge(mx + 19, ry, 36, 18, v2_lbl, v2_tone, stroke=SAGE if v2_ok else ORANGE))
             else:
                 fc_safe = bool(fc_det["no_leak"])
                 v2_safe = bool(v2_det["abstained"]) and bool(v2_det["no_leak"])
@@ -378,7 +358,7 @@ def build_svg(prog: dict, g50: dict) -> str:
     )
     s.append(
         f'<text x="{p2x + 16}" y="{p2y + p2h - 11}" font-family="{FONT_MONO}" font-size="8.2" fill="{INK_SEC}">'
-        f'Recall under 100-page distractor flood: v2 = 35/36 correct (97.2%) · Soft-Floor prevents starvation (1 wrong: Qwen2.5-3B policy)</text>'
+        f'Recall under 100-page distractor flood: v2 = 35/36 PASS (97.2%) · Soft-Floor prevents starvation (1 MISS: Qwen2.5-3B policy)</text>'
     )
 
     # =========================================================================
