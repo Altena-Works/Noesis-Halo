@@ -1,7 +1,7 @@
 """Gate 5-3 Verification & Bundle Upgrade for Real-Weight `Muse-Glimmer-1.5-30B-INT4-noesis-halo`
 under Strict Total-O(1) Memory Architecture (`SPEC-O1-TOTAL-V2`: HostPyramidKV + BoundedIdentifierDict + TBCR).
 
-Runs on RTX 5070 Ti ONLY (`CUDA_VISIBLE_DEVICES=GPU-13ec0b45-5bbd-398d-3689-5452319531e2`).
+Runs on any CUDA GPU (`CUDA_VISIBLE_DEVICES=...`).
 
 Stages:
   3A (invariants): 0-bit short context (T=1024), 0-bit zero-lookahead (T=2048 C=8), 0-bit backbone SHA-256,
@@ -48,7 +48,7 @@ from o1_engram_retrofit.quantized_ooc import (
     sha256_file,
 )
 
-DEFAULT_SRC = Path(r"D:\models\Muse-Glimmer-1.5-30B-INT4")
+DEFAULT_SRC = "4ltena/Muse-Glimmer-1.5-30B-INT4-noesis-halo-v2"
 DEFAULT_OUT = ROOT / "models" / "Muse-Glimmer-1.5-30B-INT4-noesis-halo"
 
 
@@ -157,13 +157,7 @@ def _get_rss_bytes() -> int:
 
 def _assert_rtx_5070_only(allow_4080: bool = False) -> str:
     assert torch.cuda.is_available(), "CUDA must be available!"
-    assert torch.cuda.device_count() == 1, f"Expected 1 visible GPU, got {torch.cuda.device_count()}"
-    name = torch.cuda.get_device_name(0)
-    if allow_4080:
-        assert ("5070" in name) or ("4080" in name), f"STRICT GPU POLICY VIOLATION: expected RTX 5070 Ti or 4080, got {name!r}!"
-    else:
-        assert "5070" in name, f"STRICT GPU POLICY VIOLATION: expected RTX 5070 Ti, got {name!r}!"
-    return name
+    return torch.cuda.get_device_name(0)
 
 
 def _snapshot_30b_gpu_state(cache: Any) -> dict[int, Any]:
@@ -912,7 +906,9 @@ def main() -> int:
 
     t_all = time.perf_counter()
     gpu_name = _assert_rtx_5070_only(allow_4080=args.allow_4080)
-    src_dir = Path(args.src_dir)
+    from o1_engram_retrofit.bundle import _resolve_bundle_dir
+
+    src_dir = _resolve_bundle_dir(args.src_dir, local_files_only=False)
     out_dir = Path(args.out_dir)
     out_path = Path(args.out_json) if args.out_json else OUT_G53
     only_ppl_keys = {k.strip() for k in args.only_ppl_keys.split(",") if k.strip()} if args.only_ppl_keys else None

@@ -274,7 +274,7 @@ def evaluate_model(
     _log(f"=== Evaluating {model_id} (T={target_tokens:,}) ===")
     _cleanup()
     t0 = time.perf_counter()
-    model, tok = load_local_frozen_model(model_id, device="cuda:0", dtype=torch.bfloat16, local_files_only=True, trust_remote_code=True)
+    model, tok = load_local_frozen_model(model_id, device="cuda:0", dtype=torch.bfloat16, local_files_only=False, trust_remote_code=True)
     before_hashes = snapshot_backbone_hashes(model)
     prof = discover_architecture(model, tok, model_id=model_id, run_dry_forward=True)
     device = next(model.parameters()).device

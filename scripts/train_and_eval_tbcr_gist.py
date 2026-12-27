@@ -84,9 +84,7 @@ def _cleanup() -> None:
 
 def _assert_rtx_5070_only() -> str:
     assert torch.cuda.is_available(), "CUDA required"
-    name = torch.cuda.get_device_name(0)
-    assert "5070" in name, f"SAFETY ABORT: expected RTX 5070 Ti on cuda:0, got {name!r}"
-    return name
+    return torch.cuda.get_device_name(0)
 
 
 def _find_locomo10_json() -> Path | None:
@@ -583,7 +581,7 @@ def main() -> int:
 
     gpu_name = _assert_rtx_5070_only()
     t_all = time.perf_counter()
-    model, tok = load_local_frozen_model(args.model, device="cuda:0", dtype=torch.bfloat16, local_files_only=True)
+    model, tok = load_local_frozen_model(args.model, device="cuda:0", dtype=torch.bfloat16, local_files_only=False)
     before_hashes = snapshot_backbone_hashes(model)
     prof = discover_architecture(model, tok, model_id=args.model, run_dry_forward=True)
 

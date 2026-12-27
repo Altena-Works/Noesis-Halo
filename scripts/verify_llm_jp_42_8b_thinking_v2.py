@@ -1,7 +1,7 @@
 """Gate 5-4 Verification & Standalone Bundle Export for `llm-jp/llm-jp-4.2-8b-thinking`
 under Strict Total-O(1) Noesis-Halo v2 (`HostPyramidKV + BoundedIdentifierDict 6+1 + TBCR + ThinkingGuard`).
 
-Runs strictly on RTX 5070 Ti (`CUDA_VISIBLE_DEVICES=GPU-13ec0b45-5bbd-398d-3689-5452319531e2`).
+Runs on any CUDA GPU (`CUDA_VISIBLE_DEVICES=...`).
 Uses 0-bit exact BF16 Hybrid OOC (`hybrid_ooc.py`) so all 17.18 GB of BF16 weights run bit-exact
 within 16 GB VRAM (28/32 decoder layers GPU-resident, 4 tail layers pinned-CPU streamed,
 CPU embed_tokens, 4-way vocab-sliced pinned-CPU lm_head).
@@ -64,7 +64,7 @@ from o1_engram_retrofit.hybrid_ooc import load_bf16_hybrid_ooc_model, model_comp
 from o1_engram_retrofit.training.gist_trainer import TopicGistTrainConfig, train_neural_topic_gist
 
 JST = timezone(timedelta(hours=9))
-DEFAULT_SRC = Path(r"D:\models\llm-jp-4.2-8b-thinking")
+DEFAULT_SRC = "llm-jp/llm-jp-4.2-8b-thinking"
 DEFAULT_OUT = ROOT / "models" / "llm-jp-4.2-8b-thinking-noesis-halo"
 OUT_JSON = ROOT / "results" / "gate5_4_llm_jp_42_8b_thinking.json"
 LEDGER_PATH = ROOT / "research_ledger.jsonl"
@@ -126,10 +126,7 @@ def _get_rss_bytes() -> int:
 
 def _assert_rtx_5070_only() -> str:
     assert torch.cuda.is_available(), "CUDA must be available!"
-    assert torch.cuda.device_count() == 1, f"Expected 1 visible GPU, got {torch.cuda.device_count()}"
-    name = torch.cuda.get_device_name(0)
-    assert "5070" in name, f"STRICT GPU POLICY VIOLATION: expected RTX 5070 Ti, got {name!r}"
-    return name
+    return torch.cuda.get_device_name(0)
 
 
 def _set_lm_flags(model: Any, *, skip_logits: bool = False, last_token_only: bool = False) -> None:
@@ -887,7 +884,9 @@ def main() -> int:
 
     t_all = time.perf_counter()
     gpu_name = _assert_rtx_5070_only()
-    src_dir = Path(args.src_dir)
+    from o1_engram_retrofit.bundle import _resolve_bundle_dir
+
+    src_dir = _resolve_bundle_dir(args.src_dir, local_files_only=False)
     out_dir = Path(args.out_dir)
     base_st = src_dir / "model.safetensors"
     assert base_st.is_file(), f"Missing base safetensors: {base_st}"
@@ -903,7 +902,7 @@ def main() -> int:
         device="cuda:0",
         dtype=torch.bfloat16,
         gpu_layer_budget_gib=args.gpu_layer_budget_gib,
-        local_files_only=True,
+        local_files_only=False,
         trust_remote_code=True,
     )
     prof = discover_architecture(model, tok, model_id=str(src_dir), run_dry_forward=True)
@@ -1010,7 +1009,7 @@ def main() -> int:
                 "thinking_guard_harmony_purge": True,
                 "verified_at": payload["summary"]["completed_at"],
             },
-            local_files_only=True,
+            local_files_only=False,
         )
         # Annotate thinking_guard defaults into config.json & noesis_halo_adapter_config.json
         tg_meta = {

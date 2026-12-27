@@ -493,10 +493,10 @@ def main() -> int:
     ap.add_argument("--out-json", type=str, default="", help="Override output JSON path")
     args = ap.parse_args()
 
-    assert torch.cuda.is_available() and any(g in torch.cuda.get_device_name(0) for g in ("5070", "4080")), "RTX 5070 Ti or RTX 4080 required"
+    assert torch.cuda.is_available(), "CUDA GPU required"
     gpu_name = torch.cuda.get_device_name(0)
     t_all = time.perf_counter()
-    model, tok = load_local_frozen_model(args.model, device="cuda:0", dtype=torch.bfloat16, local_files_only=True)
+    model, tok = load_local_frozen_model(args.model, device="cuda:0", dtype=torch.bfloat16, local_files_only=False)
     before_hashes = snapshot_backbone_hashes(model)
     prof = discover_architecture(model, tok, model_id=args.model, run_dry_forward=True)
     bundle_dir = ROOT / "models" / derive_noesis_halo_model_name(args.model)
@@ -509,6 +509,7 @@ def main() -> int:
         res_lc = _eval_locomo_chat(locomo, model, tok, prof, gist_enc, max_new=args.max_new, only_modes=only_modes)
         bb = verify_backbone_unchanged(model, before_hashes)
         out_p = Path(args.out_json) if args.out_json else (ROOT / "results" / "eval_chat_lane_locomo_part.json")
+        out_p.parent.mkdir(parents=True, exist_ok=True)
         out_p.write_text(
             json.dumps(
                 {
@@ -555,6 +556,7 @@ def main() -> int:
         "elapsed_sec": round(time.perf_counter() - t_all, 1),
     }
     out_target = Path(args.out_json) if args.out_json else OUT_JSON
+    out_target.parent.mkdir(parents=True, exist_ok=True)
     out_target.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
     _append_ledger({
         "id": "o1-noesis-halo-v24-chat-lane-multisuite",

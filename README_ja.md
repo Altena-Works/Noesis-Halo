@@ -6,7 +6,7 @@
   <img alt="C++17 Zero-Dep" src="https://img.shields.io/badge/C%2B%2B17-Zero--Dep-35505B?style=for-the-badge&labelColor=182D36&logo=cplusplus&logoColor=white">
   <img alt="Memory Strict Total-O(1)" src="https://img.shields.io/badge/Memory-Strict_Total--O(1)-35505B?style=for-the-badge&labelColor=182D36">
   <a href="LICENSE"><img alt="License MITNC-1.0" src="https://img.shields.io/badge/License-MITNC--1.0-35505B?style=for-the-badge&labelColor=182D36"></a>
-  <a href="docs/technical_report.md"><img alt="Docs Technical Report" src="https://img.shields.io/badge/Docs-Technical_Report-35505B?style=for-the-badge&labelColor=182D36&logo=readthedocs&logoColor=white"></a>
+  <a href="docs/technical_report_ja.md"><img alt="Docs Technical Report" src="https://img.shields.io/badge/Docs-Technical_Report-35505B?style=for-the-badge&labelColor=182D36&logo=readthedocs&logoColor=white"></a>
   <a href="https://huggingface.co/4ltena/Muse-Glimmer-1.5-30B-INT4-noesis-halo-v2"><img alt="Hugging Face 30B INT4 v2" src="https://img.shields.io/badge/Hugging_Face-30B_INT4_v2-35505B?style=for-the-badge&labelColor=182D36&logo=huggingface&logoColor=white"></a>
 </p>
 
@@ -20,7 +20,8 @@
 </p>
 
 <p align="center">
-  <a href="docs/technical_report.md">Technical Report (JA)</a> ·
+  <a href="docs/technical_report_ja.md">技術レポート (JA)</a> ·
+  <a href="docs/technical_report.md">Technical Report (EN)</a> ·
   <a href="docs/strict_o1_total_memory_spec.md">Strict O(1) Spec</a> ·
   <a href="https://github.com/Altena-Works/llama.cpp-noesis">llama.cpp-noesis (C++17)</a> ·
   <a href="https://huggingface.co/4ltena/Muse-Glimmer-1.5-30B-INT4-noesis-halo-v2">Muse-Glimmer 30B INT4 v2</a> ·
@@ -31,14 +32,14 @@
 
 標準的な Decoder Transformer（Qwen2.5 / Llama / GPT-2 等）から、Hybrid SWA-Global・NoPE・Attention Softcap・GQA・30B INT4 Out-of-Core モデル（Gemma-3 / Qwen3.5 / LFM3 / Muse-Glimmer 30B 等）まで、モデルコードを改変せず読み取り専用フックと `Cache` インターフェースのみで動作します。
 
-- **技術レポート（詳細ベンチマーク・考察・Q&A, JA）**: [`docs/technical_report.md`](docs/technical_report.md)
+- **技術レポート（詳細ベンチマーク・考察・Q&A）**: [`docs/technical_report_ja.md`](docs/technical_report_ja.md) ([English](docs/technical_report.md))
 - **Strict Total-O(1) 設計仕様書**: [`docs/strict_o1_total_memory_spec.md`](docs/strict_o1_total_memory_spec.md)
 - **C++17 ネイティブコア & `llama.cpp` 統合**: [`cpp/include/llama-noesis-halo.h`](cpp/include/llama-noesis-halo.h) / [`Altena-Works/llama.cpp-noesis`](https://github.com/Altena-Works/llama.cpp-noesis)
-- **30B INT4 後付けモデルバンドル（v2 最新）**: [`4ltena/Muse-Glimmer-1.5-30B-INT4-noesis-halo-v2`](https://huggingface.co/4ltena/Muse-Glimmer-1.5-30B-INT4-noesis-halo-v2) *(SafeTensors, `meta-models/Muse-Glimmer-1.5-30B-INT4` バックボーン 0-bit 無改変・OOC `NeuralTopicGistEncoder` 統合済)* · [`Q4_1 GGUF`](https://huggingface.co/4ltena/Muse-Glimmer-1.5-30B-INT4-noesis-halo-v2-GGUF)
+- **30B INT4 後付けモデルバンドル（v2 最新）**: [`4ltena/Muse-Glimmer-1.5-30B-INT4-noesis-halo-v2`](https://huggingface.co/4ltena/Muse-Glimmer-1.5-30B-INT4-noesis-halo-v2) *(SafeTensors, `meta-models/Muse-Glimmer-1.5-30B-INT4` バックボーン 0-bit 無改変・OOC `NeuralTopicGistEncoder` 統合済)* · [`Q4_K GGUF (14.61 GiB)`](https://huggingface.co/4ltena/Muse-Glimmer-1.5-30B-INT4-noesis-halo-v2-GGUF)
 - **旧リリース（v1 アーカイブ）**: Git タグ [`v1`](https://github.com/Altena-Works/Noesis-Halo/tree/v1) / HF [`4ltena/Muse-Glimmer-1.5-30B-INT4-noesis-halo`](https://huggingface.co/4ltena/Muse-Glimmer-1.5-30B-INT4-noesis-halo)
 - **関連アーキテクチャ（Zero-KV ネイティブ事前学習）**: [`Altena-Works/Noesis`](https://github.com/Altena-Works/Noesis)
 
-> **ステータス（2026-12-27 / Noesis-Halo v2）**: **Noesis-Halo v2** では、**6+1 型付き有界辞書**（`DIRECTIVE / SPEAKER / CODE / ENTITY / DECISION / ANCHOR + general` + Tier-D Soft Floor）、**自然文反事実スワップ棄権 & 暗黙リビジョン**（OOD 64K `NL棄権 0% → 100%`・`NL暗黙改訂 50% → 100%`）、**42.2K 連続 6 ターン対話 `6/6 PASS`**、**0.5B→4B 6 モデル段階スケーリング `47/48 (97.9%) > Full-KV 39/48 (81.2%)`**、**`Muse-Glimmer-1.5-30B-INT4` v2 全検証 PASS（`T=4096 +0.028%`, 64K `14/14 PASS`, OOC Gist 統合済）**、および Thinking モデル向け **`HarmonyThinkingGuard`** + **0-bit BF16 Hybrid OOC**（`hybrid_ooc.py`）を追加・検証しました（[§9 検証結果サマリー](#9-検証結果サマリー通常-llm--v1--v2-比較) 参照）。
+> **ステータス（2026-12-27 / Noesis-Halo v2）**: **Noesis-Halo v2** では、**6+1 型付き有界辞書**（`DIRECTIVE / SPEAKER / CODE / ENTITY / DECISION / ANCHOR + general` + Tier-D Soft Floor）、**自然文反事実スワップ棄権 & 暗黙リビジョン**（OOD 64K `NL棄権 0% → 100%`・`NL暗黙改訂 50% → 100%`）、**42.2K 連続 6 ターン対話 `6/6 PASS`**、**0.5B→4B 6 モデル段階スケーリング `47/48 (97.9%) > Full-KV 39/48 (81.2%)`**、**`Muse-Glimmer-1.5-30B-INT4` v2 全検証 PASS（`T=4096 +0.028%`, 64K `14/14 PASS`, OOC Gist 統合済）**、**500M トークン実ページ全件検証（`Tier-XL 64×`・FP64 Cody-Waite RoPE・GPU KV Epoch Rebase `Δ0 MiB`・実 3,125 万頁 `Δ0 B`・`18/18 PASS`）**、および Thinking モデル向け **`HarmonyThinkingGuard`** + **0-bit BF16 Hybrid OOC**（`hybrid_ooc.py`）を追加・検証しました（[§9 検証結果サマリー](#9-検証結果サマリー通常-llm--v1--v2-比較) 参照）。
 
 ![Noesis-Halo v2 Architecture](docs/assets/architecture_noesis_halo_v2.png)
 
@@ -64,32 +65,7 @@ Noesis-Halo は、以下の 7 条件を全モデル・全評価で無例外に�
 
 ## 2. 全体アーキテクチャ
 
-Noesis-Halo は、**「近い記憶は生 KV、遠い記憶ほど位相整合しつつ粗粒化し、固有名詞・話者・方針・決定は 6+1 型付き固定辞書＋逐語保護枠へ、話題の流れと方向性はエピソード要約バンクへ分離し、境界コントローラで O(1) 再構成する」** 5 層（Tier-0 〜 Tier-3）構成をとります。
-
-```mermaid
-flowchart TD
-    IN["Input Token Stream (T -> infinity)"]
-    BB["Frozen LLM Backbone (0-bit unchanged)"]
-    RING["Fixed Sliding Token Ring (W + P + 64)"]
-
-    T0["Tier-0: GPU Working Desk - Strict O(1) VRAM\n[ Sink(S=4) | Recall(K=512) | RecentRing(W=1024) ]"]
-    T1["Tier-1: HostPyramidKV - Fixed N_tot=2048 x 16 slots\nTier-R (1x, 256) -> Tier-M (4x, 512) -> Tier-L (16x, 1024)\n+ Tier-D Verbatim Pinned (1x, 256) + Fixed Quest + SemIso/SemCtx"]
-    T2["Tier-2: BoundedIdentifierDict - Pure RAM O(1)\n8-Way Set-Associative (16,384 keys x 8 posts) · 6+1 Typed\nGeneration Check + 2-bit Belief (Active / Superseded / Revoked)"]
-    T25["Tier-2.5: EpisodeGistBank - Fixed N_ep=256\nTopic Centroid + Trajectory (tail - head) + 16 Stems + 4 Dates\nOptional NeuralTopicGistEncoder (0.5-0.7M, SafeTensors)"]
-    T3["Tier-3: TBCRStrictO1Controller\nContinuous Stream: Zero-Lookahead CSR + +log(m_r) Mask\nTurn Boundary: 4-Channel RRF + Gram-Schmidt + Dual Abstention + MMR"]
-
-    IN --> BB
-    IN --> RING
-    BB --> T0
-    T0 -- "Evict 16-tok sealed page" --> T1
-    RING -- "Deterministic ID / Stem / Date" --> T2
-    RING -- "Sealed page text + 70%-depth hidden" --> T25
-    T1 <--> T2
-    T1 --> T3
-    T2 --> T3
-    T25 --> T3
-    T3 -- "Selected KV + FP32 RoPE Rephase + +log(m_r)" --> T0
-```
+Noesis-Halo は、**「近い記憶は生 KV、遠い記憶ほど位相整合しつつ粗粒化し、固有名詞・話者・方針・決定は 6+1 型付き固定辞書＋逐語保護枠へ、話題の流れと方向性はエピソード要約バンクへ分離し、境界コントローラで O(1) 再構成する」** 5 層（Tier-0 〜 Tier-3）構成をとります（全体フローは冒頭のアーキテクチャ図を参照）。
 
 ### 2 つの実行経路の統合
 単一の `StrictO1PyramidConfig`（単一ロック設定 `W=1024, S=4, K=512`、棄権ゲート常時 ON）のまま、用途に応じて以下の 2 経路が自動で協調します。
@@ -201,7 +177,7 @@ TBCR の固有名詞コアを保ったまま、「何の話題について話し
 | **`Qwen3.5-4B`** *(Hybrid)* | `8 / 4 / 256 / 2560` | `55.6 MiB` | `~605 MiB` | ~20 GiB |
 | **`Muse-Glimmer-1.5-30B-INT4`** *(Hybrid NoPE)* | `13 / 2 / 128 / 6656` | `101.2 MiB` | `301.5 MiB` | ~13 GiB *(Global BF16)* |
 
-> 計測条件および全実測内訳は [`docs/technical_report.md`](docs/technical_report.md) を参照してください（Host RAM には INT8 KV・fp16 スケール・Quest 索引・ステージングバッファ・意味重心・有界辞書・エピソード Gist バンクの全配列を含みます）。
+> 計測条件および全実測内訳は [`docs/technical_report_ja.md`](docs/technical_report_ja.md) を参照してください（Host RAM には INT8 KV・fp16 スケール・Quest 索引・ステージングバッファ・意味重心・有界辞書・エピソード Gist バンクの全配列を含みます）。
 
 ![Strict Total-O(1) VRAM Across 4K to 1M Tokens (Animated)](docs/assets/anim_06_flat_o1_1m.svg)
 
@@ -241,16 +217,22 @@ TBCR の固有名詞コアを保ったまま、「何の話題について話し
 
 Python 実装と数理・不変条件を完全同期した外部依存ゼロの C++17 コアを [`cpp/include/llama-noesis-halo.h`](cpp/include/llama-noesis-halo.h)・[`cpp/src/llama-noesis-halo.cpp`](cpp/src/llama-noesis-halo.cpp)・[`cpp/tests/test-noesis-halo.cpp`](cpp/tests/test-noesis-halo.cpp) に同梱しており、[`Altena-Works/llama.cpp-noesis`](https://github.com/Altena-Works/llama.cpp-noesis) にも統合されています（**既定で ON**：`--noesis-halo` 既定有効、`--no-noesis-halo` で無効化可。Python / PyTorch 推論だけで完結する場合は `llama.cpp-noesis` は不要です）。
 
-- **実装コンポーネント**: `HostPyramidKV`（`R/M/L/D` + Phase-Aligned FP32 RoPE Coarsening + $`+\log m_r`$ マスク注入）、8-Way `BoundedIdentifierDict`、`EpisodeGistBank`、Adaptive Per-Turn TBCR 6 ステップルーター、不可逆 `llama_noesis_halo_revoke()`。
+- **実装コンポーネント**: `HostPyramidKV`（`R/M/L/XL (64×)/D` + Phase-Aligned FP64 Cody-Waite RoPE Coarsening + $`+\log m_r`$ マスク注入）、8-Way `BoundedIdentifierDict`、`EpisodeGistBank`、W-TinyLFU 優先度減衰（`P0/P1/P2/P3`）、GPU KV Epoch Rebase 論理↔物理座標変換、Adaptive Per-Turn TBCR 6 ステップルーター、不可逆 `llama_noesis_halo_revoke()`。
 - **ゼロ依存 SafeTensors O(1) シークローダー**:
   - `llama_noesis_halo_load_gist_safetensors(ctx, path)` が `model.safetensors` / `model.safetensors.index.json` / `noesis_halo.safetensors` / `noesis_halo_gist.safetensors`（`F32` / `F16` / `BF16`、prefix 有無両対応）を外部ライブラリなしで直接シーク読込します。
   - 実機計測: `2,946.4 MiB` の実 `Qwen2.5-1.5B` `model.safetensors` から **`1.07 ms`** で読込完了、Python↔C++ 射影最大絶対誤差 **`3.28e-7`**（`Qwen2.5-3B`: `1.36 ms`, `3.13e-7`）。
-  - `-O2 -Wall -Wextra -Werror` で警告ゼロ・全単体テスト PASS（Host 増分 `0 B`、チャンク不変、ゼロ固有名詞エピソード想起、SafeTensors ローダー）。
+  - `-O2 -Wall -Wextra -Werror` で警告ゼロ・**全 8/8 単体テスト PASS**（`500M` トークンまで Host 増分 `0 B`、FP64 RoPE `500M` & `2.5B` 往復誤差 `< 1e-4`、チャンク不変、ゼロ固有名詞エピソード想起、SafeTensors ローダー）。
 
 ```bash
+# 単体 + 500M ホライズン不変条件テスト（8/8 PASS）
 g++ -std=c++17 -O2 -Wall -Wextra -Werror \
   -Icpp/include cpp/src/llama-noesis-halo.cpp cpp/tests/test-noesis-halo.cpp \
   -o test-noesis-halo && ./test-noesis-halo
+
+# 実 31,250,000 ページ（5 億トークン・スキップ無し）全件ストレスベンチマーク
+g++ -std=c++17 -O2 -Icpp/include \
+  cpp/src/llama-noesis-halo.cpp cpp/tests/stress-noesis-halo-500m.cpp \
+  -o stress-noesis-halo-500m && ./stress-noesis-halo-500m
 ```
 
 ---
@@ -306,7 +288,7 @@ model, tokenizer, profile, runtime = load_noesis_halo_model(
     device="cuda:0",
 )
 # ストリーミング推論（O(1) GPU VRAM / O(1) Host RAM / 0 B Disk）
-logits = runtime.stream_forward(input_ids, chunk_size=32)
+logits, _ = runtime.stream_forward(input_ids, chunk_size=32)
 runtime.reset()
 ```
 
@@ -326,10 +308,12 @@ Noesis-Halo/
 │   ├── include/llama-noesis-halo.h      # 外部依存ゼロ C++17 公開ヘッダ
 │   ├── src/llama-noesis-halo.cpp        # C++17 Total-O(1) コア + SafeTensors O(1) シークローダー
 │   └── tests/
-│       ├── test-noesis-halo.cpp         # C++17 不変条件 & SafeTensors 整合テスト
+│       ├── test-noesis-halo.cpp          # C++17 8 スイート不変条件・FP64 RoPE・500M ホライズンテスト
+│       ├── stress-noesis-halo-500m.cpp   # 実 31,250,000 ページ（500M トークン）全件ストレスベンチマーク
 │       └── bench-noesis-halo-latency.cpp # C++17 4K->1M レイテンシ計測ベンチマーク
 ├── docs/
-│   ├── technical_report.md              # 技術レポート（全検証詳細 & 二層 Q&A, JA）
+│   ├── technical_report.md              # Technical report (full results & Q&A, EN)
+│   ├── technical_report_ja.md           # 技術レポート（全検証詳細 & 二層 Q&A, JA）
 │   ├── strict_o1_total_memory_spec.md   # Strict Total-O(1) 詳細設計仕様書
 │   └── assets/                          # アーキテクチャ図・主要結果サマリー図・詳細検証図 (SVG + 2x PNG)
 ├── o1_engram_retrofit/
@@ -358,6 +342,7 @@ Noesis-Halo/
 │   └── evaluation/                      # PPL / Recall / VRAM 監査ユーティリティ
 └── scripts/
     ├── test_tbcr_unit.py                # Strict Total-O(1) v2 コア単体テスト (15/15 PASS)
+    ├── eval_500m_comparison.py          # 4K->500M Full-KV OOM・FP32 vs FP64 RoPE・C++17 500M 計測
     ├── eval_chat_lane_multisuite.py     # 対称 Chat Template マルチスイート評価
     ├── eval_ood_64k_recall_and_adv.py   # 64K OOD 想起・敵対的棄権評価
     ├── eval_v2_progressive_scaling.py   # 6+1 汎用辞書 0.5B→4B 6 モデル段階スケーリング評価
@@ -387,6 +372,10 @@ Noesis-Halo/
 
 ![Muse-Glimmer-1.5-30B-INT4 Standard vs. Noesis-Halo v2 Benchmark](docs/assets/benchmark_muse_glimmer_30b_comparison.png)
 
+![Noesis-Halo v2 500M Horizon & FP64 RoPE Verification](docs/assets/summary_noesis_halo_v2_500m_performance.png)
+
+> **選択的 O(1) 記憶に関する補足**: 500M トークンで GPU KV `61.9 MiB` / `101.2 MiB` 一定となるのは、**全 5 億トークンを均等に可逆圧縮しているためではありません**（1 tok あたり 1 B 未満での全件可逆保持は情報理論的に不可能です）。指示・識別子・最新改訂等の重要事実だけを `Tier-D` へ高精度 KV のまま逐語ピン留めし、雑談・一過性ノイズ（`P3`）や遠い背景は積極的に淘汰・階層粗視化（`Tier-M/L/XL`）する **選択的 O(1) 記憶アーキテクチャ** です。
+
 ### 確定済み検証結果（Noesis-Halo v2）
 
 | 検証項目 | 判定 | 主な実測値（v2 vs v1 / Baseline） |
@@ -398,7 +387,8 @@ Noesis-Halo/
 | **42.2K 連続 6 ターン対話 & 時系列 QA（`Qwen2.5-3B-Instruct`）** | **ALL PASS** | **42.2K 連続 6 ターン対話**: Full-KV `1,482.8 MiB` を GPU **`61.9 MiB`（`23.9×` 圧縮, `Δ=0 B`）** で **`6/6 PASS`**（`v1 5/6` から T1 過棄権解消）。**長文時系列 QA（`>100 MiB, n=16`）**: **`12.50%`**（`v1 6.25%` / `Sliding Window 6.25%` の **2×**, 誤棄権 `0`） |
 | **長文対話 QA ベンチマーク（`Qwen2.5-3B-Instruct`）** | **全面改善** | **LongMemEval (Dev)**: `81.25%` Bidir / `78.12%` Strict（`> Full-KV 78.12% / 75.00%`）；**LongMemEval (Holdout)**: **`90.62%` (`29/32`)**（`v1 87.5%` から `+3.1 pp`, `Sliding Window 25.0%`）；**LongMemEval-S**: **`50.0%` (`F1 0.4268`)**（`> Full-KV 16.67% bidir / 0.0% strict, F1 0.2209`）；**LoCoMo**: **`18.0%`**（`v1 12.0%` から `+6.0 pp`, `F1 0.2476 > Full-KV 0.2256`）。全 LongMemEval 誤棄権 `0/64` |
 | **`Muse-Glimmer-1.5-30B-INT4` v2 全検証** | **ALL PASS** | 全不変条件 PASS（`0-bit` 短文・ゼロ先読み・3 INT4 シャード SHA-256 一致、ピーク VRAM `12.53 GiB`、GPU/Host 増分 `0 B`）。WikiText-2 PPL: `T=2048` **`-0.011%`**（`Chunk=8`）/ **`+0.003%`**（`Chunk=4`）, `T=4096` **`+0.028%`**（`Top-1 98.71%`）, 強制 4× 圧縮 **`+0.483%`** vs `Sliding Window +2.332%`（誤差 `-79%`）。**64K 精密想起（Topic Gist ON, `8.21 MiB` 統合済）全項目 `14/14 PASS`**（`213.7 tok/s`, GPU `101.2M` / Host `301.5M`, `Δ=0 B`） |
-| **CPU 単体テスト & C++17 一致** | **15/15 PASS** | `scripts/test_tbcr_unit.py` 全 15 スイート PASS（6+1 Soft Floor・反事実スワップ・非重複粗視化含む）。C++17 SafeTensors 読込 `1.07 / 1.36 ms`、Py↔C++ 誤差 `3.28e-7 / 3.13e-7` |
+| **CPU 単体テスト & C++17 一致** | **15/15 + 8/8 PASS** | `scripts/test_tbcr_unit.py` 全 15 スイート PASS（6+1 Soft Floor・反事実スワップ・非重複粗視化含む）。C++17 `test-noesis-halo` 8/8 PASS；SafeTensors 読込 `1.07 / 1.36 ms`、Py↔C++ 誤差 `3.28e-7 / 3.13e-7` |
+| **500M 全件ホライズン & GPU KV Epoch Rebase（`llama.cpp-noesis`）** | **ALL PASS** | **500M 実ページ全件（`stress-noesis-halo-500m`）**: 連続 `31,250,000` 頁（実 `500,000,000` tok・スキップ無し）を `0.967 Mtok/s` で投入し **`Δ0 B` Host 増分**（OS RSS `13.09 MiB`）、W-TinyLFU 半減 `1,907` 回・`Tier-XL` `953.7` 周、**`18/18 PASS`**（`P0 4/4`・`P1 4/4`・`改訂 2/2`・`敵対棄権 6/6`・`破棄 2/2`）。**FP64 Cody-Waite RoPE**（CPU/CUDA）で FP32 位相崩壊（500M で `2/32` 衝突）を完全解消（`32/32` 一意）。**実機 30B `Q4_K` GPU KV Epoch Rebase**（RTX 4080）で 3 連続 Rebase（`delta=3248 → 6704 → 9856`）＋マルチターン再利用を **`Δ0 MiB` VRAM**（`15,274 MiB` 一定）で完走 |
 
 ### 残る既知の境界領域（Open Boundaries）
 - **多セッション集計・時系列推論（LoCoMo `18.0%` vs `Full-KV 24.0%`, 長文時系列 QA `12.5%`）**: v1 から大きく改善し LoCoMo F1 (`0.2476`) では Full-KV (`0.2256`) を上回りましたが、複数セッションに跨がる厳密一致集計には依然余地があります。

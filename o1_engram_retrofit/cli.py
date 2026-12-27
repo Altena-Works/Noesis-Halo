@@ -33,7 +33,7 @@ def build_parser() -> argparse.ArgumentParser:
     pi.add_argument("--config-only", action="store_true", help="Inspect on meta device without loading weights")
     pi.add_argument("--device", default="cuda:0")
     pi.add_argument("--dtype", default="bfloat16")
-    pi.add_argument("--local-files-only", action="store_true", default=True)
+    pi.add_argument("--local-files-only", action="store_true", default=False)
     pi.add_argument("--trust-remote-code", action="store_true", default=False)
     pi.add_argument("--output", default=None, help="Optional JSON output path")
 
@@ -50,7 +50,7 @@ def build_parser() -> argparse.ArgumentParser:
     pa.add_argument("--backbone-mode", choices=("copy", "hardlink", "reference"), default="copy")
     pa.add_argument("--device", default="cuda:0")
     pa.add_argument("--dtype", default="bfloat16")
-    pa.add_argument("--local-files-only", action="store_true", default=True)
+    pa.add_argument("--local-files-only", action="store_true", default=False)
     pa.add_argument("--trust-remote-code", action="store_true", default=False)
     pa.add_argument("--budget-sec", type=float, default=300.0)
     pa.add_argument("--max-ppl-regression", type=float, default=0.01)
@@ -87,7 +87,7 @@ def build_parser() -> argparse.ArgumentParser:
     pg.add_argument("--upgrade-strict-o1", action="store_true", help="Also upgrade bundle metadata to strict_o1_pyramid_tbcr (W=1024, S=4, K=512)")
     pg.add_argument("--device", default="cuda:0")
     pg.add_argument("--dtype", default="bfloat16")
-    pg.add_argument("--local-files-only", action="store_true", default=True)
+    pg.add_argument("--local-files-only", action="store_true", default=False)
     pg.add_argument("--trust-remote-code", action="store_true", default=False)
 
     # audit
@@ -219,7 +219,7 @@ def main(argv: list[str] | None = None) -> int:
             else:
                 if not args.model:
                     raise SystemExit("Provide --model-dir, --model, or --oracle-only")
-                model, tok = load_local_frozen_model(args.model, device=args.device, dtype=dtype, local_files_only=True)
+                model, tok = load_local_frozen_model(args.model, device=args.device, dtype=dtype, local_files_only=False)
                 prof = discover_architecture(model, tok, model_id=args.model, run_dry_forward=True)
             res = audit_real_model_streaming_vram(
                 model, prof, runtime=runtime, lengths=tuple(args.lengths), chunk_size=args.chunk_size

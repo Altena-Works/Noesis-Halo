@@ -64,7 +64,7 @@ def _verify_roundtrip(
         bundle_dir,
         device=device,
         dtype=dtype,
-        local_files_only=True,
+        local_files_only=False,
         trust_remote_code=trust_remote_code,
     )
     try:
@@ -164,9 +164,10 @@ def main() -> int:
 
     t_all = time.perf_counter()
     if args.ooc_30b:
+        from o1_engram_retrofit.bundle import _resolve_bundle_dir
         from o1_engram_retrofit.quantized_ooc import QuantizedMuseGlimmerOOCRuntime, QuantizedMuseGlimmerStore
 
-        src_dir = Path(args.model or r"D:\models\Muse-Glimmer-1.5-30B-INT4")
+        src_dir = _resolve_bundle_dir(args.model or "4ltena/Muse-Glimmer-1.5-30B-INT4-noesis-halo-v2", local_files_only=False)
         out_dir = Path(args.model_dir or (ROOT / "models" / "Muse-Glimmer-1.5-30B-INT4-noesis-halo"))
         _log(f"=== OOC-30B NeuralTopicGistEncoder Integration: {src_dir} -> {out_dir} (mode={args.mode}) ===")
         store = QuantizedMuseGlimmerStore(src_dir, device=args.device, dtype=torch.bfloat16, gpu_packed_budget_gib=args.gpu_packed_gib)
@@ -226,7 +227,7 @@ def main() -> int:
         base_model_id,
         device=args.device,
         dtype=dtype,
-        local_files_only=True,
+        local_files_only=False,
         trust_remote_code=args.trust_remote_code,
     )
     before_hashes = snapshot_backbone_hashes(model)
@@ -285,7 +286,7 @@ def main() -> int:
             backbone_mode=args.backbone_mode,
             metrics={"mode": "strict-o1", "neural_topic_gist": train_meta},
             verification={"backbone_unchanged": bb_check, "neural_topic_gist": train_meta},
-            local_files_only=True,
+            local_files_only=False,
         )
         ver = json.loads((target_dir / "noesis_halo_verification.json").read_text(encoding="utf-8"))
         integ = ver.get("gist_safetensors_integration", {"model_dir": str(target_dir)})

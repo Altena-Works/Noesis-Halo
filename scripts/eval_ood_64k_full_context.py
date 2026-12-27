@@ -156,7 +156,7 @@ def main() -> int:
     ap.add_argument("--chunk-size", type=int, default=1024)
     args = ap.parse_args()
 
-    assert torch.cuda.is_available() and any(g in torch.cuda.get_device_name(0) for g in ("5070", "4080")), "RTX 5070 Ti or RTX 4080 required"
+    assert torch.cuda.is_available(), "CUDA GPU required"
     gpu_name = torch.cuda.get_device_name(0)
     t_all = time.perf_counter()
 
@@ -243,7 +243,7 @@ def main() -> int:
     ]
 
     _log(f"=== Loading {args.model} on {gpu_name} (Full-KV O(T), seed={args.seed}, T={T:,}) ===")
-    model, tok = load_local_frozen_model(args.model, device="cuda:0", dtype=torch.bfloat16, local_files_only=True)
+    model, tok = load_local_frozen_model(args.model, device="cuda:0", dtype=torch.bfloat16, local_files_only=False)
     before_hashes = snapshot_backbone_hashes(model)
     device = next(model.parameters()).device
     max_pos_cfg = getattr(model.config, "max_position_embeddings", None)
@@ -369,6 +369,7 @@ def main() -> int:
         "bucket_b_ood_nl_adv": res_b_adv,
         "elapsed_sec": round(time.perf_counter() - t_all, 2),
     }
+    OUT_JSON.parent.mkdir(parents=True, exist_ok=True)
     OUT_JSON.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
     with LEDGER_PATH.open("a", encoding="utf-8") as f:
         f.write(json.dumps({

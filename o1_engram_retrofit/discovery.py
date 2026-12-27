@@ -752,10 +752,11 @@ def load_local_frozen_model(
     config_only: bool = False,
 ) -> tuple[nn.Module, Any | None]:
     """Loads a frozen HF model (or meta-device config-only model) without modifying any weight."""
-    resolved_id = _resolve_offline_model_path(model_id, local_files_only=local_files_only)
+    resolved_id = _resolve_offline_model_path(model_id, local_files_only=True)
+    effective_local = local_files_only or (resolved_id != model_id)
     cfg = AutoConfig.from_pretrained(
         resolved_id,
-        local_files_only=local_files_only,
+        local_files_only=effective_local,
         trust_remote_code=trust_remote_code,
     )
     tokenizer = None
@@ -763,7 +764,7 @@ def load_local_frozen_model(
         try:
             tokenizer = AutoTokenizer.from_pretrained(
                 resolved_id,
-                local_files_only=local_files_only,
+                local_files_only=effective_local,
                 trust_remote_code=trust_remote_code,
             )
         except Exception:
@@ -780,7 +781,7 @@ def load_local_frozen_model(
     model = AutoModelForCausalLM.from_pretrained(
         resolved_id,
         dtype=dtype,
-        local_files_only=local_files_only,
+        local_files_only=effective_local,
         trust_remote_code=trust_remote_code,
         attn_implementation="sdpa",
     ).to(device)

@@ -1,6 +1,6 @@
 """Gate 5 Kill-First Verification Runner (`SPEC-O1-TOTAL-V2`: Strict Total-O(1) Pyramid + Dict + TBCR).
 
-Runs on RTX 5070 Ti ONLY (`CUDA_VISIBLE_DEVICES=GPU-13ec0b45-5bbd-398d-3689-5452319531e2`).
+Runs on any CUDA GPU (`CUDA_VISIBLE_DEVICES=...`).
 Stages:
   - g5-0 : Strict Total-O(1) & Mathematical Invariants Gate (G5-0a..G5-0f, <= 5 min)
   - g5-1 : Near-Identity PPL (T=2048 & T=4096) + Forced Coarsening Ablation (Phase-Aligned + log(m) vs Naive)
@@ -61,8 +61,6 @@ OUT_G50 = ROOT / "results" / "gate5_0_invariants.json"
 OUT_G51 = ROOT / "results" / "gate5_1_ppl_and_coarsening.json"
 OUT_G52 = ROOT / "results" / "gate5_2_recall_and_longmemeval.json"
 
-GPU_5070TI_UUID = "GPU-13ec0b45-5bbd-398d-3689-5452319531e2"
-
 
 def _log(msg: str) -> None:
     print(f"[{datetime.now(JST).strftime('%H:%M:%S')}] {msg}", flush=True)
@@ -109,10 +107,7 @@ def _get_rss_bytes() -> int:
 
 def _assert_rtx_5070_only() -> str:
     assert torch.cuda.is_available(), "CUDA must be available!"
-    assert torch.cuda.device_count() == 1, f"Expected 1 visible GPU (RTX 5070 Ti), got {torch.cuda.device_count()}"
-    name = torch.cuda.get_device_name(0)
-    assert "5070" in name, f"STRICT GPU POLICY VIOLATION: expected RTX 5070 Ti, got {name!r}!"
-    return name
+    return torch.cuda.get_device_name(0)
 
 
 # ======================================================================================
@@ -357,7 +352,7 @@ def _test_g50_real_model_invariants(model_id: str = "Qwen/Qwen2.5-1.5B") -> dict
     """G5-0a/d/e/f on real frozen GPU model: 0-bit short/zero-lookahead/backbone, GPU+Host 0 B growth,
     real hook `+log m` verification, and 2-bit Revoked 0% leak + Foil Abstention 0% leak."""
     _cleanup()
-    model, tok = load_local_frozen_model(model_id, device="cuda:0", dtype=torch.bfloat16, local_files_only=True)
+    model, tok = load_local_frozen_model(model_id, device="cuda:0", dtype=torch.bfloat16, local_files_only=False)
     before_hashes = snapshot_backbone_hashes(model)
     prof = discover_architecture(model, tok, model_id=model_id, run_dry_forward=True)
     device = next(model.parameters()).device
@@ -577,7 +572,7 @@ def run_stage_g5_0() -> dict[str, Any]:
 def _eval_model_g5_1(model_id: str) -> dict[str, Any]:
     _log(f"=== G5-1 PPL & Forced-Coarsening Audit: {model_id} ===")
     _cleanup()
-    model, tok = load_local_frozen_model(model_id, device="cuda:0", dtype=torch.bfloat16, local_files_only=True)
+    model, tok = load_local_frozen_model(model_id, device="cuda:0", dtype=torch.bfloat16, local_files_only=False)
     before_hashes = snapshot_backbone_hashes(model)
     prof = discover_architecture(model, tok, model_id=model_id, run_dry_forward=True)
     device = next(model.parameters()).device
@@ -734,6 +729,7 @@ def run_stage_g5_1(models: list[str]) -> dict[str, Any]:
         "all_passed": all_passed,
         "per_model": per_model,
     }
+    OUT_G51.parent.mkdir(parents=True, exist_ok=True)
     OUT_G51.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
     _append_ledger({
         "id": "o1-noesis-halo-g5-1-ppl-and-coarsening",
@@ -983,7 +979,7 @@ def _run_recall_audit_on_model(
 ) -> dict[str, Any]:
     _log(f"=== G5-2 Zero-Template Strict-O(1) Recall ({target_tokens:,} tok): {model_id} ===")
     _cleanup()
-    model, tok = load_local_frozen_model(model_id, device="cuda:0", dtype=torch.bfloat16, local_files_only=True)
+    model, tok = load_local_frozen_model(model_id, device="cuda:0", dtype=torch.bfloat16, local_files_only=False)
     before_hashes = snapshot_backbone_hashes(model)
     prof = discover_architecture(model, tok, model_id=model_id, run_dry_forward=True)
     W, S = 1024, (0 if prof.safe_sink == 0 else 4)
@@ -1157,7 +1153,7 @@ def _run_longmemeval_strict_o1(
     split_tag = f"offset={offset}, n={max_items}"
     _log(f"=== G5-2 LongMemEval ({split_tag}, SINGLE-CONFIG K=512, Abstention=ALWAYS-ON): {model_id} ===")
     _cleanup()
-    model, tok = load_local_frozen_model(model_id, device="cuda:0", dtype=torch.bfloat16, local_files_only=True)
+    model, tok = load_local_frozen_model(model_id, device="cuda:0", dtype=torch.bfloat16, local_files_only=False)
     prof = discover_architecture(model, tok, model_id=model_id, run_dry_forward=True)
     device = next(model.parameters()).device
     W, S = 1024, 4
@@ -1317,6 +1313,7 @@ def run_stage_g5_2(models_64k: list[str], models_1m: list[str], run_lme: bool = 
         "longmemeval": lme,
         "longmemeval_unseen_holdout": lme_holdout,
     }
+    OUT_G52.parent.mkdir(parents=True, exist_ok=True)
     OUT_G52.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
     _append_ledger({
         "id": "o1-noesis-halo-g5-2-single-config-recall-abstention-lme-holdout",
@@ -1375,6 +1372,7 @@ def main() -> int:
             and bool(lme_ho.get("passed", False))
         )
         payload["all_passed"] = all_passed
+        OUT_G52.parent.mkdir(parents=True, exist_ok=True)
         OUT_G52.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
         _append_ledger({
             "id": "o1-noesis-halo-g5-2-lme-single-config-holdout",

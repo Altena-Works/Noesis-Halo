@@ -96,6 +96,68 @@ class StrictO1Runtime:
             prefill_initial_window=prefill_initial_window,
         )
 
+
+class StrictO1OOCRuntime(StrictO1Runtime):
+    """Strict Total-O(1) runtime wrapper for quantized Out-of-Core models (e.g., Muse-Glimmer-1.5-30B-INT4)."""
+
+    def __init__(
+        self,
+        ooc_runtime: Any,
+        profile: ArchitectureProfile,
+        cache: Any,
+        pyramid: HostPyramidKV,
+        controller: TBCRStrictO1Controller,
+        config: StrictO1PyramidConfig,
+    ) -> None:
+        super().__init__(ooc_runtime, profile, cache, pyramid, controller, config)
+        self.ooc = ooc_runtime
+
+    @torch.inference_mode()
+    def reset(self) -> None:
+        super().reset()
+        self.ooc.reset_router_and_sidecar()
+
+    @torch.inference_mode()
+    def stream_forward(
+        self,
+        input_ids: torch.Tensor,
+        *,
+        chunk_size: int = 4,
+        return_all_logits: bool = False,
+        bulk_ingest: bool = False,
+        prefill_initial_window: bool = True,
+    ) -> tuple[torch.Tensor, Any]:
+        if input_ids.ndim == 1:
+            input_ids = input_ids.unsqueeze(0)
+        logits = self.ooc.stream_forward(
+            input_ids.detach().cpu(),
+            self.cache,
+            pyramid_ctrl=self.controller,
+            chunk_size=chunk_size,
+            prefill_initial_window=prefill_initial_window,
+            return_all_logits=return_all_logits,
+            bulk_ingest=bulk_ingest,
+        )
+        return logits, self.cache
+
+    @torch.inference_mode()
+    def generate_greedy(
+        self,
+        prompt_ids: torch.Tensor,
+        *,
+        max_new_tokens: int = 64,
+        chunk_size: int = 4,
+    ) -> tuple[torch.Tensor, str]:
+        if prompt_ids.ndim == 1:
+            prompt_ids = prompt_ids.unsqueeze(0)
+        return self.ooc.generate_greedy(
+            prompt_ids.detach().cpu(),
+            self.cache,
+            max_new_tokens=max_new_tokens,
+            pyramid_ctrl=self.controller,
+            chunk_size=chunk_size,
+        )
+
 _ADAPTER_WEIGHT_FILES = (
     "noesis_halo.safetensors",
     "noesis_halo_sidecar.safetensors",
@@ -584,18 +646,92 @@ def _resolve_bundle_prefix(root: Path) -> str:
     return "noesis_halo"
 
 
+def _resolve_bundle_dir(model_dir: str | Path, local_files_only: bool) -> Path:
+    root = Path(model_dir)
+    if root.is_dir():
+        return root
+    repo_id = str(model_dir)
+    if local_files_only:
+        resolved = resolve_complete_local_snapshot(repo_id, local_files_only=True)
+        rp = Path(resolved)
+        if rp.is_dir():
+            return rp
+    snap = snapshot_download(repo_id=repo_id, local_files_only=local_files_only)
+    return Path(snap)
+
+
+def _auto_ooc_gpu_budget_gib(device: str, gpu_packed_budget_gib: float | None) -> float:
+    if gpu_packed_budget_gib is not None:
+        return float(gpu_packed_budget_gib)
+    dev = torch.device(device)
+    if dev.type != "cuda" or not torch.cuda.is_available():
+        return 0.0
+    total_gib = torch.cuda.get_device_properties(dev).total_memory / (1024.0 ** 3)
+    return round(max(0.0, min(9.5, total_gib - 6.0)), 2)
+
+
 def load_noesis_halo_model(
     model_dir: str | Path,
     device: str = "cuda:0",
     dtype: torch.dtype = torch.bfloat16,
-    local_files_only: bool = True,
+    local_files_only: bool | None = None,
     trust_remote_code: bool = False,
-) -> tuple[torch.nn.Module, Any, ArchitectureProfile, O1MemoryRuntime | StrictO1Runtime]:
-    """Loads a standalone `<model-name>-noesis-halo` (Strict Total-O(1) v2 or legacy Sidecar v1) with 0-bit untouched backbone."""
-    root = Path(model_dir)
+    gpu_packed_budget_gib: float | None = None,
+) -> tuple[Any, Any, ArchitectureProfile, O1MemoryRuntime | StrictO1Runtime]:
+    """Loads a standalone `<model-name>-noesis-halo` (local directory or HF Hub repo ID) with 0-bit untouched backbone.
+
+    Supports both standard Hugging Face causal LMs and quantized Out-of-Core bundles
+    (such as `4ltena/Muse-Glimmer-1.5-30B-INT4-noesis-halo-v2`).
+    """
+    is_local_dir = Path(model_dir).is_dir()
+    effective_local_only = is_local_dir if local_files_only is None else bool(local_files_only)
+    root = _resolve_bundle_dir(model_dir, local_files_only=effective_local_only)
     prefix = _resolve_bundle_prefix(root)
     profile = ArchitectureProfile.load_json(root / f"{prefix}_architecture.json")
     adapter_payload = json.loads((root / f"{prefix}_adapter_config.json").read_text(encoding="utf-8"))
+
+    # Quantized Out-of-Core path (e.g. Muse-Glimmer-1.5-30B-INT4 fractional_q4)
+    is_muse_ooc = adapter_payload.get("quant_scheme") == "fractional_q4"
+    if not is_muse_ooc and (root / "packed_quant_config.json").exists() and (root / "config.json").exists():
+        try:
+            cfg_probe = json.loads((root / "config.json").read_text(encoding="utf-8"))
+            is_muse_ooc = cfg_probe.get("model_type") == "muse_glimmer"
+        except Exception:
+            is_muse_ooc = False
+
+    if is_muse_ooc:
+        from o1_engram_retrofit.quantized_ooc import (
+            QuantizedMuseGlimmerOOCRuntime,
+            QuantizedMuseGlimmerStore,
+        )
+
+        raw_cfg = dict(adapter_payload.get("strict_o1_pyramid") or {})
+        valid_fields = set(StrictO1PyramidConfig.__dataclass_fields__.keys())
+        o1_cfg = StrictO1PyramidConfig(**{k: v for k, v in raw_cfg.items() if k in valid_fields})
+        budget = _auto_ooc_gpu_budget_gib(device, gpu_packed_budget_gib)
+        store = QuantizedMuseGlimmerStore(
+            root,
+            device=device,
+            dtype=dtype,
+            gpu_packed_budget_gib=budget,
+        )
+        ooc = QuantizedMuseGlimmerOOCRuntime(
+            store,
+            window_size=o1_cfg.window_size,
+            sink_size=o1_cfg.sink_size,
+        )
+        g_cfg = TopicGistConfig.from_dict(adapter_payload["topic_gist"]) if adapter_payload.get("topic_gist") else None
+        preferred_gist_file = adapter_payload.get("gist_file") or adapter_payload.get("gist_shard_file")
+        gist_enc, _resolved_gist_src = load_gist_from_bundle_dir(
+            root,
+            cfg=g_cfg,
+            preferred_file=preferred_gist_file,
+            prefix=str(adapter_payload.get("gist_tensor_prefix") or GIST_TENSOR_PREFIX),
+            device="cpu",
+        )
+        cache, pyr, ctrl = ooc.build_strict_o1_pyramid_cache(o1_cfg, gist_encoder=gist_enc)
+        runtime_ooc = StrictO1OOCRuntime(ooc, ooc.profile, cache, pyr, ctrl, o1_cfg)
+        return ooc, ooc.tokenizer, ooc.profile, runtime_ooc
 
     # Determine whether standalone backbone weights are present inside `model_dir`
     has_local_weights = any(root.glob("*.safetensors")) and any(
@@ -606,7 +742,7 @@ def load_noesis_halo_model(
         load_target,
         device=device,
         dtype=dtype,
-        local_files_only=local_files_only,
+        local_files_only=True if has_local_weights else effective_local_only,
         trust_remote_code=trust_remote_code,
     )
 

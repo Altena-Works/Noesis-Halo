@@ -20,7 +20,8 @@
 </p>
 
 <p align="center">
-  <a href="docs/technical_report.md">Technical Report (JA)</a> ·
+  <a href="docs/technical_report.md">Technical Report (EN)</a> ·
+  <a href="docs/technical_report_ja.md">技術レポート (JA)</a> ·
   <a href="docs/strict_o1_total_memory_spec.md">Strict O(1) Spec</a> ·
   <a href="https://github.com/Altena-Works/llama.cpp-noesis">llama.cpp-noesis (C++17)</a> ·
   <a href="https://huggingface.co/4ltena/Muse-Glimmer-1.5-30B-INT4-noesis-halo-v2">Muse-Glimmer 30B INT4 v2</a> ·
@@ -31,14 +32,14 @@
 
 It works across standard Decoder Transformers (Qwen2.5, Llama, GPT-2, etc.) as well as Hybrid SWA-Global, NoPE, Attention Softcap, GQA, and 30B INT4 Out-of-Core models (Gemma-3, Qwen3.5, LFM3, Muse-Glimmer 30B, etc.) strictly through read-only hooks and the standard `Cache` interface—with zero model-code modification.
 
-- **Technical Report (full benchmarks, analysis & Q&A, JA)**: [`docs/technical_report.md`](docs/technical_report.md)
+- **Technical Report (full benchmarks, analysis & Q&A)**: [`docs/technical_report.md`](docs/technical_report.md) ([日本語](docs/technical_report_ja.md))
 - **Strict Total-O(1) Design Specification**: [`docs/strict_o1_total_memory_spec.md`](docs/strict_o1_total_memory_spec.md)
 - **Zero-Dependency C++17 Core & `llama.cpp` Integration**: [`cpp/include/llama-noesis-halo.h`](cpp/include/llama-noesis-halo.h) / [`Altena-Works/llama.cpp-noesis`](https://github.com/Altena-Works/llama.cpp-noesis)
-- **30B INT4 Retrofitted Model Bundle (v2 Latest)**: [`4ltena/Muse-Glimmer-1.5-30B-INT4-noesis-halo-v2`](https://huggingface.co/4ltena/Muse-Glimmer-1.5-30B-INT4-noesis-halo-v2) *(SafeTensors, 0-bit unchanged `meta-models/Muse-Glimmer-1.5-30B-INT4` backbone with integrated OOC `NeuralTopicGistEncoder`)* · [`Q4_1 GGUF`](https://huggingface.co/4ltena/Muse-Glimmer-1.5-30B-INT4-noesis-halo-v2-GGUF)
+- **30B INT4 Retrofitted Model Bundle (v2 Latest)**: [`4ltena/Muse-Glimmer-1.5-30B-INT4-noesis-halo-v2`](https://huggingface.co/4ltena/Muse-Glimmer-1.5-30B-INT4-noesis-halo-v2) *(SafeTensors, 0-bit unchanged `meta-models/Muse-Glimmer-1.5-30B-INT4` backbone with integrated OOC `NeuralTopicGistEncoder`)* · [`Q4_K GGUF (14.61 GiB)`](https://huggingface.co/4ltena/Muse-Glimmer-1.5-30B-INT4-noesis-halo-v2-GGUF)
 - **Previous Release (v1 Archive)**: Git tag [`v1`](https://github.com/Altena-Works/Noesis-Halo/tree/v1) / HF [`4ltena/Muse-Glimmer-1.5-30B-INT4-noesis-halo`](https://huggingface.co/4ltena/Muse-Glimmer-1.5-30B-INT4-noesis-halo)
 - **Related Architecture (Zero-KV Native Pretraining)**: [`Altena-Works/Noesis`](https://github.com/Altena-Works/Noesis)
 
-> **Status (2026-12-27 / Noesis-Halo v2)**: **Noesis-Halo v2** introduces the **6+1 typed bounded dictionary** (`DIRECTIVE / SPEAKER / CODE / ENTITY / DECISION / ANCHOR + general` with Tier-D Soft Floor), **natural-language counterfactual-swap abstention & implicit revision** (64K OOD `NL Abstain 0% → 100%`, `NL Implicit Revision 50% → 100%`), **42.2K 6-turn continuous dialogue `6/6 PASS`**, **0.5B–4B 6-model progressive scaling `47/48 (97.9%) > Full-KV 39/48 (81.2%)`**, **full `Muse-Glimmer-1.5-30B-INT4` v2 verification (`T=4096 +0.028%`, 64K `14/14 PASS`, integrated OOC Gist)**, plus **`HarmonyThinkingGuard`** for thinking models and **0-bit BF16 Hybrid OOC** (`hybrid_ooc.py`) (see [§9 Verification Summary](#9-verification-summary-standard-llm--v1--v2)).
+> **Status (2026-12-27 / Noesis-Halo v2)**: **Noesis-Halo v2** introduces the **6+1 typed bounded dictionary** (`DIRECTIVE / SPEAKER / CODE / ENTITY / DECISION / ANCHOR + general` with Tier-D Soft Floor), **natural-language counterfactual-swap abstention & implicit revision** (64K OOD `NL Abstain 0% → 100%`, `NL Implicit Revision 50% → 100%`), **42.2K 6-turn continuous dialogue `6/6 PASS`**, **0.5B–4B 6-model progressive scaling `47/48 (97.9%) > Full-KV 39/48 (81.2%)`**, **full `Muse-Glimmer-1.5-30B-INT4` v2 verification (`T=4096 +0.028%`, 64K `14/14 PASS`, integrated OOC Gist)**, **500M-token exhaustive C++17 verification (`Tier-XL 64×`, FP64 Cody-Waite RoPE, GPU KV Epoch Rebase `Δ0 MiB`, `31,250,000` actual pages `Δ0 B`, `18/18 PASS`)**, plus **`HarmonyThinkingGuard`** for thinking models and **0-bit BF16 Hybrid OOC** (`hybrid_ooc.py`) (see [§9 Verification Summary](#9-verification-summary-standard-llm--v1--v2)).
 
 ![Noesis-Halo v2 Architecture](docs/assets/architecture_noesis_halo_v2.png)
 
@@ -64,32 +65,7 @@ Noesis-Halo enforces seven hard invariants across all models and evaluations wit
 
 ## 2. System Architecture
 
-Noesis-Halo implements a 5-tier (Tier-0 through Tier-3) hierarchy: **keep recent context as raw KV, progressively coarsen distant context with phase-aligned RoPE, protect structured facts (directives, speakers, identifiers, code, decisions, anchors) in a 6+1 typed bounded dictionary + verbatim pinned tier, track mesoscale topic flow in an episode gist bank, and reconstruct relevant recall slots in O(1) at turn boundaries.**
-
-```mermaid
-flowchart TD
-    IN["Input Token Stream (T -> infinity)"]
-    BB["Frozen LLM Backbone (0-bit unchanged)"]
-    RING["Fixed Sliding Token Ring (W + P + 64)"]
-
-    T0["Tier-0: GPU Working Desk - Strict O(1) VRAM\n[ Sink(S=4) | Recall(K=512) | RecentRing(W=1024) ]"]
-    T1["Tier-1: HostPyramidKV - Fixed N_tot=2048 x 16 slots\nTier-R (1x, 256) -> Tier-M (4x, 512) -> Tier-L (16x, 1024)\n+ Tier-D Verbatim Pinned (1x, 256) + Fixed Quest + SemIso/SemCtx"]
-    T2["Tier-2: BoundedIdentifierDict - Pure RAM O(1)\n8-Way Set-Associative (16,384 keys x 8 posts) · 6+1 Typed\nGeneration Check + 2-bit Belief (Active / Superseded / Revoked)"]
-    T25["Tier-2.5: EpisodeGistBank - Fixed N_ep=256\nTopic Centroid + Trajectory (tail - head) + 16 Stems + 4 Dates\nOptional NeuralTopicGistEncoder (0.5-0.7M, SafeTensors)"]
-    T3["Tier-3: TBCRStrictO1Controller\nContinuous Stream: Zero-Lookahead CSR + +log(m_r) Mask\nTurn Boundary: 4-Channel RRF + Gram-Schmidt + Dual Abstention + MMR"]
-
-    IN --> BB
-    IN --> RING
-    BB --> T0
-    T0 -- "Evict 16-tok sealed page" --> T1
-    RING -- "Deterministic ID / Stem / Date" --> T2
-    RING -- "Sealed page text + 70%-depth hidden" --> T25
-    T1 <--> T2
-    T1 --> T3
-    T2 --> T3
-    T25 --> T3
-    T3 -- "Selected KV + FP32 RoPE Rephase + +log(m_r)" --> T0
-```
+Noesis-Halo implements a 5-tier (Tier-0 through Tier-3) hierarchy (see the architecture diagram above): **keep recent context as raw KV, progressively coarsen distant context with phase-aligned RoPE, protect structured facts (directives, speakers, identifiers, code, decisions, anchors) in a 6+1 typed bounded dictionary + verbatim pinned tier, track mesoscale topic flow in an episode gist bank, and reconstruct relevant recall slots in O(1) at turn boundaries.**
 
 ### Dual-Path Unification
 Under a single locked `StrictO1PyramidConfig` (`W=1024, S=4, K=512`, abstention gate always ON), two complementary paths coordinate automatically:
@@ -240,16 +216,22 @@ Uses `safe_open` header indexing to seek and load only the 4–5 gist tensors in
 
 A zero-dependency C++17 core matching the Python implementation's math and hard invariants is included in [`cpp/include/llama-noesis-halo.h`](cpp/include/llama-noesis-halo.h), [`cpp/src/llama-noesis-halo.cpp`](cpp/src/llama-noesis-halo.cpp), and [`cpp/tests/test-noesis-halo.cpp`](cpp/tests/test-noesis-halo.cpp), and is integrated into [`Altena-Works/llama.cpp-noesis`](https://github.com/Altena-Works/llama.cpp-noesis) (**enabled by default** via `--noesis-halo`; pass `--no-noesis-halo` to disable; not required if you only run Python / PyTorch inference).
 
-- **Components**: `HostPyramidKV` (`R/M/L/D` + Phase-Aligned FP32 RoPE Coarsening + $`+\log m_r`$ mask injection), 8-Way `BoundedIdentifierDict`, `EpisodeGistBank`, 6-step Adaptive Per-Turn TBCR router, and irreversible `llama_noesis_halo_revoke()`.
+- **Components**: `HostPyramidKV` (`R/M/L/XL (64×)/D` + Phase-Aligned FP64 Cody-Waite RoPE Coarsening + $`+\log m_r`$ mask injection), 8-Way `BoundedIdentifierDict`, `EpisodeGistBank`, W-TinyLFU priority decay (`P0/P1/P2/P3`), GPU KV Epoch Rebase coordinate translation, 6-step Adaptive Per-Turn TBCR router, and irreversible `llama_noesis_halo_revoke()`.
 - **Zero-Dependency O(1) SafeTensors Seek Loader**:
   - `llama_noesis_halo_load_gist_safetensors(ctx, path)` reads `model.safetensors`, `model.safetensors.index.json`, `noesis_halo.safetensors`, or `noesis_halo_gist.safetensors` (`F32` / `F16` / `BF16`, prefixed or unprefixed) directly via header seek.
   - Measured on real `2,946.4 MiB` `Qwen2.5-1.5B` `model.safetensors`: **`1.07 ms`** load time, **`3.28e-7`** max absolute Python↔C++ projection error (`Qwen2.5-3B`: `1.36 ms`, `3.13e-7`).
-  - Compiles cleanly under `-O2 -Wall -Wextra -Werror` with all unit tests passing (`0 B` Host growth, chunk invariance, zero-entity episode recall, SafeTensors parity).
+  - Compiles cleanly under `-O2 -Wall -Wextra -Werror` with all **8/8 native invariant tests passing** (`0 B` Host growth up to `500M` tokens, FP64 RoPE `500M` & `2.5B` round-trip `< 1e-4`, chunk invariance, zero-entity episode recall, SafeTensors parity).
 
 ```bash
+# Unit + 500M horizon invariant suite (8/8 PASS)
 g++ -std=c++17 -O2 -Wall -Wextra -Werror \
   -Icpp/include cpp/src/llama-noesis-halo.cpp cpp/tests/test-noesis-halo.cpp \
   -o test-noesis-halo && ./test-noesis-halo
+
+# Exhaustive 31,250,000-page (500,000,000 actual tokens, zero skip) stress benchmark
+g++ -std=c++17 -O2 -Icpp/include \
+  cpp/src/llama-noesis-halo.cpp cpp/tests/stress-noesis-halo-500m.cpp \
+  -o stress-noesis-halo-500m && ./stress-noesis-halo-500m
 ```
 
 ---
@@ -305,7 +287,7 @@ model, tokenizer, profile, runtime = load_noesis_halo_model(
     device="cuda:0",
 )
 # Streaming inference (O(1) GPU VRAM / O(1) Host RAM / 0 B Disk)
-logits = runtime.stream_forward(input_ids, chunk_size=32)
+logits, _ = runtime.stream_forward(input_ids, chunk_size=32)
 runtime.reset()
 ```
 
@@ -325,10 +307,12 @@ Noesis-Halo/
 │   ├── include/llama-noesis-halo.h      # Zero-dependency C++17 public header
 │   ├── src/llama-noesis-halo.cpp        # C++17 Total-O(1) core + SafeTensors O(1) seek loader
 │   └── tests/
-│       ├── test-noesis-halo.cpp         # C++17 invariant & SafeTensors parity tests
+│       ├── test-noesis-halo.cpp          # C++17 8-suite invariant, FP64 RoPE & 500M horizon tests
+│       ├── stress-noesis-halo-500m.cpp   # Exhaustive 31,250,000-page (500M actual tokens) stress test
 │       └── bench-noesis-halo-latency.cpp # C++17 4K->1M latency microbenchmark
 ├── docs/
-│   ├── technical_report.md              # Technical report (full results & Q&A, JA)
+│   ├── technical_report.md              # Technical report (full results & Q&A, EN)
+│   ├── technical_report_ja.md           # Technical report (full results & Q&A, JA)
 │   ├── strict_o1_total_memory_spec.md   # Strict Total-O(1) specification
 │   └── assets/                          # Architecture, executive summary & benchmark figures (SVG + 2x PNG)
 ├── o1_engram_retrofit/
@@ -357,6 +341,7 @@ Noesis-Halo/
 │   └── evaluation/                      # PPL / Recall / VRAM audit utilities
 └── scripts/
     ├── test_tbcr_unit.py                # Strict Total-O(1) v2 core unit tests (15/15 PASS)
+    ├── eval_500m_comparison.py          # 4K->500M Full-KV OOM, FP32 vs FP64 RoPE & native C++17 probe
     ├── eval_chat_lane_multisuite.py     # Symmetric Chat Template multi-suite evaluation
     ├── eval_ood_64k_recall_and_adv.py   # 64K OOD recall & adversarial abstention audit
     ├── eval_v2_progressive_scaling.py   # 6+1 typed dictionary 0.5B–4B 6-model scaling audit
@@ -386,6 +371,10 @@ All evaluations below were measured on a single 16 GB GPU (RTX 5070 Ti), directl
 
 ![Muse-Glimmer-1.5-30B-INT4 Standard vs. Noesis-Halo v2 Benchmark](docs/assets/benchmark_muse_glimmer_30b_comparison.png)
 
+![Noesis-Halo v2 500M Horizon & FP64 RoPE Verification](docs/assets/summary_noesis_halo_v2_500m_performance.png)
+
+> **Selective O(1) Retention Note**: Fixed `61.9 MiB` / `101.2 MiB` GPU KV across `500M` tokens is **selective O(1) retention + hierarchical coarsening, NOT lossless uniform compression of all 500M tokens** (which is information-theoretically impossible at `< 1 B/tok`). High-priority directives, identifiers, and latest revisions are pinned verbatim in `Tier-D` at full KV fidelity, while transient filler and background prose are actively pruned (`P3` noise pruning) or coarsened through `Tier-M/L/XL` rings.
+
 ### Verified Results (Noesis-Halo v2)
 
 | Verification Suite | Verdict | Key Measured Results (v2 vs. v1 / Baseline) |
@@ -397,7 +386,8 @@ All evaluations below were measured on a single 16 GB GPU (RTX 5070 Ti), directl
 | **42.2K 6-Turn Continuous Dialogue & Temporal QA (`Qwen2.5-3B-Instruct`)** | **ALL PASS** | **42.2K 6-Turn Dialogue**: **`6/6 PASS`** at **`61.9 MiB`** GPU KV (`23.9×` smaller than Full-KV `1,482.8 MiB`, `Δ=0 B`; resolves v1 Turn-1 over-abstention `5/6 → 6/6`). **Long Temporal QA (`>100 MiB, n=16`)**: **`12.50%`** (**2×** v1 `6.25%` / Sliding Window `6.25%`, `0` false abstentions) |
 | **Long-Dialogue QA Benchmarks (`Qwen2.5-3B-Instruct`)** | **Broad Gains** | **LongMemEval (Dev)**: `81.25%` Bidir / `78.12%` Strict (`> Full-KV 78.12% / 75.00%`); **LongMemEval (Holdout)**: **`90.62%` (`29/32`)** (`+3.1 pp` vs. v1 `87.5%`, Sliding Window `25.0%`); **LongMemEval-S**: **`50.0%` (`F1 0.4268`)** (`> Full-KV 16.67% bidir / 0.0% strict, F1 0.2209`); **LoCoMo**: **`18.0%`** (`+6.0 pp` vs. v1 `12.0%`, `F1 0.2476 > Full-KV 0.2256`). Zero false abstentions across all `64` LongMemEval queries |
 | **`Muse-Glimmer-1.5-30B-INT4` v2 Full Verification** | **ALL PASS** | All hard invariants PASS (`0-bit` short-context, zero-lookahead, 3 INT4 shards SHA-256 exact, peak VRAM `12.53 GiB`, GPU/Host growth `0 B`). WikiText-2 PPL: `T=2048` **`-0.011%`** (`Chunk=8`) / **`+0.003%`** (`Chunk=4`), `T=4096` **`+0.028%`** (`Top-1 98.71%`), Forced 4× **`+0.483%`** vs. `Sliding Window +2.332%` (`-79%` error). **64K Streaming Recall (Topic Gist ON, `8.21 MiB` integrated): `14/14 (100%) PASS`** (`213.7 tok/s`, GPU `101.2M` / Host `301.5M`, `Δ=0 B`) |
-| **CPU Unit Tests & C++17 Parity** | **15/15 PASS** | `scripts/test_tbcr_unit.py` 15/15 suites PASS (including 6+1 Soft Floor, counterfactual swap, non-overlapping coarsening). C++17 SafeTensors load `1.07 / 1.36 ms`, Py↔C++ max abs error `3.28e-7 / 3.13e-7` |
+| **CPU Unit Tests & C++17 Parity** | **15/15 + 8/8 PASS** | `scripts/test_tbcr_unit.py` 15/15 suites PASS (including 6+1 Soft Floor, counterfactual swap, non-overlapping coarsening). Native C++17 `test-noesis-halo` 8/8 PASS; SafeTensors load `1.07 / 1.36 ms`, Py↔C++ max abs error `3.28e-7 / 3.13e-7` |
+| **500M Exhaustive Horizon & GPU KV Epoch Rebase (`llama.cpp-noesis`)** | **ALL PASS** | **Exhaustive 500M (`stress-noesis-halo-500m`)**: `31,250,000` consecutive pages (`500,000,000` actual tokens, zero skip) ingested at `0.967 Mtok/s`, **`Δ0 B` host growth** (`13.09 MiB` OS RSS), `1,907` W-TinyLFU halving epochs, `953.7` `Tier-XL` wraps, **`18/18 PASS`** (`P0 4/4`, `P1 4/4`, `Revision 2/2`, `Adv Abstain 6/6`, `Revocation 2/2`). **FP64 Cody-Waite RoPE** (CPU & CUDA): eliminates FP32 phase collapse (`32/32` unique positions @ 500M vs. FP32 `2/32`). **Live 30B `Q4_K` GPU KV Epoch Rebase** (RTX 4080): 3 consecutive rebases (`delta=3248 → 6704 → 9856`) across multi-turn prefix reuse with **`Δ0 MiB` VRAM** (`15,274 MiB` constant) |
 
 ### Open Boundaries
 - **Multi-session aggregation & temporal reasoning (`LoCoMo 18.0%` vs. `Full-KV 24.0%`, long temporal QA `12.5%`)**: Substantially improved over v1—surpassing Full-KV on LoCoMo F1 (`0.2476` vs. `0.2256`)—while exact-match multi-session aggregation still has headroom.
