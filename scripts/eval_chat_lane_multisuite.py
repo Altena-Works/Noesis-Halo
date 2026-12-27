@@ -32,6 +32,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from o1_engram_retrofit.bundle import derive_noesis_halo_model_name
+from o1_engram_retrofit.cache.bounded_dict import detect_system_prefix_len
 from o1_engram_retrofit.cache.episode_gist import NeuralTopicGistEncoder, load_gist_from_bundle_dir
 from o1_engram_retrofit.cache.pyramid_kv import StrictO1PyramidConfig
 from o1_engram_retrofit.cache.tbcr_o1_controller import (
@@ -40,7 +41,7 @@ from o1_engram_retrofit.cache.tbcr_o1_controller import (
 )
 from o1_engram_retrofit.discovery import discover_architecture, load_local_frozen_model
 from o1_engram_retrofit.guards import snapshot_backbone_hashes, verify_backbone_unchanged
-from scripts.run_gate2b_long_context_and_recall import LONGMEMEVAL_JSON, _norm_ans, _token_f1
+from scripts._lme_helpers import LONGMEMEVAL_JSON, _norm_ans, _token_f1
 from scripts.train_and_eval_tbcr_gist import LONGMEMEVAL_S_JSON, _find_locomo10_json
 from scripts.verify_gate5_strict_o1 import (
     _ask_strict_o1_query,
@@ -267,6 +268,7 @@ def _eval_flat_chat(
     _log(f"=== CHAT-LANE SUITE: {suite_name} (n={len(items)}, mean_T={np.mean([len(x['hist_ids']) for x in items]):.0f}) ===")
     device = next(model.parameters()).device
     W, S = 1024, 4
+    sys_slots = detect_system_prefix_len(items[0]["hist_ids"], tok, max_slots=128) if items else 0
     modes = [
         ("FullContext", "teacher"),
         ("Bounded_K0", "bounded"),
@@ -276,7 +278,7 @@ def _eval_flat_chat(
     if gist_encoder is not None:
         modes.append(("TBCR_NeuralGist", "neural_gist"))
 
-    out: dict[str, Any] = {"n_items": len(items), "modes": {}}
+    out: dict[str, Any] = {"n_items": len(items), "system_prefix_slots": sys_slots, "modes": {}}
     for label, kind in modes:
         t0 = time.perf_counter()
         s_hits = b_hits = false_abst = 0
@@ -288,13 +290,13 @@ def _eval_flat_chat(
                 cfg = StrictO1PyramidConfig(window_size=W, sink_size=S, recall_slots=0, max_chunk_len=128)
                 enc_use = None
             elif kind == "tbcr_base":
-                cfg = StrictO1PyramidConfig(window_size=W, sink_size=S, recall_slots=512, max_chunk_len=128, enable_episode_gist=False)
+                cfg = StrictO1PyramidConfig(window_size=W, sink_size=S, system_prefix_slots=sys_slots, recall_slots=512, max_chunk_len=128, enable_episode_gist=False)
                 enc_use = None
             elif kind == "mech_gist":
-                cfg = StrictO1PyramidConfig(window_size=W, sink_size=S, recall_slots=512, max_chunk_len=128, enable_episode_gist=True)
+                cfg = StrictO1PyramidConfig(window_size=W, sink_size=S, system_prefix_slots=sys_slots, recall_slots=512, max_chunk_len=128, enable_episode_gist=True)
                 enc_use = None
             else:
-                cfg = StrictO1PyramidConfig(window_size=W, sink_size=S, recall_slots=512, max_chunk_len=128, enable_episode_gist=True)
+                cfg = StrictO1PyramidConfig(window_size=W, sink_size=S, system_prefix_slots=sys_slots, recall_slots=512, max_chunk_len=128, enable_episode_gist=True)
                 enc_use = gist_encoder
             cache, pyr, ctrl = build_strict_o1_pyramid_cache(model, prof, cfg, tokenizer=tok, gist_encoder=enc_use)
         try:
@@ -309,10 +311,13 @@ def _eval_flat_chat(
                     assert cache is not None and ctrl is not None
                     ctrl.reset()
                     cache.reset_all()
-                    pyramid_stream_forward(model, prof, torch.tensor([item["hist_ids"]], dtype=torch.long), cache, ctrl, chunk_size=256, bulk_ingest=True, prefill_initial_window=False)
+                    ctrl.set_capture_query_states(False)
+                    pyramid_stream_forward(model, prof, torch.tensor([item["hist_ids"]], dtype=torch.long), cache, ctrl, chunk_size=512, bulk_ingest=True, prefill_initial_window=False, need_logits=False)
                     snap = _snapshot_gpu_ring_only(cache)
                     if kind == "bounded":
-                        logits_q, _ = pyramid_stream_forward(model, prof, torch.tensor([item["q_ids"]], dtype=torch.long), cache, ctrl, chunk_size=64, bulk_ingest=True, prefill_initial_window=False)
+                        ctrl.set_freeze_eviction_archive(True)
+                        ctrl.set_capture_query_states(False)
+                        logits_q, _ = pyramid_stream_forward(model, prof, torch.tensor([item["q_ids"]], dtype=torch.long), cache, ctrl, chunk_size=128, bulk_ingest=True, prefill_initial_window=False)
                         gen_b: list[int] = []
                         for _ in range(max_new):
                             nxt = int(torch.argmax(logits_q[0, -1, :]).item())
@@ -371,12 +376,13 @@ def _eval_locomo_chat(
     _log(f"=== CHAT-LANE SUITE: BLIND LoCoMo (convs={len(convs)}, qa={total_qa}, adv={total_adv}) ===")
     device = next(model.parameters()).device
     W, S = 1024, 4
+    sys_slots = detect_system_prefix_len(convs[0]["hist_ids"], tok, max_slots=128) if convs else 0
     modes = [("FullContext", "teacher"), ("Bounded_K0", "bounded"), ("TBCR_Base", "tbcr_base"), ("TBCR_MechGist", "mech_gist")]
     if gist_encoder is not None:
         modes.append(("TBCR_NeuralGist", "neural_gist"))
     if only_modes is not None:
         modes = [m for m in modes if m[0] in only_modes]
-    out: dict[str, Any] = {"n_convs": len(convs), "n_qa": total_qa, "n_adv": total_adv, "modes": {}}
+    out: dict[str, Any] = {"n_convs": len(convs), "n_qa": total_qa, "n_adv": total_adv, "system_prefix_slots": sys_slots, "modes": {}}
     for label, kind in modes:
         t0 = time.perf_counter()
         s_hits = b_hits = false_abst = adv_abst = adv_no_leak = 0
@@ -387,13 +393,13 @@ def _eval_locomo_chat(
                 cfg = StrictO1PyramidConfig(window_size=W, sink_size=S, recall_slots=0, max_chunk_len=128)
                 enc_use = None
             elif kind == "tbcr_base":
-                cfg = StrictO1PyramidConfig(window_size=W, sink_size=S, recall_slots=512, max_chunk_len=128, enable_episode_gist=False)
+                cfg = StrictO1PyramidConfig(window_size=W, sink_size=S, system_prefix_slots=sys_slots, recall_slots=512, max_chunk_len=128, enable_episode_gist=False)
                 enc_use = None
             elif kind == "mech_gist":
-                cfg = StrictO1PyramidConfig(window_size=W, sink_size=S, recall_slots=512, max_chunk_len=128, enable_episode_gist=True)
+                cfg = StrictO1PyramidConfig(window_size=W, sink_size=S, system_prefix_slots=sys_slots, recall_slots=512, max_chunk_len=128, enable_episode_gist=True)
                 enc_use = None
             else:
-                cfg = StrictO1PyramidConfig(window_size=W, sink_size=S, recall_slots=512, max_chunk_len=128, enable_episode_gist=True)
+                cfg = StrictO1PyramidConfig(window_size=W, sink_size=S, system_prefix_slots=sys_slots, recall_slots=512, max_chunk_len=128, enable_episode_gist=True)
                 enc_use = gist_encoder
             cache, pyr, ctrl = build_strict_o1_pyramid_cache(model, prof, cfg, tokenizer=tok, gist_encoder=enc_use)
         try:
@@ -404,7 +410,8 @@ def _eval_locomo_chat(
                     assert cache is not None and ctrl is not None
                     ctrl.reset()
                     cache.reset_all()
-                    pyramid_stream_forward(model, prof, torch.tensor([hist_ids], dtype=torch.long), cache, ctrl, chunk_size=256, bulk_ingest=True, prefill_initial_window=False)
+                    ctrl.set_capture_query_states(False)
+                    pyramid_stream_forward(model, prof, torch.tensor([hist_ids], dtype=torch.long), cache, ctrl, chunk_size=512, bulk_ingest=True, prefill_initial_window=False, need_logits=False)
                     snap = _snapshot_gpu_ring_only(cache)
                 for q in c["qas"]:
                     q_ids = tok.encode(q["q_text"], add_special_tokens=False)
@@ -417,7 +424,8 @@ def _eval_locomo_chat(
                         assert cache is not None and ctrl is not None and snap is not None
                         _restore_gpu_ring_only(cache, ctrl, snap)
                         ctrl.set_freeze_eviction_archive(True)
-                        logits_q, _ = pyramid_stream_forward(model, prof, torch.tensor([q_ids], dtype=torch.long), cache, ctrl, chunk_size=64, bulk_ingest=True, prefill_initial_window=False)
+                        ctrl.set_capture_query_states(False)
+                        logits_q, _ = pyramid_stream_forward(model, prof, torch.tensor([q_ids], dtype=torch.long), cache, ctrl, chunk_size=128, bulk_ingest=True, prefill_initial_window=False)
                         gen_b = []
                         for _ in range(max_new):
                             nxt = int(torch.argmax(logits_q[0, -1, :]).item())
@@ -546,11 +554,12 @@ def main() -> int:
         },
         "elapsed_sec": round(time.perf_counter() - t_all, 1),
     }
-    OUT_JSON.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
+    out_target = Path(args.out_json) if args.out_json else OUT_JSON
+    out_target.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
     _append_ledger({
-        "id": "o1-noesis-halo-v22-chat-lane-multisuite",
+        "id": "o1-noesis-halo-v24-chat-lane-multisuite",
         "ts": payload["timestamp"],
-        "hypothesis": "Under fair Instruct Chat-Template (max_new=48, identical prompts across all modes), FullContext and Noesis-Halo v2.2 both climb sharply on LongMemEval/LME-S/LoCoMo while v2.2 closely tracks FullContext under strict O(1) memory.",
+        "hypothesis": "Under fair Instruct Chat-Template (max_new=48, identical prompts across all modes), FullContext and Noesis-Halo v2.4 both climb sharply on LongMemEval/LME-S/LoCoMo while v2.4 closely tracks FullContext under strict O(1) memory.",
         "contract": {"gpu": gpu_name, "single_config": "W=1024 S=4 K=512 Abstention=ALWAYS-ON", "lane": "chat_template_max48"},
         "metrics": {
             "dev32_strict": {k: v["acc_strict"] for k, v in res_dev["modes"].items()},
@@ -561,10 +570,14 @@ def main() -> int:
             "locomo_bidir": {k: v["acc_bidir"] for k, v in res_lc.get("modes", {}).items()},
         },
         "verdict": "RECORDED",
-        "artifact": str(OUT_JSON.relative_to(ROOT)),
+        "artifact": (
+            str(out_target.resolve().relative_to(ROOT.resolve()))
+            if out_target.resolve().is_relative_to(ROOT.resolve())
+            else str(out_target)
+        ),
         "lesson": f"Chat-lane fair multi-suite eval complete in {payload['elapsed_sec']}s.",
     })
-    _log(f"=== CHAT-LANE COMPLETE in {payload['elapsed_sec']}s -> {OUT_JSON} ===")
+    _log(f"=== CHAT-LANE COMPLETE in {payload['elapsed_sec']}s -> {out_target} ===")
     return 0
 
 

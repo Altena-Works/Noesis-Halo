@@ -501,7 +501,8 @@ def _dry_forward_trace(model: nn.Module, vocab_size: int) -> tuple[list[str], bo
     first_param = next(model.parameters(), None)
     if first_param is None or first_param.is_meta:
         return [], False
-    device = first_param.device
+    from o1_engram_retrofit.hybrid_ooc import model_compute_device
+    device = model_compute_device(model)
     executed: list[str] = []
     hooks = []
     for name, mod in model.named_modules():

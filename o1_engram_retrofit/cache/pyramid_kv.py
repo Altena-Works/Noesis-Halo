@@ -20,6 +20,7 @@ Implements SPEC-O1-TOTAL-V2 §4 with ALL Carbon pre-implementation audit fixes:
 from __future__ import annotations
 
 import math
+import re
 from dataclasses import asdict, dataclass
 from typing import Any
 
@@ -28,14 +29,27 @@ import torch
 import torch.nn.functional as F
 
 from o1_engram_retrofit.cache.bounded_dict import (
+    DICT_ANCHOR,
+    DICT_CODE,
+    DICT_DECISION,
+    DICT_DIRECTIVE,
+    DICT_ELASTIC,
+    DICT_ENTITY,
+    DICT_SPEAKER,
+    N_TYPED_CLASSES,
     STATE_ACTIVE,
     STATE_EMPTY,
     STATE_REVOKED,
     STATE_SUPERSEDED,
     BoundedIdentifierDict,
+    compute_tier_d_floors,
     extract_attribute_stems,
+    extract_code_artifacts,
     extract_content_stems,
+    extract_decision_specs,
+    extract_directives,
     extract_identifiers_with_spec,
+    extract_speaker_turns,
     has_revision_marker,
     hash_str_key,
     hash_tok_key,
@@ -49,21 +63,28 @@ TIER_M: int = 1
 TIER_L: int = 2
 TIER_D: int = 3
 
+# Structural session/section header detector (general multi-session/document boundary, zero benchmark templates)
+_STRUCT_HEADER_RE = re.compile(
+    r"(?:\[(?:Session|Conversation|Date|Meeting|Topic|Chapter|Section)\b|^#{1,4}\s)",
+    re.IGNORECASE | re.MULTILINE,
+)
+
 
 @dataclass(frozen=True)
 class StrictO1PyramidConfig:
-    """Configuration for Strict Total-O(1) Memory Architecture (`Noesis-Halo v1 / Gate 5`)."""
+    """Configuration for Strict Total-O(1) Memory Architecture (`Noesis-Halo v2 / Gate 5`)."""
 
     # Tier-0 GPU working window
     window_size: int = 1024
     sink_size: int = 4
+    system_prefix_slots: int = 0    # Optional bounded O(1) system-prefix pin (<=128; 0 = 0-bit default sink_size)
     recall_slots: int = 512
-    # Tier-1 Host R/M/L/D pyramid (strictly pre-allocated O(1))
+    # Tier-1 Host R/M/L/D pyramid (strictly pre-allocated O(1); iso-memory N_tot=2048)
     page_size: int = 16
-    n_recent_blocks: int = 256      # Tier-R: 4,096 raw tokens (1x)
+    n_recent_blocks: int = 384      # Tier-R: 6,144 raw tokens (1x)
     n_mid_blocks: int = 512         # Tier-M: 32,768 covered tokens (4x)
-    n_long_blocks: int = 1024       # Tier-L: 262,144+ covered tokens (16x)
-    n_dict_blocks: int = 256        # Tier-D: 4,096 verbatim pinned slots (1x)
+    n_long_blocks: int = 768        # Tier-L: 196,608+ covered tokens (16x)
+    n_dict_blocks: int = 384        # Tier-D: 6,144 verbatim pinned slots (1x)
     mid_anchors: int = 6            # A_M verbatim slots per M-block
     long_anchors: int = 4           # A_L verbatim slots per L-macro
     # Tier-2 Bounded Identifier Dictionary (0 B disk spill)
@@ -89,7 +110,7 @@ class StrictO1PyramidConfig:
     tau_peak_delta5: float = 0.18
     tau_peak_conf: float = 0.45
     k_blk_peaked: int = 8
-    k_blk_flat: int = 24
+    k_blk_flat: int = 32
     eta_time_flat: float = 0.35
     # Multiplicity & RoPE & Scratch Mask
     enable_log_mult_bias: bool = True
@@ -98,6 +119,10 @@ class StrictO1PyramidConfig:
     candidate_mult: int = 4
     strict_causal_chunk: bool = True
     max_chunk_len: int = 128
+
+    @property
+    def effective_sink_size(self) -> int:
+        return max(int(self.sink_size), min(128, max(0, int(self.system_prefix_slots))))
 
     @property
     def n_tot(self) -> int:
@@ -270,6 +295,14 @@ class HostPyramidKV:
         self.block_hits = np.zeros((self.n_tot,), dtype=np.uint32)
         self.block_orig_page = np.full((self.n_tot,), -1, dtype=np.int64)  # first logical page id
         self.block_orig_page_end = np.full((self.n_tot,), -1, dtype=np.int64)  # inclusive last logical page id
+        self.block_header_page = np.full((self.n_tot,), -1, dtype=np.int64)  # enclosing session/section header page id
+        # Layer A: Per-Block Inherited Context Headers (~16 KB fixed, 0 B dynamic growth!)
+        self.block_speaker_id = np.full((self.n_tot,), -1, dtype=np.int16)
+        self.block_scope_id = np.full((self.n_tot,), -1, dtype=np.int16)
+        self.block_anchor_id = np.full((self.n_tot,), -1, dtype=np.int16)
+        self.block_dict_mask = np.zeros((self.n_tot,), dtype=np.uint8)
+        self.block_primary_class = np.full((self.n_tot,), DICT_ELASTIC, dtype=np.uint8)
+        self.tier_d_floors: tuple[int, ...] = compute_tier_d_floors(self.n_d)
         self.block_span = np.full((self.n_tot, 2), -1, dtype=np.int64)     # [start_pos, end_pos_inclusive]
         self.block_log_m_max = np.zeros((self.n_tot,), dtype=np.float32)
         self.block_prev_blk = np.full((self.n_tot,), -1, dtype=np.int32)
@@ -309,6 +342,11 @@ class HostPyramidKV:
         self.stage_m_state = np.full((4,), STATE_ACTIVE, dtype=np.uint8)
         self.stage_m_span = np.full((4, 2), -1, dtype=np.int64)
         self.stage_m_opage = np.full((4, 2), -1, dtype=np.int64)
+        self.stage_m_hdr = np.full((4,), -1, dtype=np.int64)
+        self.stage_m_spk = np.full((4,), -1, dtype=np.int16)
+        self.stage_m_scope = np.full((4,), -1, dtype=np.int16)
+        self.stage_m_anc = np.full((4,), -1, dtype=np.int16)
+        self.stage_m_dmask = np.zeros((4,), dtype=np.uint8)
 
         # Stage L: accumulates 4 evicted Tier-M blocks -> 1 Tier-L macro (16x coarsening)
         self.stage_l_len: int = 0
@@ -326,6 +364,11 @@ class HostPyramidKV:
         self.stage_l_state = np.full((4,), STATE_ACTIVE, dtype=np.uint8)
         self.stage_l_span = np.full((4, 2), -1, dtype=np.int64)
         self.stage_l_opage = np.full((4, 2), -1, dtype=np.int64)
+        self.stage_l_hdr = np.full((4,), -1, dtype=np.int64)
+        self.stage_l_spk = np.full((4,), -1, dtype=np.int16)
+        self.stage_l_scope = np.full((4,), -1, dtype=np.int16)
+        self.stage_l_anc = np.full((4,), -1, dtype=np.int16)
+        self.stage_l_dmask = np.zeros((4,), dtype=np.uint8)
 
         # Tier-2 Pure-RAM Bounded Identifier Dictionary
         self.ident_dict = BoundedIdentifierDict(
@@ -358,15 +401,29 @@ class HostPyramidKV:
         self._last_m_blk: int = -1
         self._last_l_blk: int = -1
         self._pin_next_continuation: bool = False
+        self._cont_chain_len: int = 0
         self._prev_pin_ent_hashes: list[int] = []
         self._prev_pin_attr_hashes: list[int] = []
         self._prev_pin_spec: float = 0.0
+        self._prev_pin_class: int = DICT_ENTITY
+        self._cur_struct_header_page: int = -1
+        self._cur_speaker_id: int = -1
+        self._cur_scope_id: int = -1
+        self._cur_scope_hash: int = 0
+        self._cur_anchor_id: int = -1
 
         # Float64 running norm statistics (Carbon MAJOR-6 + Value norm for CRITICAL-3)
         self._hnorm_sum: float = 0.0
         self._knorm_sum: float = 0.0
         self._vnorm_sum: float = 0.0
         self._norm_cnt: int = 0
+        # Bounded O(1) tokenizer decode caches (strictly capped -> 0 dynamic RAM growth)
+        self._prev_r_page_id: int = -1
+        self._prev_r_text: str = ""
+        self._prev_r_norms: set[str] = set()
+        self._prev_r_hdrs: int = 0
+        self._prev_r_spks_len: int = 0
+        self._tok_piece_cache: dict[int, str] = {}
 
     @property
     def p_kmin(self) -> torch.Tensor:
@@ -397,6 +454,12 @@ class HostPyramidKV:
         self.block_hits.fill(0)
         self.block_orig_page.fill(-1)
         self.block_orig_page_end.fill(-1)
+        self.block_header_page.fill(-1)
+        self.block_speaker_id.fill(-1)
+        self.block_scope_id.fill(-1)
+        self.block_anchor_id.fill(-1)
+        self.block_dict_mask.fill(0)
+        self.block_primary_class.fill(DICT_ELASTIC)
         self.block_span.fill(-1)
         self.block_log_m_max.fill(0.0)
         self.block_prev_blk.fill(-1)
@@ -423,13 +486,33 @@ class HostPyramidKV:
         self._last_m_blk = -1
         self._last_l_blk = -1
         self._pin_next_continuation = False
+        self._cont_chain_len = 0
         self._prev_pin_ent_hashes = []
         self._prev_pin_attr_hashes = []
         self._prev_pin_spec = 0.0
+        self._prev_pin_class = DICT_ENTITY
+        self._cur_struct_header_page = -1
+        self._cur_speaker_id = -1
+        self._cur_scope_id = -1
+        self._cur_scope_hash = 0
+        self._cur_anchor_id = -1
+        self.stage_m_spk.fill(-1)
+        self.stage_m_scope.fill(-1)
+        self.stage_m_anc.fill(-1)
+        self.stage_m_dmask.fill(0)
+        self.stage_l_spk.fill(-1)
+        self.stage_l_scope.fill(-1)
+        self.stage_l_anc.fill(-1)
+        self.stage_l_dmask.fill(0)
         self._hnorm_sum = 0.0
         self._knorm_sum = 0.0
         self._vnorm_sum = 0.0
         self._norm_cnt = 0
+        self._prev_r_page_id = -1
+        self._prev_r_text = ""
+        self._prev_r_norms = set()
+        self._prev_r_hdrs = 0
+        self._prev_r_spks_len = 0
         self.ident_dict.reset()
         self.episode_bank.reset()
 
@@ -444,13 +527,17 @@ class HostPyramidKV:
         np_arrs = (
             self.block_valid, self.block_tier, self.block_gen, self.block_state,
             self.block_sal, self.block_redundancy, self.block_hits, self.block_orig_page, self.block_orig_page_end,
+            self.block_header_page, self.block_speaker_id, self.block_scope_id, self.block_anchor_id,
+            self.block_dict_mask, self.block_primary_class,
             self.block_span, self.block_log_m_max, self.block_prev_blk, self.block_prev_gen,
             self.slot_pos, self.slot_mult, self.slot_log_m, self.slot_sal, self.slot_tok,
             self.stage_r_hnorm, self.stage_r_knorm, self.stage_r_vnorm, self.stage_r_pos, self.stage_r_tok,
             self.stage_m_pos, self.stage_m_mult, self.stage_m_sal, self.stage_m_tok,
-            self.stage_m_state, self.stage_m_span, self.stage_m_opage,
+            self.stage_m_state, self.stage_m_span, self.stage_m_opage, self.stage_m_hdr,
+            self.stage_m_spk, self.stage_m_scope, self.stage_m_anc, self.stage_m_dmask,
             self.stage_l_pos, self.stage_l_mult, self.stage_l_sal, self.stage_l_tok,
-            self.stage_l_state, self.stage_l_span, self.stage_l_opage,
+            self.stage_l_state, self.stage_l_span, self.stage_l_opage, self.stage_l_hdr,
+            self.stage_l_spk, self.stage_l_scope, self.stage_l_anc, self.stage_l_dmask,
         )
         total = sum(int(t.numel() * t.element_size()) for t in torch_tensors)
         total += sum(int(a.nbytes) for a in np_arrs)
@@ -649,7 +736,8 @@ class HostPyramidKV:
                 cl_members: list[list[int]] = [[idx] for idx in bg_idxs]
                 cl_mass: list[int] = list(bg_m)
                 bg_t = torch.tensor(bg_idxs, dtype=torch.long)
-                cl_vec: list[torch.Tensor] = [feat[int(idx)].clone() for idx in bg_idxs]
+                f_bg = feat[bg_t]
+                cl_vec: list[torch.Tensor] = [f_bg[i] for i in range(len(bg_idxs))]
                 inv_fdim = 1.0 / float(max(1, feat.shape[-1]))
 
                 def _pair_cost(ia: int, ib: int) -> float:
@@ -658,7 +746,12 @@ class HostPyramidKV:
                     d2 = float(torch.dot(diff, diff).item()) * inv_fdim
                     return (float(ma * mb) / float(ma + mb)) * d2
 
-                costs: list[float] = [_pair_cost(i, i + 1) for i in range(len(cl_members) - 1)]
+                # Vectorized initial adjacent pair costs (bit-equivalent to loop over _pair_cost)
+                init_d2 = (f_bg[1:] - f_bg[:-1]).pow(2).sum(dim=-1).numpy() * inv_fdim
+                costs: list[float] = [
+                    (float(cl_mass[i] * cl_mass[i + 1]) / float(cl_mass[i] + cl_mass[i + 1])) * float(init_d2[i])
+                    for i in range(len(cl_members) - 1)
+                ]
 
                 while len(cl_members) > n_b:
                     n_pairs = len(costs)
@@ -728,6 +821,20 @@ class HostPyramidKV:
             w = (m_vec / float(max(1, m_sum))).view(1, 1, -1, 1)
             k_grp = kf_p0[:, :, idx_t, :]
             k_mean = (k_grp * w).sum(dim=2)
+            # RMS-preserving circular-resultant attenuation `sqrt(r_j)` on RoPE pairs:
+            # preserves exact low-frequency phase alignment (r_j -> 1) while eliminating
+            # high-frequency aliasing spikes across coarse multi-token spans (0 B extra RAM, chunk-exact).
+            if do_phase and len(grp) > 1 and self.inv_freq_cpu is not None:
+                rdim_c = int(self.inv_freq_cpu.numel() * 2) if self.rotary_dim is None else min(int(self.rotary_dim), self.dh)
+                dp_c = (p_vec - float(p_rep)).float()
+                ang_c = dp_c.unsqueeze(1) * self.inv_freq_cpu.unsqueeze(0)
+                w1_c = (m_vec / float(max(1, m_sum))).unsqueeze(1)
+                c_bar = (w1_c * torch.cos(ang_c)).sum(dim=0)
+                s_bar = (w1_c * torch.sin(ang_c)).sum(dim=0)
+                r_j = torch.sqrt((c_bar * c_bar + s_bar * s_bar).clamp(min=0.0, max=1.0)).sqrt()
+                r_full = torch.cat([r_j, r_j], dim=0).view(1, 1, rdim_c)
+                k_mean = k_mean.clone()
+                k_mean[:, :, :rdim_c] = k_mean[:, :, :rdim_c] * r_full
             out_k[:, :, slot_i, :] = k_mean
             out_v[:, :, slot_i, :] = (vf[:, :, idx_t, :] * w).sum(dim=2)
             out_pos[slot_i] = p_rep
@@ -813,6 +920,11 @@ class HostPyramidKV:
             self.stage_m_span[dst_idx] = self.block_span[blk_id]
             self.stage_m_opage[dst_idx, 0] = self.block_orig_page[blk_id]
             self.stage_m_opage[dst_idx, 1] = self.block_orig_page_end[blk_id]
+            self.stage_m_hdr[dst_idx] = self.block_header_page[blk_id]
+            self.stage_m_spk[dst_idx] = self.block_speaker_id[blk_id]
+            self.stage_m_scope[dst_idx] = self.block_scope_id[blk_id]
+            self.stage_m_anc[dst_idx] = self.block_anchor_id[blk_id]
+            self.stage_m_dmask[dst_idx] = self.block_dict_mask[blk_id]
         else:
             self.stage_l_kq[dst_idx].copy_(self.k_q[:, :, blk_id])
             self.stage_l_vq[dst_idx].copy_(self.v_q[:, :, blk_id])
@@ -829,6 +941,11 @@ class HostPyramidKV:
             self.stage_l_span[dst_idx] = self.block_span[blk_id]
             self.stage_l_opage[dst_idx, 0] = self.block_orig_page[blk_id]
             self.stage_l_opage[dst_idx, 1] = self.block_orig_page_end[blk_id]
+            self.stage_l_hdr[dst_idx] = self.block_header_page[blk_id]
+            self.stage_l_spk[dst_idx] = self.block_speaker_id[blk_id]
+            self.stage_l_scope[dst_idx] = self.block_scope_id[blk_id]
+            self.stage_l_anc[dst_idx] = self.block_anchor_id[blk_id]
+            self.stage_l_dmask[dst_idx] = self.block_dict_mask[blk_id]
 
     def _write_block_from_dict(self, blk_id: int, pkg: dict[str, Any], prev_blk: int) -> None:
         self.block_gen[blk_id] = np.uint32(int(self.block_gen[blk_id]) + 1)
@@ -864,6 +981,12 @@ class HostPyramidKV:
         self.block_span[blk_id] = pkg["span"]
         self.block_orig_page[blk_id] = pkg["opage"][0]
         self.block_orig_page_end[blk_id] = pkg["opage"][1]
+        self.block_header_page[blk_id] = int(pkg.get("hdr_page", -1))
+        self.block_speaker_id[blk_id] = np.int16(int(pkg.get("spk_id", -1)))
+        self.block_scope_id[blk_id] = np.int16(int(pkg.get("scope_id", -1)))
+        self.block_anchor_id[blk_id] = np.int16(int(pkg.get("anc_id", -1)))
+        self.block_dict_mask[blk_id] = np.uint8(int(pkg.get("dmask", 0)))
+        self.block_primary_class[blk_id] = np.uint8(int(pkg.get("pcls", DICT_ELASTIC)))
         self.block_log_m_max[blk_id] = np.float32(float(log_m.max()))
 
         self._update_sem_ctx(blk_id, prev_blk)
@@ -893,15 +1016,79 @@ class HostPyramidKV:
             return base - 2.0
         return base
 
-    def _commit_to_tier_l(self, pkg: dict[str, Any]) -> None:
-        if self.n_l <= 0:
+    def _register_coarse_block_postings(self, blk_id: int, src_tok_2d: np.ndarray) -> None:
+        """Re-registers namespace=2/3 lexical postings from full source tokens onto a coarse Tier-M/L block (0 B RAM)."""
+        if blk_id < 0 or self.tokenizer is None:
             return
+        st = int(self.block_state[blk_id])
+        if st == STATE_REVOKED:
+            return
+        flat_toks = [int(t) for t in src_tok_2d.reshape(-1).tolist() if int(t) >= 0]
+        if not flat_toks:
+            return
+        try:
+            full_txt = self.tokenizer.decode(flat_toks, skip_special_tokens=True)
+        except Exception:
+            full_txt = ""
+        if not full_txt:
+            return
+        gen = int(self.block_gen[blk_id])
+        anc_id = int(self.block_anchor_id[blk_id])
+        _pkw = dict(
+            block_sal_arr=self.block_sal,
+            block_hits_arr=self.block_hits,
+            block_orig_page_arr=self.block_orig_page,
+            block_tier_arr=self.block_tier,
+        )
+        ids_all = extract_identifiers_with_spec(full_txt, skip_dates=False)
+        id_norms = {cn for _, cn, _ in ids_all}
+        for _raw, cn, sp in ids_all[:16]:
+            sh = hash_str_key(cn, namespace=2)
+            self.ident_dict.register_posting(
+                sh, blk_id, gen, self.block_gen,
+                tf=1, spec=sp, state=st, increment_df=False,
+                structured=True, anchor_id=anc_id, **_pkw
+            )
+            if "-" in cn:
+                for part in cn.split("-"):
+                    if len(part) >= 3 and part not in ("the", "for", "and"):
+                        self.ident_dict.register_posting(
+                            hash_str_key(part, namespace=2), blk_id, gen, self.block_gen,
+                            tf=1, spec=sp * 0.85, state=st, increment_df=False,
+                            structured=True, anchor_id=anc_id, **_pkw
+                        )
+        code_arts, _ = extract_code_artifacts(full_txt)
+        for _raw_c, cn_c, sp_c in code_arts[:12]:
+            self.ident_dict.register_posting(
+                hash_str_key(cn_c, namespace=2), blk_id, gen, self.block_gen,
+                tf=1, spec=sp_c, state=st, increment_df=False,
+                structured=True, anchor_id=anc_id, **_pkw
+            )
+        dec_specs, _ = extract_decision_specs(full_txt)
+        for _raw_d, cn_d, sp_d in dec_specs[:8]:
+            self.ident_dict.register_posting(
+                hash_str_key(cn_d, namespace=4), blk_id, gen, self.block_gen,
+                tf=1, spec=sp_d, state=st, increment_df=False,
+                structured=True, anchor_id=anc_id, **_pkw
+            )
+        c_stems = extract_content_stems(full_txt, id_norms)
+        c_stems.sort(key=lambda s: (self.ident_dict.lookup_df(hash_str_key(s, namespace=3)), -len(s), s))
+        for cst in c_stems[:20]:
+            csh = hash_str_key(cst, namespace=3)
+            self.ident_dict.register_posting(
+                csh, blk_id, gen, self.block_gen,
+                tf=1, spec=0.40, state=st, increment_df=False, structured=False, **_pkw
+            )
+
+    def _commit_to_tier_l(self, pkg: dict[str, Any]) -> int:
+        if self.n_l <= 0:
+            return -1
         if self.l_cnt < self.n_l:
             dst = self.l_off + self.l_cnt
             self.l_cnt += 1
             self._write_block_from_dict(dst, pkg, self._last_l_blk)
             self._last_l_blk = dst
-            return
+            return dst
 
         # Full Tier-L: symmetric redundancy penalty on incoming `new_prio` (Carbon MAJOR-3!)
         if self._last_l_blk >= 0 and bool(self.block_valid[self._last_l_blk]):
@@ -912,7 +1099,7 @@ class HostPyramidKV:
         if int(pkg["state"]) == STATE_SUPERSEDED:
             new_prio -= 2.0
         elif int(pkg["state"]) == STATE_REVOKED:
-            return
+            return -1
 
         worst_blk = self.l_off
         worst_p = 1e9
@@ -927,6 +1114,8 @@ class HostPyramidKV:
         if new_prio >= worst_p:
             self._write_block_from_dict(worst_blk, pkg, self._last_l_blk)
             self._last_l_blk = worst_blk
+            return worst_blk
+        return -1
 
     def _promote_m_to_l(self, m_blk: int) -> None:
         if self.n_l <= 0:
@@ -941,8 +1130,19 @@ class HostPyramidKV:
                 self.stage_l_tok, self.stage_l_state, self.stage_l_span, self.stage_l_opage,
                 n_anchors=self.cfg.long_anchors,
             )
+            valid_l_hdrs = [int(h) for h in self.stage_l_hdr.tolist() if int(h) >= 0]
+            pkg["hdr_page"] = valid_l_hdrs[0] if valid_l_hdrs else -1
+            v_spks = [int(x) for x in self.stage_l_spk.tolist() if int(x) >= 0]
+            v_scps = [int(x) for x in self.stage_l_scope.tolist() if int(x) >= 0]
+            v_ancs = [int(x) for x in self.stage_l_anc.tolist() if int(x) >= 0]
+            pkg["spk_id"] = v_spks[0] if (v_spks and len(set(v_spks)) == 1) else -1
+            pkg["scope_id"] = v_scps[0] if v_scps else -1
+            pkg["anc_id"] = v_ancs[0] if v_ancs else -1
+            pkg["dmask"] = int(np.bitwise_or.reduce(self.stage_l_dmask))
+            dst_l = self._commit_to_tier_l(pkg)
+            if dst_l >= 0:
+                self._register_coarse_block_postings(dst_l, self.stage_l_tok)
             self.stage_l_len = 0
-            self._commit_to_tier_l(pkg)
 
     def _promote_r_to_m(self, r_blk: int) -> None:
         # Carbon CRITICAL-2: Keep Tier-R -> Stage-M -> Tier-M 100% strict chronological FIFO (0-hole spans!),
@@ -958,7 +1158,25 @@ class HostPyramidKV:
                 + 0.5 * math.log1p(float(self.block_hits[r_blk]))
                 - 0.5 * max(0.0, float(self.block_redundancy[r_blk]) - 0.75)
             )
-            if u_res >= float(self.cfg.victim_rescue_sal_thresh):
+            is_struct_hdr_blk = (
+                int(self.block_orig_page[r_blk]) >= 0
+                and int(self.block_orig_page[r_blk]) == int(self.block_header_page[r_blk])
+            )
+            if is_struct_hdr_blk:
+                u_res += 0.60
+            # Utilize pre-allocated Tier-D slots fairly across the whole stream (`cls_i=1`, always preempted by `kind=1`!).
+            # When empty slots exist (`d_cnt < n_d`), fill them with non-redundant victims instead of leaving paid-for
+            # verbatim slots zeroed; once full, `_pick_tier_d_slot` strictly keeps global Top-N_D pages.
+            eff_rescue_thresh = (
+                0.0
+                if (self.d_cnt < self.n_d and float(self.block_redundancy[r_blk]) < 0.85)
+                else (
+                    min(float(self.cfg.victim_rescue_sal_thresh), 0.75)
+                    if float(self.block_redundancy[r_blk]) < 0.85
+                    else float(self.cfg.victim_rescue_sal_thresh)
+                )
+            )
+            if u_res >= eff_rescue_thresh:
                 dst_d = self._copin_r_block_to_tier_d(r_blk, u_res * 0.5, [], [], kind=0)
                 if dst_d >= 0:
                     d_gen = int(self.block_gen[dst_d])
@@ -972,6 +1190,7 @@ class HostPyramidKV:
                     # AND rarity-sorted namespace=3 (content stems) & tokens pointing to Tier-D verbatim slot!
                     if self.tokenizer is not None:
                         r_txt = self.decode_block_text(r_blk)
+                        r_anc_id = int(self.block_anchor_id[dst_d])
                         if r_txt:
                             r_ids_all = extract_identifiers_with_spec(r_txt, skip_dates=False)
                             r_id_norms = {cn for _, cn, _ in r_ids_all}
@@ -979,14 +1198,16 @@ class HostPyramidKV:
                                 sh = hash_str_key(cn, namespace=2)
                                 self.ident_dict.register_posting(
                                     sh, dst_d, d_gen, self.block_gen,
-                                    tf=1, spec=sp, state=STATE_ACTIVE, increment_df=False, **_pkw
+                                    tf=1, spec=sp, state=STATE_ACTIVE, increment_df=False,
+                                    structured=True, anchor_id=r_anc_id, **_pkw
                                 )
                                 if "-" in cn:
                                     for part in cn.split("-"):
                                         if len(part) >= 3 and part not in ("the", "for", "and"):
                                             self.ident_dict.register_posting(
                                                 hash_str_key(part, namespace=2), dst_d, d_gen, self.block_gen,
-                                                tf=1, spec=sp * 0.85, state=STATE_ACTIVE, increment_df=False, **_pkw
+                                                tf=1, spec=sp * 0.85, state=STATE_ACTIVE, increment_df=False,
+                                                structured=True, anchor_id=r_anc_id, **_pkw
                                             )
                             r_stems = extract_content_stems(r_txt, r_id_norms)
                             r_stems.sort(key=lambda st: (self.ident_dict.lookup_df(hash_str_key(st, namespace=3)), -len(st), st))
@@ -994,7 +1215,7 @@ class HostPyramidKV:
                                 csh = hash_str_key(cst, namespace=3)
                                 self.ident_dict.register_posting(
                                     csh, dst_d, d_gen, self.block_gen,
-                                    tf=1, spec=0.40, state=STATE_ACTIVE, increment_df=False, **_pkw
+                                    tf=1, spec=0.40, state=STATE_ACTIVE, increment_df=False, structured=False, **_pkw
                                 )
                     for s_i in range(self.P):
                         tid = int(self.slot_tok[r_blk, s_i])
@@ -1002,7 +1223,7 @@ class HostPyramidKV:
                             self.ident_dict.register_posting(
                                 hash_tok_key(tid), dst_d, d_gen, self.block_gen,
                                 tf=1, spec=min(1.2, max(0.35, float(self.slot_sal[r_blk, s_i]) * 0.5)),
-                                state=STATE_ACTIVE, increment_df=False, **_pkw
+                                state=STATE_ACTIVE, increment_df=False, structured=False, **_pkw
                             )
 
         if self.n_m <= 0:
@@ -1017,16 +1238,43 @@ class HostPyramidKV:
                 self.stage_m_tok, self.stage_m_state, self.stage_m_span, self.stage_m_opage,
                 n_anchors=self.cfg.mid_anchors,
             )
-            self.stage_m_len = 0
+            valid_m_hdrs = [int(h) for h in self.stage_m_hdr.tolist() if int(h) >= 0]
+            pkg["hdr_page"] = valid_m_hdrs[0] if valid_m_hdrs else -1
+            v_spks = [int(x) for x in self.stage_m_spk.tolist() if int(x) >= 0]
+            v_scps = [int(x) for x in self.stage_m_scope.tolist() if int(x) >= 0]
+            v_ancs = [int(x) for x in self.stage_m_anc.tolist() if int(x) >= 0]
+            pkg["spk_id"] = v_spks[0] if (v_spks and len(set(v_spks)) == 1) else -1
+            pkg["scope_id"] = v_scps[0] if v_scps else -1
+            pkg["anc_id"] = v_ancs[0] if v_ancs else -1
+            pkg["dmask"] = int(np.bitwise_or.reduce(self.stage_m_dmask))
             dst_m = self.m_off + self.m_ptr
             if bool(self.block_valid[dst_m]):
                 self._promote_m_to_l(dst_m)
             self._write_block_from_dict(dst_m, pkg, self._last_m_blk)
+            # Inherit namespace=2/3/4 lexical postings from all 64 source tokens onto dst_m (0 B extra RAM!)
+            self._register_coarse_block_postings(dst_m, self.stage_m_tok)
+            self.stage_m_len = 0
             self._last_m_blk = dst_m
             self.m_ptr = (self.m_ptr + 1) % self.n_m
             self.m_cnt = min(self.n_m, self.m_cnt + 1)
 
-    def _pick_tier_d_slot(self, new_spec: float, *, new_kind: int = 1) -> int:
+    def _pick_tier_d_slot(
+        self,
+        new_spec: float,
+        *,
+        new_kind: int = 1,
+        new_class: int = DICT_ENTITY,
+    ) -> int:
+        """Layer C: 6+1 Typed Dictionary Soft Floor + Elastic Spillover O(1) Tier-D Replacement (Host KV +0 B).
+
+        Guarantees:
+          1. Free / Empty / Revoked slots always reused first.
+          2. Victim-cache rescue (`kind=0`, DICT_ELASTIC) always yields to any typed class (`kind=1`).
+          3. When `new_class` is below its Soft Floor (`cnt[c] < floor[c]`), eviction is restricted
+             strictly to `kind=0` or over-floor classes (`cnt[c'] > floor[c']`) -> ZERO starvation!
+          4. When `new_class` is at/above its Soft Floor, it competes ONLY within `new_class` and
+             other over-floor classes — NEVER evicting any other class at or below its floor!
+        """
         if self.n_d <= 0:
             return -1
         if self.d_cnt < self.n_d:
@@ -1034,52 +1282,108 @@ class HostPyramidKV:
             self.d_cnt += 1
             return self.d_off + dl
 
-        # Replacement order (Carbon CRITICAL-2 + v2.3.1 Code-ID Tier-D Shield):
-        # 0: Revoked/Empty -> 1: Superseded -> 2: Victim-cache (kind=0) -> 3: Proper-noun (spec<1.4) -> 4: Code/ID (spec>=1.4)
-        new_cls = (4 if new_spec >= 1.40 else 3) if new_kind >= 1 else 2
+        floors = self.tier_d_floors
+        cls_cnt = [0] * N_TYPED_CLASSES
+        alive_d_ops: set[int] = set()
+        for dl in range(self.n_d):
+            gb = self.d_off + dl
+            st = int(self.block_state[gb])
+            if st == STATE_REVOKED or st == STATE_EMPTY or not bool(self.block_valid[gb]):
+                return gb
+            op_v = int(self.block_orig_page[gb])
+            if op_v >= 0:
+                alive_d_ops.add(op_v)
+            if int(self.ident_dict.tier_d_kind[dl]) >= 1:
+                c_i = int(self.ident_dict.tier_d_class[dl])
+                if 0 <= c_i < N_TYPED_CLASSES:
+                    cls_cnt[c_i] += 1
+
+        nc = int(new_class) if (new_kind >= 1 and 0 <= int(new_class) < N_TYPED_CLASSES) else DICT_ELASTIC
+        new_under_floor = (new_kind >= 1) and (0 <= nc < N_TYPED_CLASSES) and (cls_cnt[nc] < floors[nc])
+        new_is_hi = (new_spec >= 1.40) or (nc in (DICT_DIRECTIVE, DICT_ANCHOR))
+        new_rank_cls = (5 if new_is_hi else 3) if new_kind >= 1 else 1
+
         best_blk = -1
-        best_rank = (999, 1e9, 10**18)
+        best_rank = (999, 999, 1e9, 10**18)
         for dl in range(self.n_d):
             gb = self.d_off + dl
             st = int(self.block_state[gb])
             sp = int(self.block_span[gb, 0])
-            if st == STATE_REVOKED or st == STATE_EMPTY or not bool(self.block_valid[gb]):
-                return gb
-            if st == STATE_SUPERSEDED:
+            d_sp = float(self.ident_dict.tier_d_spec[dl])
+            d_kind = int(self.ident_dict.tier_d_kind[dl])
+            d_cls = int(self.ident_dict.tier_d_class[dl])
+
+            if d_kind == 0:
+                elig_grp = 0
                 cls_i = 1
-                prio = float(self.ident_dict.tier_d_spec[dl])
-            elif int(self.ident_dict.tier_d_kind[dl]) == 0:
-                cls_i = 2
                 prio = (
-                    float(self.ident_dict.tier_d_spec[dl])
+                    d_sp
                     + 0.5 * math.log1p(float(self.block_hits[gb]))
                     - 0.5 * max(0.0, float(self.block_redundancy[gb]) - 0.75)
                 )
             else:
-                d_sp = float(self.ident_dict.tier_d_spec[dl])
-                cls_i = 4 if d_sp >= 1.40 else 3
-                fh = int(self.ident_dict.tier_d_fact_hash[dl])
-                cur_df = max(1, self.ident_dict.lookup_df(fh)) if fh != 0 else 1
-                rarity_decay = 1.0 / (1.0 + 0.5 * float(cur_df - 1))
-                prio = d_sp * rarity_decay + 0.5 * math.log1p(float(self.block_hits[gb]))
-            rank = (cls_i, prio, sp)
+                if new_kind == 0:
+                    # Victim-cache rescue NEVER evicts a typed `kind=1` slot
+                    continue
+                is_other_cls = (0 <= d_cls < N_TYPED_CLASSES) and (d_cls != nc)
+                over_floor = (0 <= d_cls < N_TYPED_CLASSES) and (cls_cnt[d_cls] > floors[d_cls])
+                if new_under_floor:
+                    # Under-floor incoming class MUST evict only from strictly over-floor other classes!
+                    if not (is_other_cls and over_floor):
+                        continue
+                    elig_grp = 1
+                else:
+                    # Never touch another class that is at or below its Soft Floor!
+                    if is_other_cls and not over_floor:
+                        continue
+                    elig_grp = 1
+
+                slot_is_hi = (d_sp >= 1.40) or (d_cls in (DICT_DIRECTIVE, DICT_ANCHOR))
+                if st == STATE_SUPERSEDED:
+                    cls_i = 4 if d_sp >= 1.40 else 2
+                    prio = d_sp
+                else:
+                    cls_i = 5 if slot_is_hi else 3
+                    if d_cls in (DICT_DIRECTIVE, DICT_ANCHOR) or (
+                        d_cls == DICT_SPEAKER and cls_cnt[DICT_SPEAKER] <= floors[DICT_SPEAKER]
+                    ):
+                        # Directives, Temporal Anchors, and within-floor Speakers do NOT suffer IDF decay
+                        prio = d_sp + 0.5 * math.log1p(float(self.block_hits[gb]))
+                    elif d_cls == DICT_SPEAKER:
+                        # Over-floor generic speaker turns yield cleanly to higher-specificity ENTITY/DECISION/CODE facts
+                        prio = d_sp * 0.55 + 0.35 * math.log1p(float(self.block_hits[gb]))
+                    else:
+                        fh = int(self.ident_dict.tier_d_fact_hash[dl])
+                        cur_df = max(1, self.ident_dict.lookup_df(fh)) if fh != 0 else 1
+                        rarity_decay = 1.0 / (1.0 + 0.5 * float(cur_df - 1))
+                        prio = d_sp * rarity_decay + 0.5 * math.log1p(float(self.block_hits[gb]))
+
+                # Protect active continuation chains of alive parent Tier-D facts (e.g., split code `HSM | -9412-Q7`)
+                # by giving a modest tie-break shield when `is_cont` and its immediate predecessor `op-1` is alive in Tier-D!
+                if bool(self.ident_dict.tier_d_is_cont[dl]):
+                    op_cur = int(self.block_orig_page[gb])
+                    if op_cur > 0 and ((op_cur - 1) in alive_d_ops):
+                        prio += 0.35
+            rank = (elig_grp, cls_i, prio, sp)
             if rank < best_rank:
                 best_rank = rank
                 best_blk = gb
 
         if best_blk < 0:
             return -1
-        if best_rank[0] < new_cls or (best_rank[0] == new_cls and new_spec > best_rank[1]):
+        if new_under_floor:
+            return best_blk
+        if best_rank[1] < new_rank_cls or (best_rank[1] == new_rank_cls and new_spec > best_rank[2]):
             return best_blk
         return -1
 
     def _find_tier_d_by_orig_page(self, orig_page: int) -> int:
         if self.n_d <= 0 or orig_page < 0:
             return -1
-        for dl in range(self.n_d):
-            gb = self.d_off + dl
-            if bool(self.block_valid[gb]) and int(self.block_orig_page[gb]) == orig_page:
-                return gb
+        sl = slice(self.d_off, self.n_tot)
+        hits = np.nonzero(self.block_valid[sl] & (self.block_orig_page[sl] == orig_page))[0]
+        if hits.size > 0:
+            return self.d_off + int(hits[0])
         return -1
 
     def _copin_r_block_to_tier_d(
@@ -1090,12 +1394,14 @@ class HostPyramidKV:
         attr_hashes: list[int],
         *,
         kind: int = 1,
+        dict_class: int = DICT_ENTITY,
     ) -> int:
         """Retroactively copies an existing Tier-R block into Tier-D (for cross-boundary IDs or victim rescue)."""
         existing = self._find_tier_d_by_orig_page(int(self.block_orig_page[src_r]))
         if existing >= 0:
             return existing
-        dst_d = self._pick_tier_d_slot(eff_spec, new_kind=kind)
+        eff_cls = DICT_ELASTIC if kind == 0 else dict_class
+        dst_d = self._pick_tier_d_slot(eff_spec, new_kind=kind, new_class=eff_cls)
         if dst_d < 0:
             return -1
         dl = dst_d - self.d_off
@@ -1121,9 +1427,17 @@ class HostPyramidKV:
         self.block_span[dst_d] = self.block_span[src_r]
         self.block_orig_page[dst_d] = self.block_orig_page[src_r]
         self.block_orig_page_end[dst_d] = self.block_orig_page_end[src_r]
+        self.block_header_page[dst_d] = self.block_header_page[src_r]
+        self.block_speaker_id[dst_d] = self.block_speaker_id[src_r]
+        self.block_scope_id[dst_d] = self.block_scope_id[src_r]
+        self.block_anchor_id[dst_d] = self.block_anchor_id[src_r]
+        self.block_dict_mask[dst_d] = self.block_dict_mask[src_r]
+        self.block_primary_class[dst_d] = np.uint8(eff_cls)
         self.block_log_m_max[dst_d] = 0.0
         f_hash = ent_hashes[0] if ent_hashes else 0
-        self.ident_dict.set_tier_d_metadata(dl, f_hash, ent_hashes, attr_hashes, eff_spec, is_cont=False, kind=kind)
+        self.ident_dict.set_tier_d_metadata(
+            dl, f_hash, ent_hashes, attr_hashes, eff_spec, is_cont=False, kind=kind, dict_class=eff_cls
+        )
         return dst_d
 
     def _seal_stage_r_page(self) -> None:
@@ -1147,33 +1461,67 @@ class HostPyramidKV:
             [int(t) for t in self.slot_tok[prev_r].tolist() if t >= 0] if has_prev_r else []
         )
 
-        # 1. Decode page text + 2-page boundary text `[prev_r + cur]` for split-safe ID & Active Revision detection
+        # 1. Decode page text + 2-page boundary text `[prev_r + cur]` for split-safe 6+1 Typed Extraction
         page_text = ""
         pair_text = ""
         extracted_ids: list[tuple[str, str, float]] = []
         cross_ids: list[tuple[str, str, float]] = []
         pair_ids_all: list[tuple[str, str, float]] = []
+        code_arts: list[tuple[str, str, float]] = []
+        is_code_def: bool = False
+        is_dir_page: bool = False
+        dir_prio: float = 0.0
+        spk_turns: list[tuple[str, str]] = []
+        dec_specs: list[tuple[str, str, float]] = []
+        is_dec_page: bool = False
+        is_anchor_page: bool = False
         id_norms: set[str] = set()
         max_id_spec: float = 0.0
         max_rare_id_spec: float = 0.0
+        max_non_spk_rare_spec: float = 0.0
+        max_code_spec: float = 0.0
         if self.tokenizer is not None:
             valid_toks = [t for t in toks_list if t >= 0]
             try:
                 page_text = self.tokenizer.decode(valid_toks, skip_special_tokens=True)
             except Exception:
                 page_text = ""
+            cur_page_norms: set[str] = set()
+            cur_page_hdrs: int = 0
             if page_text:
                 extracted_ids = extract_identifiers_with_spec(page_text, skip_dates=True)
+                cur_page_norms = {cn for _, cn, _ in extracted_ids}
+                code_arts, is_code_def = extract_code_artifacts(page_text)
+                is_dir_page, dir_prio = extract_directives(page_text)
+                spk_turns = extract_speaker_turns(page_text)
+                dec_specs, is_dec_page = extract_decision_specs(page_text)
+                hdr_matches = _STRUCT_HEADER_RE.findall(page_text)
+                cur_page_hdrs = len(hdr_matches)
+                if cur_page_hdrs > 0:
+                    self._cur_struct_header_page = page_id
+                    is_anchor_page = True
+            cur_page_spks_len = len(spk_turns)
             if has_prev_r and prev_toks_valid and valid_toks:
+                prev_op = int(self.block_orig_page[prev_r])
+                if prev_op == self._prev_r_page_id and self._prev_r_page_id >= 0:
+                    prev_text = self._prev_r_text
+                    prev_norms = self._prev_r_norms
+                    prev_hdrs_cached = self._prev_r_hdrs
+                    prev_spks_len_cached = self._prev_r_spks_len
+                else:
+                    try:
+                        prev_text = self.tokenizer.decode(prev_toks_valid, skip_special_tokens=True)
+                    except Exception:
+                        prev_text = ""
+                    prev_norms = {cn for _, cn, _ in extract_identifiers_with_spec(prev_text, skip_dates=True)} if prev_text else set()
+                    prev_hdrs_cached = len(_STRUCT_HEADER_RE.findall(prev_text)) if prev_text else 0
+                    prev_spks_len_cached = len(extract_speaker_turns(prev_text)) if prev_text else 0
                 try:
-                    prev_text = self.tokenizer.decode(prev_toks_valid, skip_special_tokens=True)
                     pair_text = self.tokenizer.decode(prev_toks_valid + valid_toks, skip_special_tokens=True)
                 except Exception:
-                    prev_text = ""
                     pair_text = ""
                 if pair_text:
-                    prev_norms = {cn for _, cn, _ in extract_identifiers_with_spec(prev_text, skip_dates=True)} if prev_text else set()
-                    cur_norms = {cn for _, cn, _ in extracted_ids}
+                    cur_norms = set(cur_page_norms)
                     pair_ids_all = extract_identifiers_with_spec(pair_text, skip_dates=True)
                     for item in pair_ids_all:
                         _raw, cn, sp = item
@@ -1181,6 +1529,23 @@ class HostPyramidKV:
                             cross_ids.append(item)
                             extracted_ids.append(item)
                             cur_norms.add(cn)
+                    # Cross-boundary structural header check (e.g. `[` at end of prev_r + `Session 7 | ...]` on cur_r)
+                    if not is_anchor_page:
+                        pair_hdrs = len(_STRUCT_HEADER_RE.findall(pair_text))
+                        if pair_hdrs > prev_hdrs_cached:
+                            self._cur_struct_header_page = page_id
+                            is_anchor_page = True
+                    # Cross-boundary speaker / code-artifact check (only new tokens spanning boundary!)
+                    if not spk_turns:
+                        pair_spks = extract_speaker_turns(pair_text)
+                        if len(pair_spks) > prev_spks_len_cached:
+                            spk_turns = pair_spks[prev_spks_len_cached:]
+            self._prev_r_page_id = page_id
+            self._prev_r_text = page_text
+            self._prev_r_norms = cur_page_norms
+            self._prev_r_hdrs = cur_page_hdrs
+            self._prev_r_spks_len = cur_page_spks_len
+            spk_turn_norms = {sn for _, sn in spk_turns}
             for _raw, cn, sp in extracted_ids:
                 id_norms.add(cn)
                 if sp > max_id_spec:
@@ -1189,6 +1554,51 @@ class HostPyramidKV:
                 rare_sp = sp / (1.0 + 0.5 * float(df_prev))
                 if rare_sp > max_rare_id_spec:
                     max_rare_id_spec = rare_sp
+                if cn not in spk_turn_norms and rare_sp > max_non_spk_rare_spec:
+                    max_non_spk_rare_spec = rare_sp
+            for _raw_c, cn_c, sp_c in code_arts:
+                id_norms.add(cn_c)
+                if sp_c > max_code_spec:
+                    max_code_spec = sp_c
+
+        # Update deterministic Layer-A context inheritance cursors (100% chunk-invariant on 16-tok boundary!)
+        page_new_speaker: bool = False
+        if spk_turns:
+            for spk_raw, _spk_n in spk_turns:
+                prev_cnt = self.ident_dict.spk_cnt
+                sid = self.ident_dict.register_speaker(spk_raw, page_id)
+                if sid >= 0:
+                    self._cur_speaker_id = sid
+                    if self.ident_dict.spk_cnt > prev_cnt or int(self.ident_dict.spk_msg_cnt[sid]) <= 2:
+                        page_new_speaker = True
+        page_speaker_id = self._cur_speaker_id
+
+        page_scope_raw = ""
+        if code_arts:
+            for raw_c, cn_c, sp_c in code_arts:
+                if "/" in raw_c or "." in raw_c or is_code_def:
+                    page_scope_raw = raw_c
+                    break
+            if page_scope_raw:
+                scid = self.ident_dict.register_scope(page_scope_raw, page_id, is_def=False)
+                if scid >= 0:
+                    self._cur_scope_id = scid
+                    self._cur_scope_hash = hash_str_key(page_scope_raw.lower(), namespace=6)
+        page_scope_id = self._cur_scope_id
+
+        page_dict_mask = 0
+        if is_dir_page:
+            page_dict_mask |= (1 << DICT_DIRECTIVE)
+        if spk_turns or page_speaker_id >= 0:
+            page_dict_mask |= (1 << DICT_SPEAKER)
+        if code_arts or is_code_def:
+            page_dict_mask |= (1 << DICT_CODE)
+        if extracted_ids:
+            page_dict_mask |= (1 << DICT_ENTITY)
+        if dec_specs or is_dec_page:
+            page_dict_mask |= (1 << DICT_DECISION)
+        if is_anchor_page:
+            page_dict_mask |= (1 << DICT_ANCHOR)
 
         # 2. Compute Carbon MAJOR-2 + CRITICAL-3 synchronized token salience u_i (including Value excess norm!)
         mean_h = (self._hnorm_sum / max(1, self._norm_cnt)) + 1e-6
@@ -1196,16 +1606,21 @@ class HostPyramidKV:
         mean_v = (self._vnorm_sum / max(1, self._norm_cnt)) + 1e-6
         N_pages = max(1, self.sealed_pages_total)
 
-        # Map extracted identifier words back to token positions (fallback: rare token IDs)
+        # Map extracted identifier words back to token positions (bounded O(1) piece cache <= 4096 entries!)
         tok_id_bonus = np.zeros((P,), dtype=np.float32)
         if self.tokenizer is not None and extracted_ids:
+            pcache = self._tok_piece_cache
             for s_i, tid in enumerate(toks_list):
                 if tid < 0:
                     continue
-                try:
-                    piece = self.tokenizer.decode([tid], skip_special_tokens=True).strip().lower()
-                except Exception:
-                    piece = ""
+                piece = pcache.get(tid)
+                if piece is None:
+                    try:
+                        piece = self.tokenizer.decode([tid], skip_special_tokens=True).strip().lower()
+                    except Exception:
+                        piece = ""
+                    if len(pcache) < 4096:
+                        pcache[tid] = piece
                 if len(piece) >= 2:
                     for _raw, cn, sp in extracted_ids:
                         if piece in cn or cn in piece:
@@ -1270,32 +1685,81 @@ class HostPyramidKV:
         self.block_span[dst_r, 1] = pos_list[-1]
         self.block_orig_page[dst_r] = page_id
         self.block_orig_page_end[dst_r] = page_id
+        self.block_header_page[dst_r] = self._cur_struct_header_page
+        self.block_speaker_id[dst_r] = np.int16(page_speaker_id)
+        self.block_scope_id[dst_r] = np.int16(page_scope_id)
+        self.block_anchor_id[dst_r] = np.int16(self._cur_anchor_id)
+        self.block_dict_mask[dst_r] = np.uint8(page_dict_mask)
+        self.block_primary_class[dst_r] = np.uint8(DICT_ELASTIC)
         self.block_log_m_max[dst_r] = 0.0
         self._update_sem_ctx(dst_r, self._last_r_blk)
         self._last_r_blk = dst_r
         self.r_ptr = (self.r_ptr + 1) % self.n_r
         self.r_cnt = min(self.n_r, self.r_cnt + 1)
 
-        # 4. Decide Tier-D Verbatim Pinning (with Carbon CRITICAL-6 continuation-pair + boundary-split co-pinning!)
+        # 4. Decide 6+1 Typed Tier-D Verbatim Pinning (Soft Floor + Elastic Spillover + Continuation Co-Pin!)
         max_sal = float(tok_sal.max())
         is_q_page = bool((page_text and is_question_text(page_text)) or (pair_text and is_question_text(pair_text)))
         is_rev_page = (not is_q_page) and (
             (bool(page_text) and has_revision_marker(page_text))
             or (bool(pair_text) and has_revision_marker(pair_text))
         )
-        # High-specificity RARE code/proper-noun hit, cross-boundary code, or revision statement triggers Tier-D pin
+        allow_typed_pin = float(self.cfg.pin_salience_thresh) < 50.0
+        has_named_spk_turn = bool(spk_turns) and any(
+            sn not in ("user", "assistant", "human", "system", "model", "ai") for _, sn in spk_turns
+        )
+        # Classify primary dictionary class for Tier-D Soft-Floor routing
+        pin_class = DICT_ENTITY
+        typed_pin_spec = 0.0
+        if allow_typed_pin and is_anchor_page:
+            pin_class = DICT_ANCHOR
+            typed_pin_spec = 1.65
+        elif allow_typed_pin and is_dir_page:
+            pin_class = DICT_DIRECTIVE
+            typed_pin_spec = max(1.50, dir_prio)
+        elif allow_typed_pin and (not is_q_page) and (is_code_def or max_code_spec >= 1.50):
+            pin_class = DICT_CODE
+            typed_pin_spec = max(1.55 if is_code_def else 0.0, max_code_spec)
+        elif (not is_q_page) and (
+            is_rev_page
+            or (allow_typed_pin and is_dec_page and (bool(dec_specs) or bool(extracted_ids) or bool(code_arts)))
+            or (allow_typed_pin and len(dec_specs) >= 1 and max_sal >= self.cfg.pin_salience_thresh * 0.85)
+        ):
+            pin_class = DICT_DECISION
+            typed_pin_spec = max(1.45 if is_rev_page else 1.30, max_id_spec, max_code_spec)
+        elif (
+            allow_typed_pin
+            and (not is_q_page)
+            and has_named_spk_turn
+            and max_non_spk_rare_spec < 1.40
+            and (
+                page_new_speaker
+                or (max_non_spk_rare_spec < 1.00 and max_sal >= self.cfg.pin_salience_thresh * 1.15)
+            )
+        ):
+            pin_class = DICT_SPEAKER
+            typed_pin_spec = 1.35 if page_new_speaker else min(1.20, max_sal * 0.45)
+        elif (not is_q_page) and (max_rare_id_spec >= 1.00):
+            pin_class = DICT_ENTITY
+
+        # High-specificity RARE code/proper-noun hit, typed class hit, cross-boundary code, or revision triggers Tier-D pin
         is_primary_pin = (
-            (max_rare_id_spec >= 1.00 and max_sal >= self.cfg.pin_salience_thresh)
+            (typed_pin_spec > 0.0)
+            or (max_rare_id_spec >= 1.00 and max_sal >= self.cfg.pin_salience_thresh)
             or (max_rare_id_spec >= 1.40)
-            or (is_rev_page and max(max_id_spec, max((x[2] for x in pair_ids_all), default=0.0)) >= 0.70)
+            or (is_rev_page and max(max_id_spec, max_code_spec, max((x[2] for x in pair_ids_all), default=0.0)) >= 0.70)
             or (self.tokenizer is None and max_sal >= self.cfg.pin_salience_thresh + 0.4)
         )
-        # Do not pin pure questions as primary facts
-        if is_q_page:
+        # Do not pin pure questions as primary facts (except explicit structural session/date anchor headers)
+        if is_q_page and not is_anchor_page:
             is_primary_pin = False
 
         is_cont_pin = self._pin_next_continuation
         self._pin_next_continuation = False
+        if is_primary_pin:
+            self._cont_chain_len = 0
+        elif not is_cont_pin:
+            self._cont_chain_len = 0
 
         # Retroactively co-pin `prev_r` into Tier-D if a high-specificity identifier spanned `prev_r | cur_r`!
         prev_d_blk = -1
@@ -1306,17 +1770,23 @@ class HostPyramidKV:
                 prev_attrs_s = extract_attribute_stems(pair_text or page_text, id_norms) if (pair_text or page_text) else []
                 prev_attrs = [hash_str_key(st, namespace=3) for st in prev_attrs_s[:8]]
                 prev_spec = max((sp for _, _, sp in cross_ids), default=1.25)
-                prev_d_blk = self._copin_r_block_to_tier_d(prev_r, prev_spec, prev_ents, prev_attrs)
+                prev_d_blk = self._copin_r_block_to_tier_d(
+                    prev_r, prev_spec, prev_ents, prev_attrs, dict_class=pin_class
+                )
 
         pinned_d_blk = -1
         if (is_primary_pin or is_cont_pin) and self.n_d > 0:
+            eff_class = pin_class if is_primary_pin else self._prev_pin_class
+            cross_bonus = 2.35 if any(sp >= 1.40 for _, _, sp in cross_ids) else 0.0
             eff_spec = max(
+                typed_pin_spec,
+                cross_bonus,
                 max_rare_id_spec,
                 max_id_spec if is_rev_page else 0.0,
-                self._prev_pin_spec * 0.95 if is_cont_pin else 0.0,
+                self._prev_pin_spec if is_cont_pin else 0.0,
                 max_sal * 0.4,
             )
-            dst_d = self._pick_tier_d_slot(eff_spec, new_kind=1)
+            dst_d = self._pick_tier_d_slot(eff_spec, new_kind=1, new_class=eff_class)
             if dst_d >= 0:
                 dl = dst_d - self.d_off
                 self.block_gen[dst_d] = np.uint32(int(self.block_gen[dst_d]) + 1)
@@ -1341,84 +1811,193 @@ class HostPyramidKV:
                 self.block_span[dst_d, 1] = pos_list[-1]
                 self.block_orig_page[dst_d] = page_id
                 self.block_orig_page_end[dst_d] = page_id
+                self.block_header_page[dst_d] = self._cur_struct_header_page
+                self.block_speaker_id[dst_d] = np.int16(page_speaker_id)
+                self.block_scope_id[dst_d] = np.int16(page_scope_id)
+                self.block_anchor_id[dst_d] = np.int16(self._cur_anchor_id)
+                self.block_dict_mask[dst_d] = np.uint8(page_dict_mask)
+                self.block_primary_class[dst_d] = np.uint8(eff_class)
                 self.block_log_m_max[dst_d] = 0.0
                 # Copy bidirectional semantic context from Tier-R (keeps neighbor semantics!)
                 self.sem_ctx[dst_d].copy_(self.sem_ctx[dst_r])
 
                 ent_hashes = [hash_str_key(cn, namespace=2) for _, cn, sp in sorted(extracted_ids, key=lambda x: -x[2])[:8]]
-                if is_cont_pin and not ent_hashes:
-                    ent_hashes = list(self._prev_pin_ent_hashes)
+                if code_arts:
+                    for _rc, cn_c, _spc in code_arts[:4]:
+                        ch = hash_str_key(cn_c, namespace=2)
+                        if ch not in ent_hashes and len(ent_hashes) < 8:
+                            ent_hashes.append(ch)
+                if is_cont_pin and self._prev_pin_ent_hashes:
+                    # Only prepend parent primary hash when this page is a PURE continuation (`not is_primary_pin`)
+                    # OR when the parent fact had strictly higher specificity than the new page's own IDs!
+                    # Prevents a preceding ordinary page (e.g. `RAM`) from poisoning a brand-new code fact (`North-Rack-04`)!
+                    if (not is_primary_pin) or (self._prev_pin_spec > max(max_rare_id_spec, max_code_spec, typed_pin_spec) + 0.15):
+                        ent_hashes = list(dict.fromkeys(list(self._prev_pin_ent_hashes) + ent_hashes))[:8]
+                    else:
+                        ent_hashes = list(dict.fromkeys(ent_hashes + list(self._prev_pin_ent_hashes)))[:8]
                 attr_stems = extract_attribute_stems(page_text, id_norms) if page_text else []
                 attr_hashes = [hash_str_key(st, namespace=3) for st in attr_stems[:8]]
                 if is_cont_pin and not attr_hashes:
                     attr_hashes = list(self._prev_pin_attr_hashes)
                 f_hash = ent_hashes[0] if ent_hashes else 0
+                # Mark as continuation (`is_cont=True`) unless this page explicitly starts a new structural/typed fact
+                # (session header, directive, code definition, decision/revision, or named speaker turn).
+                starts_new_fact = bool(
+                    is_primary_pin
+                    and (is_anchor_page or is_dir_page or is_code_def or is_dec_page or bool(spk_turns))
+                )
+                is_cont_flag = bool(is_cont_pin and (not starts_new_fact))
                 self.ident_dict.set_tier_d_metadata(
-                    dl, f_hash, ent_hashes, attr_hashes, eff_spec, is_cont=bool(is_cont_pin), kind=1
+                    dl, f_hash, ent_hashes, attr_hashes, eff_spec,
+                    is_cont=is_cont_flag, kind=1, dict_class=eff_class,
                 )
                 pinned_d_blk = dst_d
 
-                # Carbon MAJOR-3 + v2.3.1 Safe Auto Active Revision detection (bidirectional continuation & all-tier!)
+                # Carbon MAJOR-3 + v2.4 Safe Auto Active Revision detection (bidirectional continuation & all-tier O(1)!)
                 if is_rev_page:
                     pair_ent_h = [hash_str_key(cn, namespace=2) for _, cn, _ in sorted(pair_ids_all, key=lambda x: -x[2])[:8]]
                     pair_norms_all = {cn for _, cn, _ in pair_ids_all} | id_norms
-                    pair_attr_h = (
-                        [hash_str_key(st, namespace=3) for st in extract_attribute_stems(pair_text, pair_norms_all)[:8]]
-                        if pair_text
-                        else []
-                    )
+                    pair_attr_stems = extract_attribute_stems(pair_text, pair_norms_all) if pair_text else []
+                    pair_attr_h = [hash_str_key(st, namespace=3) for st in pair_attr_stems[:8]]
                     comb_ents = list(dict.fromkeys(ent_hashes + pair_ent_h + (self._prev_pin_ent_hashes if is_cont_pin else [])))
                     comb_attrs = list(dict.fromkeys(attr_hashes + pair_attr_h + (self._prev_pin_attr_hashes if is_cont_pin else [])))
+                    comb_attr_set = set(comb_attrs)
                     old_locals = self.ident_dict.find_superseded_tier_d_locals(
                         comb_ents, comb_attrs, self.d_off, self.block_state, self.block_valid, exclude_local=dl
                     )
+                    sup_ops: set[int] = set()
                     for old_dl in old_locals:
                         old_gb = self.d_off + old_dl
                         old_op = int(self.block_orig_page[old_gb])
                         # Only supersede strictly earlier blocks (never self or current revision pair!)
                         if old_op < page_id - 2:
-                            sup_ops = {old_op}
+                            sup_ops.add(old_op)
                             self.block_state[old_gb] = STATE_SUPERSEDED
-                            # If matched block is itself a continuation, also supersede its predecessor primary page!
+                            # If matched block is itself a continuation, supersede its predecessor primary page
+                            # ONLY when the predecessor also shares a revised attribute (protects unrelated
+                            # co-located attributes like reservation code when only catering budget is revised!).
                             if bool(self.ident_dict.tier_d_is_cont[old_dl]) and old_op > 0:
                                 pb_d = self._find_tier_d_by_orig_page(old_op - 1)
                                 if pb_d >= 0 and pb_d != dst_d and int(self.block_state[pb_d]) != STATE_REVOKED:
-                                    self.block_state[pb_d] = STATE_SUPERSEDED
-                                    sup_ops.add(old_op - 1)
-                            # Also supersede attached forward continuation Tier-D block(s) of the superseded fact!
+                                    pb_attrs = {
+                                        int(a)
+                                        for a in self.ident_dict.tier_d_attr_hashes[pb_d - self.d_off].tolist()
+                                        if int(a) != 0
+                                    }
+                                    if not pb_attrs.isdisjoint(comb_attr_set):
+                                        self.block_state[pb_d] = STATE_SUPERSEDED
+                                        sup_ops.add(old_op - 1)
+                            # Also supersede attached forward continuation Tier-D block(s) of the superseded fact
+                            # ONLY when `nb_d` is a pure continuation (`is_cont=True`) without introducing a new fact class!
                             for next_op in (old_op + 1, old_op + 2):
                                 if next_op >= page_id - 2:
                                     break
                                 nb_d = self._find_tier_d_by_orig_page(next_op)
-                                if nb_d >= 0 and nb_d != dst_d and bool(self.ident_dict.tier_d_is_cont[nb_d - self.d_off]):
+                                if (
+                                    nb_d >= 0
+                                    and nb_d != dst_d
+                                    and bool(self.ident_dict.tier_d_is_cont[nb_d - self.d_off])
+                                    and int(self.ident_dict.tier_d_class[nb_d - self.d_off]) not in (DICT_DIRECTIVE, DICT_ANCHOR, DICT_SPEAKER)
+                                ):
                                     self.block_state[nb_d] = STATE_SUPERSEDED
                                     sup_ops.add(next_op)
                                 else:
                                     break
-                            # Also mark any overlapping Tier-R/M/L AND Tier-D Victim-Cache blocks Superseded!
-                            for b_i in range(self.n_tot):
-                                if b_i == dst_d or not bool(self.block_valid[b_i]) or int(self.block_state[b_i]) == STATE_REVOKED:
+                    # All-tier O(1) revision check for unpinned Tier-R/M natural-language facts (<=4*16=64 postings!)
+                    if self.tokenizer is not None and comb_ents and comb_attr_set:
+                        for eh in comb_ents[:4]:
+                            _, _, e_posts = self.ident_dict.query_postings(eh, self.block_gen, self.block_state)
+                            for pb, _tf, p_st in e_posts:
+                                if pb == dst_d or pb == dst_r or p_st != STATE_ACTIVE:
                                     continue
-                                b_op0 = int(self.block_orig_page[b_i])
-                                b_op1 = int(self.block_orig_page_end[b_i])
-                                if b_op0 >= page_id - 2:
+                                b_op0 = int(self.block_orig_page[pb])
+                                b_op1 = int(self.block_orig_page_end[pb])
+                                if b_op0 < 0 or b_op0 != b_op1 or b_op0 >= page_id - 2 or b_op0 in sup_ops:
                                     continue
-                                if any(b_op0 <= sop <= b_op1 for sop in sup_ops):
+                                p_txt = self.decode_block_text(pb)
+                                if not p_txt:
+                                    continue
+                                p_attr_h = {hash_str_key(st, namespace=3) for st in extract_attribute_stems(p_txt, pair_norms_all)}
+                                if not p_attr_h.isdisjoint(comb_attr_set):
+                                    self.block_state[pb] = STATE_SUPERSEDED
+                                    sup_ops.add(b_op0)
+                    # Propagate STATE_SUPERSEDED conservatively: all matching single-page blocks, and multi-page
+                    # coarse blocks (Tier-M/L) ONLY if ALL covered pages are superseded (preserves unrelated pages!).
+                    if sup_ops:
+                        for b_i in range(self.n_tot):
+                            if b_i == dst_d or not bool(self.block_valid[b_i]) or int(self.block_state[b_i]) == STATE_REVOKED:
+                                continue
+                            b_op0 = int(self.block_orig_page[b_i])
+                            b_op1 = int(self.block_orig_page_end[b_i])
+                            if b_op0 < 0 or b_op0 >= page_id - 2:
+                                continue
+                            if b_op0 == b_op1:
+                                if b_op0 in sup_ops:
+                                    self.block_state[b_i] = STATE_SUPERSEDED
+                            else:
+                                if all(p_k in sup_ops for p_k in range(b_op0, b_op1 + 1)):
                                     self.block_state[b_i] = STATE_SUPERSEDED
 
-                # Carbon CRITICAL-6: Co-pin next page `p+1` if primary pin ends mid-sentence or has ID near tail!
-                if is_primary_pin:
-                    tail_has_id = bool(np.any(tok_id_bonus[max(0, P - 6) :] > 0.0))
-                    ends_clean = bool(page_text.rstrip()) and (page_text.rstrip()[-1] in ".!?\n。！？")
-                    if tail_has_id or (not ends_clean):
-                        self._pin_next_continuation = True
-                        self._prev_pin_ent_hashes = ent_hashes
-                        self._prev_pin_attr_hashes = attr_hashes
-                        self._prev_pin_spec = eff_spec
+                # Carbon CRITICAL-6 + v2.4: Co-pin next page `p+1` (up to 2 hops when ending mid-code/mid-sentence!)
+                tail_has_id = bool(np.any(tok_id_bonus[max(0, P - 6) :] > 0.0))
+                ends_clean = bool(page_text.rstrip()) and (page_text.rstrip()[-1] in ".!?\n。！？")
+                if is_primary_pin and (tail_has_id or (not ends_clean)) and (eff_class != DICT_ANCHOR or ("[" in page_text and "]" not in page_text[page_text.rfind("[") :])):
+                    self._pin_next_continuation = True
+                    self._cont_chain_len = 1
+                    self._prev_pin_ent_hashes = ent_hashes
+                    self._prev_pin_attr_hashes = attr_hashes
+                    self._prev_pin_spec = eff_spec
+                    self._prev_pin_class = eff_class
+                elif is_cont_pin and self._cont_chain_len < 2 and (not ends_clean) and tail_has_id:
+                    self._pin_next_continuation = True
+                    self._cont_chain_len += 1
+                    self._prev_pin_ent_hashes = ent_hashes
+                    self._prev_pin_attr_hashes = attr_hashes
+                    self._prev_pin_spec = eff_spec
+                    self._prev_pin_class = eff_class
 
-        # 5. Register postings in BoundedIdentifierDict (prefer Tier-D blk if pinned -> survives 1M wraparound!)
+        # 5. Register postings into 2-Split Table A (Structured, Anchor-Dispersed) & Table B (Stems/Tokens) + 4 Registries!
         reg_blk = pinned_d_blk if pinned_d_blk >= 0 else dst_r
         reg_gen = int(self.block_gen[reg_blk])
+
+        # Update 4 Fixed Structured Registries with final `reg_blk` (preferring verbatim Tier-D!)
+        page_date_hashes: list[int] = []
+        if self.tokenizer is not None and page_text:
+            for _raw_d, cn_d, sp_d in extract_identifiers_with_spec(page_text, skip_dates=False):
+                if 0.50 <= sp_d <= 0.60:
+                    page_date_hashes.append(hash_str_key(cn_d, namespace=2))
+
+        if is_anchor_page:
+            anc_dh = page_date_hashes[0] if page_date_hashes else 0
+            aid = self.ident_dict.register_anchor(
+                page_id, reg_blk, reg_gen, int(pos_list[0]), int(pos_list[-1]), date_hash=anc_dh
+            )
+            if aid >= 0:
+                self._cur_anchor_id = aid
+                self.block_anchor_id[dst_r] = np.int16(aid)
+                if pinned_d_blk >= 0:
+                    self.block_anchor_id[pinned_d_blk] = np.int16(aid)
+        anc_cur = self._cur_anchor_id
+
+        if is_dir_page:
+            self.ident_dict.register_directive(
+                reg_blk, reg_gen, page_id, dir_prio, scope_hash=self._cur_scope_hash
+            )
+        if spk_turns:
+            for spk_raw, spk_n in spk_turns:
+                self.ident_dict.register_speaker(spk_raw, page_id, blk_id=reg_blk, blk_gen=reg_gen)
+                if spk_n not in ("user", "assistant", "human", "system", "model", "ai"):
+                    self.ident_dict.register_posting(
+                        hash_str_key(spk_n, namespace=2), reg_blk, reg_gen, self.block_gen,
+                        tf=1, spec=0.95, state=STATE_ACTIVE, increment_df=True,
+                        structured=True, anchor_id=anc_cur,
+                        block_sal_arr=self.block_sal, block_hits_arr=self.block_hits,
+                        block_orig_page_arr=self.block_orig_page, block_tier_arr=self.block_tier,
+                    )
+        if code_arts and is_code_def:
+            for raw_c, _cn_c, _sp_c in code_arts[:4]:
+                self.ident_dict.register_scope(raw_c, page_id, blk_id=reg_blk, blk_gen=reg_gen, is_def=True)
+
         _post_kw = dict(
             block_sal_arr=self.block_sal,
             block_hits_arr=self.block_hits,
@@ -1426,39 +2005,52 @@ class HostPyramidKV:
             block_tier_arr=self.block_tier,
         )
 
-        # Register extracted string identifiers (highest specificity, including cross-boundary IDs!)
+        # Table A (Structured): extracted string identifiers + cross-boundary IDs
         for _raw, cn, sp in extracted_ids[:10]:
             sh = hash_str_key(cn, namespace=2)
             self.ident_dict.register_posting(
-                sh, reg_blk, reg_gen, self.block_gen, tf=1, spec=sp, state=STATE_ACTIVE, increment_df=True, **_post_kw
+                sh, reg_blk, reg_gen, self.block_gen, tf=1, spec=sp, state=STATE_ACTIVE, increment_df=True,
+                structured=True, anchor_id=anc_cur, **_post_kw
             )
             if prev_d_blk >= 0 and any(c_cn == cn for _, c_cn, _ in cross_ids):
                 self.ident_dict.register_posting(
-                    sh, prev_d_blk, int(self.block_gen[prev_d_blk]), self.block_gen, tf=1, spec=sp, state=STATE_ACTIVE, increment_df=False, **_post_kw
+                    sh, prev_d_blk, int(self.block_gen[prev_d_blk]), self.block_gen, tf=1, spec=sp,
+                    state=STATE_ACTIVE, increment_df=False, structured=True, anchor_id=anc_cur, **_post_kw
                 )
-            # Also register hyphen sub-parts (e.g. "aurora", "station", "01") so partial queries hit
             if "-" in cn:
                 for part in cn.split("-"):
                     if len(part) >= 3 and part not in ("the", "for", "and"):
                         ph = hash_str_key(part, namespace=2)
                         self.ident_dict.register_posting(
-                            ph, reg_blk, reg_gen, self.block_gen, tf=1, spec=sp * 0.85, state=STATE_ACTIVE, increment_df=True, **_post_kw
+                            ph, reg_blk, reg_gen, self.block_gen, tf=1, spec=sp * 0.85, state=STATE_ACTIVE,
+                            increment_df=True, structured=True, anchor_id=anc_cur, **_post_kw
                         )
 
-        # Register temporal/date terms into lexical dict at modest specificity (never triggers Tier-D pin!)
-        page_date_hashes: list[int] = []
-        if self.tokenizer is not None and page_text:
-            for _raw_d, cn_d, sp_d in extract_identifiers_with_spec(page_text, skip_dates=False):
-                if 0.50 <= sp_d <= 0.60:
-                    dh = hash_str_key(cn_d, namespace=2)
-                    page_date_hashes.append(dh)
-                    self.ident_dict.register_posting(
-                        dh, reg_blk, reg_gen, self.block_gen,
-                        tf=1, spec=sp_d, state=STATE_ACTIVE, increment_df=True, **_post_kw
-                    )
+        # Table A (Structured): Code artifacts (paths, snake_case, camelCase, ::, --flags, env vars)
+        for _raw_c, cn_c, sp_c in code_arts[:10]:
+            ch = hash_str_key(cn_c, namespace=2)
+            self.ident_dict.register_posting(
+                ch, reg_blk, reg_gen, self.block_gen, tf=1, spec=sp_c, state=STATE_ACTIVE,
+                increment_df=True, structured=True, anchor_id=anc_cur, **_post_kw
+            )
 
-        # Register general lowercase/CJK content stems (namespace=3, spec=0.40 -> NEVER triggers Tier-D pin!)
-        # Carbon MAJOR-4: sort by rarity (low df, longer stem) BEFORE truncating so rare terms never drop!
+        # Table A (Structured): Decision / Numeric+Unit specs (`ns=4`)
+        for _raw_d, cn_d, sp_d in dec_specs[:8]:
+            nh = hash_str_key(cn_d, namespace=4)
+            self.ident_dict.register_posting(
+                nh, reg_blk, reg_gen, self.block_gen, tf=1, spec=sp_d, state=STATE_ACTIVE,
+                increment_df=True, structured=True, anchor_id=anc_cur, **_post_kw
+            )
+
+        # Table A (Structured): Temporal/date terms (never triggers Tier-D entity pin!)
+        for dh in page_date_hashes:
+            self.ident_dict.register_posting(
+                dh, reg_blk, reg_gen, self.block_gen,
+                tf=1, spec=0.55, state=STATE_ACTIVE, increment_df=True,
+                structured=True, anchor_id=anc_cur, **_post_kw
+            )
+
+        # Table B (General Stems): lowercase/CJK content stems (`namespace=3`, isolated from Table A!)
         ep_stem_items: list[tuple[int, float]] = []
         for _raw, cn, sp in extracted_ids[:8]:
             sh = hash_str_key(cn, namespace=2)
@@ -1472,7 +2064,8 @@ class HostPyramidKV:
                 csh = hash_str_key(cst, namespace=3)
                 self.ident_dict.register_posting(
                     csh, reg_blk, reg_gen, self.block_gen,
-                    tf=1, spec=0.40, state=STATE_ACTIVE, increment_df=True, **_post_kw
+                    tf=1, spec=0.40, state=STATE_ACTIVE, increment_df=True,
+                    structured=False, **_post_kw
                 )
                 df_c = self.ident_dict.lookup_df(csh)
                 idf_c = math.log(1.0 + (N_pages + 1.0) / (df_c + 0.5))
@@ -1491,7 +2084,7 @@ class HostPyramidKV:
                 date_hashes=page_date_hashes,
             )
 
-        # Register ALL unique tokens in this page (up to P=16, strictly O(1) inside fixed V_dict x M_post table!)
+        # Table B (Raw Tokens): unique tokens in this page (physically isolated from Table A!)
         uniq_tok_tf: dict[int, int] = {}
         uniq_tok_sal: dict[int, float] = {}
         for s_i, tid in enumerate(toks_list):
@@ -1506,7 +2099,7 @@ class HostPyramidKV:
             self.ident_dict.register_posting(
                 th, reg_blk, reg_gen, self.block_gen,
                 tf=uniq_tok_tf[tid], spec=min(1.5, max(0.35, sal_v * 0.5)),
-                state=STATE_ACTIVE, increment_df=True, **_post_kw
+                state=STATE_ACTIVE, increment_df=True, structured=False, **_post_kw
             )
 
     def ingest_evicted_tokens(
@@ -1529,25 +2122,33 @@ class HostPyramidKV:
         vn = vf.norm(dim=-1).mean(dim=(0, 1)).numpy()  # [n_ev]
         hn = hf.norm(dim=-1).numpy()                   # [n_ev]
 
-        for i in range(n_ev):
-            self._hnorm_sum += float(hn[i])
-            self._knorm_sum += float(kn[i])
-            self._vnorm_sum += float(vn[i])
-            self._norm_cnt += 1
-
+        # Contiguous page-slice bulk ingestion (100% bit-identical to 1-tok loop, 16x fewer copy_ calls!)
+        tok_arr = np.asarray(tok_ids, dtype=np.int32)
+        pos_arr = np.arange(start_pos, start_pos + n_ev, dtype=np.int64)
+        i = 0
+        P = self.P
+        while i < n_ev:
             si = self.stage_r_len
-            self.stage_r_k[:, :, si, :].copy_(kf[:, :, i, :])
-            self.stage_r_v[:, :, si, :].copy_(vf[:, :, i, :])
-            self.stage_r_h[si].copy_(hf[i])
-            self.stage_r_hnorm[si] = float(hn[i])
-            self.stage_r_knorm[si] = float(kn[i])
-            self.stage_r_vnorm[si] = float(vn[i])
-            self.stage_r_pos[si] = start_pos + i
-            self.stage_r_tok[si] = int(tok_ids[i])
-            self.stage_r_len += 1
-            self.committed_evicted_tokens += 1
+            take = min(P - si, n_ev - i)
+            j = i + take
+            self._hnorm_sum += float(hn[i:j].sum())
+            self._knorm_sum += float(kn[i:j].sum())
+            self._vnorm_sum += float(vn[i:j].sum())
+            self._norm_cnt += take
 
-            if self.stage_r_len == self.P:
+            self.stage_r_k[:, :, si : si + take, :].copy_(kf[:, :, i:j, :])
+            self.stage_r_v[:, :, si : si + take, :].copy_(vf[:, :, i:j, :])
+            self.stage_r_h[si : si + take].copy_(hf[i:j])
+            self.stage_r_hnorm[si : si + take] = hn[i:j]
+            self.stage_r_knorm[si : si + take] = kn[i:j]
+            self.stage_r_vnorm[si : si + take] = vn[i:j]
+            self.stage_r_pos[si : si + take] = pos_arr[i:j]
+            self.stage_r_tok[si : si + take] = tok_arr[i:j]
+            self.stage_r_len = si + take
+            self.committed_evicted_tokens += take
+            i = j
+
+            if self.stage_r_len == P:
                 self._seal_stage_r_page()
                 self.stage_r_len = 0
 

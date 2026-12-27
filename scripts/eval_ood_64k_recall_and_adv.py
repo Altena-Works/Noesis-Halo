@@ -240,11 +240,13 @@ def main() -> int:
     stream_t = torch.tensor([filler], dtype=torch.long)
     t_stream = time.perf_counter()
     try:
+        ctrl.set_capture_query_states(False)
         for pos in range(0, T, 512):
             c_t = stream_t[:, pos : min(T, pos + 512)]
             pyramid_stream_forward(
                 model, prof, c_t, cache, ctrl,
-                chunk_size=512, return_all_logits=False, bulk_ingest=True, prefill_initial_window=False,
+                chunk_size=512, return_all_logits=False, bulk_ingest=True,
+                prefill_initial_window=False, need_logits=False,
             )
         stream_sec = round(time.perf_counter() - t_stream, 2)
         gpu_mib = round((cache.persistent_bytes() + ctrl.gpu_persistent_bytes()) / (1024**2), 2)
@@ -257,7 +259,7 @@ def main() -> int:
         _log("=== Bucket A: OOD Randomized Structured Codes ===")
         res_a_rec = []
         for _, name, _, q, ans in bucket_a_needles:
-            out_txt, diag = _ask_strict_o1_query(model, tok, prof, cache, ctrl, snap, _chat_q(q), max_new_tokens=32)
+            out_txt, diag = _ask_strict_o1_query(model, tok, prof, cache, ctrl, snap, _chat_q(q), max_new_tokens=48)
             line = out_txt.split("\n")[0].strip()
             hit = ans in line
             recalled = _check_block_recalled(pyr, diag, *spans[name])

@@ -103,7 +103,8 @@ def extract_wikitext_episode_pairs(
     seg_len: int = 128,
 ) -> tuple[torch.Tensor, torch.Tensor]:
     """Extracts causal-centered 70%-depth `(head_h, tail_h)` episode pairs strictly from WikiText-2."""
-    device = next(model.parameters()).device
+    from o1_engram_retrofit.hybrid_ooc import model_compute_device
+    device = model_compute_device(model)
     eff_len = min(int(seq_len), int(profile.max_positions)) if profile.max_positions else int(seq_len)
     if eff_len < seg_len + 64:
         eff_len = seg_len + 64
@@ -300,10 +301,16 @@ def train_neural_topic_gist(
     cfg: TopicGistTrainConfig | None = None,
     out_safetensors: str | Path | None = None,
     prefix: str = GIST_TENSOR_PREFIX,
+    openfrontier_non_claude_jsonl: str | Path | None = None,
 ) -> tuple[NeuralTopicGistEncoder, dict[str, Any]]:
-    """Trains a decontaminated `NeuralTopicGistEncoder` from any frozen HF causal LM (WikiText-2 ONLY)."""
+    """Trains a decontaminated isotropic `NeuralTopicGistEncoder` from any frozen HF causal LM.
+
+    Uses WikiText-2 train/val, optionally mixed with pre-decontaminated non-Claude OpenFrontier-10K
+    (pure isotropic spectral whitening `V2_Wiki+OF_Iso`; J-Lens disabled per locked-test falsification).
+    """
     t_cfg = cfg or TopicGistTrainConfig()
-    device = next(model.parameters()).device
+    from o1_engram_retrofit.hybrid_ooc import model_compute_device
+    device = model_compute_device(model)
     tr_a, tr_b = extract_wikitext_episode_pairs(
         model, tokenizer, profile, "train",
         n_seqs=t_cfg.n_train_seqs, seq_len=t_cfg.seq_len, seg_len=t_cfg.seg_len,
@@ -312,6 +319,47 @@ def train_neural_topic_gist(
         model, tokenizer, profile, "validation",
         n_seqs=t_cfg.n_val_seqs, seq_len=t_cfg.seq_len, seg_len=t_cfg.seg_len,
     )
+    of_path = Path(openfrontier_non_claude_jsonl) if openfrontier_non_claude_jsonl else None
+    if of_path is not None and of_path.is_file():
+        eff_len = min(int(t_cfg.seq_len), int(profile.max_positions)) if profile.max_positions else int(t_cfg.seq_len)
+        o_tr_seq, o_va_seq = _load_openfrontier_non_claude_sequences(
+            tokenizer, of_path, seq_len=eff_len, n_train=t_cfg.n_train_seqs, n_val=t_cfg.n_val_seqs
+        )
+        decoder_ml = resolve_module(model, profile.decoder_path)
+        sem_idx = min(len(decoder_ml) - 1, max(0, int(round(0.70 * (len(decoder_ml) - 1)))))
+        captured: list[torch.Tensor] = []
+
+        def _hk_of(_mod, _inp, out):
+            h = out[0] if isinstance(out, tuple) else out
+            captured.append(h[0].detach().to(device="cpu", dtype=torch.float32))
+
+        handle = decoder_ml[sem_idx].register_forward_hook(_hk_of)
+        try:
+            def _extract_of(seqs: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
+                pa_l, pb_l = [], []
+                with torch.inference_mode():
+                    for i in range(seqs.shape[0]):
+                        captured.clear()
+                        _ = model(input_ids=seqs[i : i + 1].to(device), use_cache=False)
+                        pa, pb = _slice_causal_centered_pairs(captured[0], seg_len=t_cfg.seg_len)
+                        pa_l.extend(pa)
+                        pb_l.extend(pb)
+                return torch.stack(pa_l, dim=0), torch.stack(pb_l, dim=0)
+
+            o_tr_a, o_tr_b = _extract_of(o_tr_seq)
+            o_va_a, o_va_b = _extract_of(o_va_seq)
+        finally:
+            handle.remove()
+        tr_a = torch.cat([tr_a, o_tr_a], dim=0)
+        tr_b = torch.cat([tr_b, o_tr_b], dim=0)
+        va_a = torch.cat([va_a, o_va_a], dim=0)
+        va_b = torch.cat([va_b, o_va_b], dim=0)
+        enc_cpu, meta = _fit_encoder_from_pairs(
+            tr_a, tr_b, va_a, va_b, cfg=t_cfg, device=device, out_safetensors=out_safetensors, prefix=prefix
+        )
+        meta["train_corpus"] = f"wikitext-2-raw-v1:train + {of_path.name} (13-gram decontaminated, isotropic V2)"
+        return enc_cpu, meta
+
     return _fit_encoder_from_pairs(
         tr_a, tr_b, va_a, va_b, cfg=t_cfg, device=device, out_safetensors=out_safetensors, prefix=prefix
     )
@@ -407,9 +455,9 @@ def train_neural_topic_gist_ooc(
     prefix: str = GIST_TENSOR_PREFIX,
     sem_layer_idx: int = 35,
     openfrontier_non_claude_jsonl: str | Path | None = None,
-    use_jlens: bool = True,
+    use_jlens: bool = False,
 ) -> tuple[NeuralTopicGistEncoder, dict[str, Any]]:
-    """Trains a decontaminated `NeuralTopicGistEncoder` on a 30B Quantized OOC runtime (WikiText-2 + optional non-Claude OpenFrontier-10K + Affine J-Lens)."""
+    """Trains a decontaminated isotropic `NeuralTopicGistEncoder` on a 30B Quantized OOC runtime (WikiText-2 + optional decontaminated non-Claude OpenFrontier-10K; J-Lens disabled by default per locked-test falsification)."""
     t0 = time.perf_counter()
     t_cfg = cfg or TopicGistTrainConfig(n_train_seqs=32, n_val_seqs=8, seq_len=1024, seg_len=128)
     of_path = Path(openfrontier_non_claude_jsonl) if openfrontier_non_claude_jsonl else None

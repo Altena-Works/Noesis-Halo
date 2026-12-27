@@ -166,9 +166,7 @@ def main() -> int:
     if args.ooc_30b:
         from o1_engram_retrofit.quantized_ooc import QuantizedMuseGlimmerOOCRuntime, QuantizedMuseGlimmerStore
 
-        if not args.model:
-            raise ValueError("--model <path-to-Muse-Glimmer-1.5-30B-INT4> is required when using --ooc-30b")
-        src_dir = Path(args.model)
+        src_dir = Path(args.model or r"D:\models\Muse-Glimmer-1.5-30B-INT4")
         out_dir = Path(args.model_dir or (ROOT / "models" / "Muse-Glimmer-1.5-30B-INT4-noesis-halo"))
         _log(f"=== OOC-30B NeuralTopicGistEncoder Integration: {src_dir} -> {out_dir} (mode={args.mode}) ===")
         store = QuantizedMuseGlimmerStore(src_dir, device=args.device, dtype=torch.bfloat16, gpu_packed_budget_gib=args.gpu_packed_gib)

@@ -205,9 +205,10 @@ class SinkWindowLayer(CacheLayerMixin):
 
     def reset(self) -> None:
         if self.is_initialized:
-            for t in (self.sink_k, self.sink_v, self.sink_k_fp32_origin, self.ring_k, self.ring_v):
-                if t is not None:
-                    t.zero_()
+            with torch.inference_mode():
+                for t in (self.sink_k, self.sink_v, self.sink_k_fp32_origin, self.ring_k, self.ring_v):
+                    if t is not None:
+                        t.zero_()
         self.cumulative_length = 0
         self.ring_ptr = 0
 

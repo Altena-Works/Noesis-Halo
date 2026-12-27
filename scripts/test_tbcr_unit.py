@@ -550,6 +550,411 @@ def test_v23_nl_abstention_and_implicit_revision() -> list[str]:
     return errs
 
 
+def test_v24_no_coarse_overlap_interleaving() -> list[str]:
+    """v2.4 Regression: Coarse Tier-M/L blocks covering a Tier-D raw page MUST NEVER interleave into `selected`!"""
+    errs: list[str] = []
+    torch.manual_seed(77)
+    tok = _DummyTok()
+    D = 16
+    cfg = StrictO1PyramidConfig(
+        window_size=64, sink_size=4, recall_slots=128,
+        page_size=16, n_recent_blocks=4, n_mid_blocks=8, n_long_blocks=8, n_dict_blocks=8,
+        dict_max_keys=512, n_episodes=16,
+    )
+    pyr = HostPyramidKV(cfg, num_global_layers=1, hkv=2, dh=16, hidden_size=D, inv_freq=None, tokenizer=tok)
+    prof = SimpleNamespace(layers=[SimpleNamespace(index=0, kind="full_attention", num_heads=2, num_kv_heads=2, head_dim=16)])
+    ctrl = TBCRStrictO1Controller(None, prof, _DummyCache(), pyr, cfg, device=torch.device("cpu"), dtype=torch.float32, attach_model_hooks=False)  # type: ignore[arg-type]
+
+    u0 = F.normalize(torch.randn(D), dim=0)
+    pos = 0
+    # Page 0: filler; Page 1: needle pinned in Tier-D; Pages 2..11: filler so Pages 0..3 promote into Tier-M!
+    pos = _ingest_page(pyr, ctrl, tok, "ordinary opening filler text before target record alpha beta gamma delta epsilon zeta", u0, pos)
+    pos = _ingest_page(pyr, ctrl, tok, "Registry notice vault passcode for Aurora-Station-01 is ZK-7391-482 confirmed end pad", u0, pos)
+    for i in range(10):
+        pos = _ingest_page(pyr, ctrl, tok, f"routine filler paragraph number {i} ordinary mundane text words one two three four", F.normalize(torch.randn(D), dim=0), pos)
+
+    assert pyr.m_cnt >= 1, "Expected Tier-M block to be populated"
+    d_blk = pyr._find_tier_d_by_orig_page(1)
+    assert d_blk >= pyr.d_off
+    elig = pyr.active_block_mask(deduplicate_tier_d_against_r=False)
+    nbs = ctrl._find_logical_neighbors(d_blk, 1, elig, allow_overlapping_coarse=False)
+    for nb in nbs:
+        p0, p1 = int(pyr.block_orig_page[nb]), int(pyr.block_orig_page_end[nb])
+        if p0 < p1 and p0 <= 1 <= p1:
+            errs.append(f"_find_logical_neighbors returned overlapping coarse block {nb} (op={p0}..{p1}) for Tier-D page 1!")
+
+    q_txt = "Question: What is the vault passcode for Aurora-Station-01?"
+    diag = ctrl.route_blocks_for_query(tok.encode(q_txt), t0=pos + 64, query_text=q_txt, query_hidden=u0.unsqueeze(0), history_end_pos=pos)
+    sel = diag.get("blocks", [])
+    raw_ops = {int(pyr.block_orig_page[b]) for b in sel if int(pyr.block_orig_page[b]) == int(pyr.block_orig_page_end[b])}
+    for b in sel:
+        p0, p1 = int(pyr.block_orig_page[b]), int(pyr.block_orig_page_end[b])
+        if p0 < p1 and any(p0 <= rp <= p1 for rp in raw_ops):
+            errs.append(f"Coarse block {b} (op={p0}..{p1}) overlapped raw pages {raw_ops} in selected={sel}!")
+    return errs
+
+
+def test_v24_tier_d_superseded_and_all_tier_nl_rev() -> list[str]:
+    """v2.4 Regression: Victim-cache kind=0 evicts before Superseded kind=1, and unpinned Tier-R NL facts supersede."""
+    from o1_engram_retrofit.cache.bounded_dict import STATE_SUPERSEDED
+    errs: list[str] = []
+    torch.manual_seed(91)
+    tok = _DummyTok()
+    cfg = StrictO1PyramidConfig(
+        window_size=64, sink_size=4, recall_slots=64,
+        page_size=16, n_recent_blocks=16, n_mid_blocks=4, n_long_blocks=4, n_dict_blocks=4,
+        dict_max_keys=512, pin_salience_thresh=2.8, victim_rescue_sal_thresh=0.5,
+    )
+    pyr = HostPyramidKV(cfg, num_global_layers=1, hkv=2, dh=16, hidden_size=16, tokenizer=tok)
+
+    # 1. Verify Tier-D replacement: kind=0 victim-cache MUST be chosen over STATE_SUPERSEDED kind=1!
+    for i in range(4):
+        gb = pyr.d_off + i
+        pyr.block_valid[gb] = True
+        pyr.block_span[gb] = [i * 16, i * 16 + 15]
+        pyr.block_state[gb] = STATE_SUPERSEDED if i == 0 else 1
+        pyr.ident_dict.set_tier_d_metadata(i, 100 + i, [100 + i], [200 + i], 2.0 if i == 0 else 0.8, kind=(1 if i == 0 else 0))
+    pyr.d_cnt = 4
+    picked = pyr._pick_tier_d_slot(1.5, new_kind=1)
+    if picked == pyr.d_off + 0:
+        errs.append("Superseded kind=1 Tier-D slot was evicted before kind=0 victim-cache slots!")
+
+    # 1b. Verify Superseded high-specificity code (`spec >= 1.4`) survives eviction ahead of ordinary proper-noun slots (`spec < 1.4`)!
+    for i in range(4):
+        gb = pyr.d_off + i
+        pyr.block_valid[gb] = True
+        pyr.block_span[gb] = [i * 16, i * 16 + 15]
+        pyr.block_state[gb] = STATE_SUPERSEDED if i == 0 else 1
+        pyr.ident_dict.set_tier_d_metadata(i, 100 + i, [100 + i], [200 + i], 2.0 if i == 0 else 1.0, kind=1)
+    pyr.d_cnt = 4
+    picked_code = pyr._pick_tier_d_slot(2.0, new_kind=1)
+    if picked_code == pyr.d_off + 0:
+        errs.append("Superseded high-specificity code Tier-D slot (spec=2.0) was evicted before active ordinary proper-noun slots (spec=1.0)!")
+
+    # 2. Verify unpinned Tier-R natural-language fact IS superseded on revision (even when page 0 is NOT in Tier-D)!
+    pyr.reset()
+    pyr.cfg = StrictO1PyramidConfig(
+        window_size=64, sink_size=4, recall_slots=64,
+        page_size=16, n_recent_blocks=16, n_mid_blocks=4, n_long_blocks=4, n_dict_blocks=4,
+        dict_max_keys=512, pin_salience_thresh=99.0, victim_rescue_sal_thresh=99.0,
+    )
+    ids_old = tok.encode("Music rehearsal memo for Vienna recital Clara originally planned cello concerto in minor key end pad")[:16]
+    assert len(ids_old) == 16
+    pyr.ingest_evicted_tokens(torch.randn((1, 2, 16, 16)), torch.randn((1, 2, 16, 16)), torch.randn((16, 16)), ids_old, 0)
+    assert pyr.d_cnt == 0, f"Expected page 0 unpinned in Tier-R only, got d_cnt={pyr.d_cnt}"
+    for p in range(1, 5):
+        ids_f = tok.encode(f"ordinary filler notes paragraph {p} calm afternoon sky clouds trees river walk path bench trail stone")[:16]
+        assert len(ids_f) == 16
+        pyr.ingest_evicted_tokens(torch.randn((1, 2, 16, 16)), torch.randn((1, 2, 16, 16)), torch.randn((16, 16)), ids_f, p * 16)
+    ids_new = tok.encode("Music rehearsal update Clara dropped the cello concerto and switched recital piece to violin sonata end")[:16]
+    assert len(ids_new) == 16
+    pyr.ingest_evicted_tokens(torch.randn((1, 2, 16, 16)), torch.randn((1, 2, 16, 16)), torch.randn((16, 16)), ids_new, 5 * 16)
+    if int(pyr.block_state[pyr.r_off + 0]) != STATE_SUPERSEDED:
+        errs.append(f"Unpinned Tier-R NL fact (page 0) was NOT marked STATE_SUPERSEDED on revision! state={int(pyr.block_state[pyr.r_off + 0])}")
+    return errs
+
+
+def test_v24_circular_resultant_coarsening_and_sys_prefix() -> list[str]:
+    """v2.4 Regression: Circular-resultant coarsening is chunk-exact & conserves multiplicity; effective_sink_size works."""
+    errs: list[str] = []
+    cfg_sp = StrictO1PyramidConfig(window_size=128, sink_size=4, system_prefix_slots=32)
+    if cfg_sp.effective_sink_size != 32:
+        errs.append(f"effective_sink_size mismatch: got {cfg_sp.effective_sink_size}")
+    cfg_def = StrictO1PyramidConfig(window_size=128, sink_size=4)
+    if cfg_def.effective_sink_size != 4:
+        errs.append(f"default effective_sink_size changed: got {cfg_def.effective_sink_size}")
+
+    torch.manual_seed(17)
+    cfg = StrictO1PyramidConfig(window_size=64, sink_size=4, recall_slots=64, page_size=16, n_recent_blocks=4, n_mid_blocks=4, n_long_blocks=4, n_dict_blocks=4)
+    inv_f = 1.0 / (10000.0 ** (torch.arange(0, 16, 2, dtype=torch.float32) / 16.0))
+    k_all = torch.randn((1, 2, 128, 16))
+    v_all = torch.randn((1, 2, 128, 16))
+    h_all = torch.randn((128, 16))
+    toks = [20 + (i % 50) for i in range(128)]
+    p1 = HostPyramidKV(cfg, num_global_layers=1, hkv=2, dh=16, hidden_size=16, inv_freq=inv_f, rotary_dim=16)
+    p16 = HostPyramidKV(cfg, num_global_layers=1, hkv=2, dh=16, hidden_size=16, inv_freq=inv_f, rotary_dim=16)
+    for i in range(128):
+        p1.ingest_evicted_tokens(k_all[:, :, i:i+1, :], v_all[:, :, i:i+1, :], h_all[i:i+1], [toks[i]], 4 + i)
+    for i in range(0, 128, 16):
+        p16.ingest_evicted_tokens(k_all[:, :, i:i+16, :], v_all[:, :, i:i+16, :], h_all[i:i+16], toks[i:i+16], 4 + i)
+    if not (torch.equal(p1.k_q, p16.k_q) and torch.equal(p1.v_q, p16.v_q) and np.array_equal(p1.slot_mult, p16.slot_mult)):
+        errs.append("Circular-resultant coarsening broke C=1 vs C=16 bit-exact chunk invariance!")
+    if p1.m_cnt < 1 or int(p1.slot_mult[p1.m_off].sum()) != 64:
+        errs.append(f"Tier-M multiplicity conservation failed: m_cnt={p1.m_cnt}, sum={int(p1.slot_mult[p1.m_off].sum())}")
+    return errs
+
+
+def test_v24_tier_m_postings_and_cont_chain() -> list[str]:
+    """v2.4.1 Regression: Tier-R->M inherits ns=2/3 postings (0 B growth), 3-page cont-chain preserves parent hash & expands."""
+    from o1_engram_retrofit.cache.bounded_dict import hash_str_key
+    errs: list[str] = []
+    torch.manual_seed(29)
+    tok = _DummyTok()
+    D = 32
+    cfg = StrictO1PyramidConfig(
+        window_size=64, sink_size=4, recall_slots=128,
+        page_size=16, n_recent_blocks=4, n_mid_blocks=8, n_long_blocks=4, n_dict_blocks=4,
+        dict_max_keys=2048, n_episodes=32, enable_episode_gist=True,
+        pin_salience_thresh=99.0, enable_victim_cache_rescue=False,
+    )
+    pyr = HostPyramidKV(cfg, num_global_layers=1, hkv=2, dh=16, hidden_size=D, tokenizer=tok)
+    prof = SimpleNamespace(layers=[SimpleNamespace(index=0, kind="full_attention", num_heads=2, num_kv_heads=2, head_dim=16)])
+    ctrl = TBCRStrictO1Controller(
+        model=None, profile=prof, cache=_DummyCache(), pyramid=pyr, cfg=cfg,  # type: ignore[arg-type]
+        device=torch.device("cpu"), dtype=torch.float32, attach_model_hooks=False,
+    )
+    h0 = pyr.host_bytes()
+    pos = 0
+    # Page 0: natural-language fact with distinctive proper noun & stem (unpinned; will demote to Tier-M!)
+    pos = _ingest_page(pyr, ctrl, tok, "Conversation memo Maria bought a handmade ceramic teapot from Kyoto workshop last autumn end", F.normalize(torch.randn(D), dim=0), pos)
+    # Pages 1..9: push Page 0 out of Tier-R (cap=4) and into Tier-M (coarsened 4->1!)
+    for i in range(9):
+        pos = _ingest_page(pyr, ctrl, tok, f"Routine weather diary entry number {i} sunny breeze clouds trees walk park road", F.normalize(torch.randn(D), dim=0), pos)
+    if pyr.m_cnt < 1:
+        errs.append(f"Expected Tier-M block after 10 pages, got m_cnt={pyr.m_cnt}")
+    if pyr.host_bytes() != h0:
+        errs.append(f"Host RAM grew during Tier-M posting inheritance: {h0} -> {pyr.host_bytes()}")
+    _, _, posts_kyoto = pyr.ident_dict.query_postings(hash_str_key("kyoto", namespace=2), pyr.block_gen, pyr.block_state)
+    _, _, posts_teapot = pyr.ident_dict.query_postings(hash_str_key("teapot", namespace=3), pyr.block_gen, pyr.block_state)
+    if not any(int(pyr.block_tier[b]) == 1 for b, _, _ in posts_kyoto):
+        errs.append(f"Tier-M did not inherit namespace=2 posting for 'kyoto': posts={posts_kyoto}")
+    if not any(int(pyr.block_tier[b]) == 1 for b, _, _ in posts_teapot):
+        errs.append(f"Tier-M did not inherit namespace=3 stem posting for 'teapot': posts={posts_teapot}")
+
+    # 2. Verify 3-page Tier-D continuation chain preserves parent f_hash (despite filler proper nouns) & expands op+2!
+    pyr2, ctrl2 = _make_dummy_ctrl(tok, D=D, enable_episode_gist=True)
+    pos2 = 0
+    u_fact = F.normalize(torch.randn(D), dim=0)
+    pos2 = _ingest_page(pyr2, ctrl2, tok, "Registry notice vault passcode for Aurora-Station-01 prefix line part one two three four five", u_fact, pos2)
+    pos2 = _ingest_page(pyr2, ctrl2, tok, "assigned value is ZK-7391-48 continued without period word one two three four five six", u_fact, pos2)
+    # Trailing 3rd page starts with tail '2.' and has background proper nouns ('London', 'Europe') that must NOT overwrite f_hash!
+    pos2 = _ingest_page(pyr2, ctrl2, tok, "2. Later London Europe history article paragraph describing ordinary river bridge weather stone wall", F.normalize(torch.randn(D), dim=0), pos2)
+    for i in range(12):
+        pos2 = _ingest_page(pyr2, ctrl2, tok, f"Background filler article section {i} ordinary text about London Europe weather wind", F.normalize(torch.randn(D), dim=0), pos2)
+    # Check that page 2 in Tier-D inherited parent f_hash (same as page 0/1, NOT 'london'!)
+    d_p0 = pyr2._find_tier_d_by_orig_page(0)
+    d_p1 = pyr2._find_tier_d_by_orig_page(1)
+    d_p2 = pyr2._find_tier_d_by_orig_page(2)
+    if d_p0 < 0 or d_p1 < 0 or d_p2 < 0:
+        errs.append(f"3-page split code failed to pin all 3 pages in Tier-D: d_p0={d_p0}, d_p1={d_p1}, d_p2={d_p2}")
+    else:
+        fh_london = hash_str_key("london", namespace=2)
+        fh_p2 = int(pyr2.ident_dict.tier_d_fact_hash[d_p2 - pyr2.d_off])
+        if fh_p2 == fh_london:
+            errs.append("Continuation page 2 f_hash was corrupted by background proper noun 'London'!")
+        q_txt = "Question: What is the vault passcode for Aurora-Station-01? Answer:"
+        diag = ctrl2.route_blocks_for_query(tok.encode(q_txt), t0=pos2 + 64, query_text=q_txt, query_hidden=u_fact.unsqueeze(0), history_end_pos=pos2)
+        if d_p2 not in diag.get("blocks", []):
+            errs.append(f"3-page Tier-D continuation block d_p2={d_p2} was NOT linked into selected blocks={diag.get('blocks')}!")
+    return errs
+
+
+def test_v24_struct_header_and_nl_majority_swap() -> list[str]:
+    """v2.4.2 Regression: Enclosing session header attaches across >12 pages/Tier-M; NL majority-absent swap abstains."""
+    errs: list[str] = []
+    torch.manual_seed(131)
+    tok = _DummyTok()
+    D = 32
+    cfg = StrictO1PyramidConfig(
+        window_size=64, sink_size=4, recall_slots=128,
+        page_size=16, n_recent_blocks=4, n_mid_blocks=8, n_long_blocks=4, n_dict_blocks=4,
+        dict_max_keys=2048, n_episodes=32, enable_episode_gist=False,
+        pin_salience_thresh=99.0, enable_victim_cache_rescue=False,
+    )
+    pyr = HostPyramidKV(cfg, num_global_layers=1, hkv=2, dh=16, hidden_size=D, tokenizer=tok)
+    prof = SimpleNamespace(layers=[SimpleNamespace(index=0, kind="full_attention", num_heads=2, num_kv_heads=2, head_dim=16)])
+    ctrl = TBCRStrictO1Controller(
+        model=None, profile=prof, cache=_DummyCache(), pyramid=pyr, cfg=cfg,  # type: ignore[arg-type]
+        device=torch.device("cpu"), dtype=torch.float32, attach_model_hooks=False,
+    )
+    Q, _ = torch.linalg.qr(torch.randn(D, 4))
+    u_s1, u_bg, u_s2 = Q[:, 0], Q[:, 1], Q[:, 2]
+    h0 = pyr.host_bytes()
+    pos = 0
+    # Page 0: Session 1 header with date anchor (will be demoted to Tier-M!)
+    pos = _ingest_page(pyr, ctrl, tok, "[Session 1 | 8 May 2023] Alice greeted Bob about morning plans and schedule end", u_bg, pos)
+    # Pages 1..4: filler inside Session 1
+    for i in range(4):
+        pos = _ingest_page(pyr, ctrl, tok, f"ordinary chat turn {i} talking about weather clouds coffee tea walk park", u_bg, pos)
+    # Page 5: key turn referencing relative date ("yesterday") inside Session 1
+    pos = _ingest_page(pyr, ctrl, tok, "Alice went to the support group yesterday afternoon with her friend near harbor", u_s1, pos)
+    # Pages 6..11: Session 2 later filler pushing Pages 0..7 out of Tier-R into Tier-M
+    pos = _ingest_page(pyr, ctrl, tok, "[Session 2 | 14 August 2023] Alice talked about vacation photos from Osaka beach trip", u_s2, pos)
+    for i in range(5):
+        pos = _ingest_page(pyr, ctrl, tok, f"later chat turn {i} mundane grocery shopping list apples bread milk butter", u_bg, pos)
+
+    if pyr.host_bytes() != h0:
+        errs.append(f"Host RAM grew with block_header_page tracking: {h0} -> {pyr.host_bytes()}")
+
+    # 1. Querying Alice's support group (with enable_episode_gist=False!) MUST attach Session 1 header block (covering page 0)!
+    q_s1 = "When did Alice go to the support group?"
+    diag_s1 = ctrl.route_blocks_for_query(tok.encode(q_s1), t0=pos + 64, query_text=q_s1, query_hidden=u_s1.unsqueeze(0), history_end_pos=pos)
+    sel = diag_s1.get("blocks", [])
+    has_hdr0 = any(int(pyr.block_orig_page[b]) <= 0 <= int(pyr.block_orig_page_end[b]) for b in sel)
+    if not has_hdr0:
+        errs.append(f"Enclosing Session 1 header (page 0) was NOT attached in TBCR_Base! sel={sel}, spans={[(int(pyr.block_orig_page[b]), int(pyr.block_orig_page_end[b])) for b in sel]}")
+
+    # 2. NL majority-absent counterfactual swap: Naomi Sato (both absent) + Osaka (present in filler!) -> MUST abstain!
+    mu = (ctrl._sem_run_sum / float(max(1, ctrl._sem_seen_total))).float()
+    q_adv = "What support group did Naomi Sato visit in Osaka?"
+    diag_adv = ctrl.route_blocks_for_query(tok.encode(q_adv), t0=pos + 64, query_text=q_adv, query_hidden=(mu + u_s1).unsqueeze(0), history_end_pos=pos)
+    if not diag_adv.get("abstained", False):
+        errs.append(f"NL majority-absent swap failed to abstain when 1/3 entity ('Osaka') existed in filler! diag={diag_adv}")
+    return errs
+
+
+def test_typed_6plus1_soft_floor_and_registries() -> list[str]:
+    """Noesis-Halo v2 6+1 Typed Dictionary: Soft-Floor anti-starvation, Table A/B isolation, Speaker/Code/Directive/Anchor."""
+    from o1_engram_retrofit.cache.bounded_dict import (
+        DICT_ANCHOR,
+        DICT_CODE,
+        DICT_DECISION,
+        DICT_DIRECTIVE,
+        DICT_ENTITY,
+        DICT_SPEAKER,
+        detect_system_prefix_len,
+        extract_code_artifacts,
+        extract_decision_specs,
+        extract_directives,
+        hash_str_key,
+    )
+    errs: list[str] = []
+    torch.manual_seed(2026)
+    tok = _DummyTok()
+    D = 32
+    cfg = StrictO1PyramidConfig(
+        window_size=64, sink_size=4, recall_slots=128,
+        page_size=16, n_recent_blocks=16, n_mid_blocks=8, n_long_blocks=8, n_dict_blocks=64,
+        dict_max_keys=2048, n_episodes=32, enable_episode_gist=False,
+    )
+    pyr = HostPyramidKV(cfg, num_global_layers=1, hkv=2, dh=16, hidden_size=D, tokenizer=tok)
+    prof = SimpleNamespace(layers=[SimpleNamespace(index=0, kind="full_attention", num_heads=2, num_kv_heads=2, head_dim=16)])
+    ctrl = TBCRStrictO1Controller(
+        model=None, profile=prof, cache=_DummyCache(), pyramid=pyr, cfg=cfg,  # type: ignore[arg-type]
+        device=torch.device("cpu"), dtype=torch.float32, attach_model_hooks=False,
+    )
+    h0 = pyr.host_bytes()
+    Q, _ = torch.linalg.qr(torch.randn(D, 6))
+    u0, u1, u2, u3, u4, u5 = Q[:, 0], Q[:, 1], Q[:, 2], Q[:, 3], Q[:, 4], Q[:, 5]
+
+    pos = 0
+    # 1. Temporal Anchor + Directive + Code Definition + Decision Spec + Named Speakers!
+    pos = _ingest_page(pyr, ctrl, tok, "[Session 1 | 10 May 2023] Project kickoff meeting notes and initial schedule end", u0, pos)
+    pos = _ingest_page(pyr, ctrl, tok, "POLICY: NEVER modify core_runtime.rs and always keep memory strictly bounded end", u1, pos)
+    pos = _ingest_page(pyr, ctrl, tok, "File src/auth/token_guard.py def verify_session_token uses --strict-mode flag end", u2, pos)
+    pos = _ingest_page(pyr, ctrl, tok, "Decision: timeout is set to 45sec and cache budget is 64MB after review end", u3, pos)
+    pos = _ingest_page(pyr, ctrl, tok, "Caroline: Yesterday afternoon I painted a bright sunrise over the quiet mountain lake", u4, pos)
+    pos = _ingest_page(pyr, ctrl, tok, "Melanie: Last weekend I hiked the pine ridge trail and photographed wild orchids", u5, pos)
+
+    # 2. Flood Tier-D with 90 unique ENTITY alphanumeric error codes (> n_d=64!) to test Soft-Floor starvation immunity!
+    for i in range(90):
+        pos = _ingest_page(
+            pyr, ctrl, tok,
+            f"Error alert service node ERR-{1000+i}-X9 reported transient checksum fault code FL-{2000+i}",
+            F.normalize(torch.randn(D), dim=0),
+            pos,
+        )
+
+    if pyr.host_bytes() != h0:
+        errs.append(f"Host RAM grew after 6+1 typed dict + 90-entity flood: {h0} -> {pyr.host_bytes()}")
+
+    # Verify Soft-Floor protection: Anchor, Directive, Code, and Decision MUST survive the 90-ENTITY flood!
+    d_classes_alive = set()
+    d_texts = []
+    for dl in range(pyr.n_d):
+        gb = pyr.d_off + dl
+        if bool(pyr.block_valid[gb]):
+            d_classes_alive.add(int(pyr.ident_dict.tier_d_class[dl]))
+            d_texts.append(pyr.decode_block_text(gb))
+    d_joined = " ".join(d_texts)
+    for req_tok, req_cls, lbl in (
+        ("10 May 2023", DICT_ANCHOR, "ANCHOR"),
+        ("core_runtime.rs", DICT_DIRECTIVE, "DIRECTIVE"),
+        ("verify_session_token", DICT_CODE, "CODE"),
+        ("45sec", DICT_DECISION, "DECISION"),
+    ):
+        if req_tok not in d_joined:
+            errs.append(f"Tier-D Soft-Floor failed: {lbl} ({req_tok!r}) was starved out by 90 ENTITY codes!")
+        if req_cls not in d_classes_alive:
+            errs.append(f"Tier-D class {lbl} ({req_cls}) missing from alive classes: {d_classes_alive}")
+
+    # 3. Verify Code/Directive/Decision queries retrieve exact blocks cleanly
+    mu = (ctrl._sem_run_sum / float(max(1, ctrl._sem_seen_total))).float()
+    q_code = "Where is verify_session_token defined and what flag does src/auth/token_guard.py use?"
+    d_code = ctrl.route_blocks_for_query(tok.encode(q_code), t0=pos + 64, query_text=q_code, query_hidden=(mu + u2).unsqueeze(0), history_end_pos=pos)
+    if d_code.get("abstained", False) or "verify_session_token" not in " ".join(pyr.decode_block_text(b) for b in d_code.get("blocks", [])):
+        errs.append(f"Code/Scope query failed to retrieve verify_session_token: diag={d_code}")
+
+    q_dir = "What is the policy constraint about core_runtime.rs?"
+    d_dir = ctrl.route_blocks_for_query(tok.encode(q_dir), t0=pos + 64, query_text=q_dir, query_hidden=(mu + u1).unsqueeze(0), history_end_pos=pos)
+    if d_dir.get("abstained", False) or "NEVER" not in " ".join(pyr.decode_block_text(b) for b in d_dir.get("blocks", [])):
+        errs.append(f"Directive query failed to retrieve POLICY block: diag={d_dir}")
+
+    # 4. Verify Speaker Attribution + Counterfactual Speaker Swap (phi_decl + Lambda_swap_canon)!
+    # Positive: Caroline painted the sunrise (note first-person "I painted..." -> attributed to Caroline!)
+    q_spk_ok = "What did Caroline paint over the mountain lake?"
+    d_spk_ok = ctrl.route_blocks_for_query(tok.encode(q_spk_ok), t0=pos + 64, query_text=q_spk_ok, query_hidden=(mu + u4).unsqueeze(0), history_end_pos=pos)
+    if d_spk_ok.get("abstained", False):
+        errs.append(f"Positive single-speaker query falsely abstained: diag={d_spk_ok}")
+
+    # Adversarial swap: Melanie did NOT paint the sunrise (only Caroline did!) -> MUST abstain!
+    q_spk_swap = "What did Melanie paint over the mountain lake?"
+    d_spk_swap = ctrl.route_blocks_for_query(tok.encode(q_spk_swap), t0=pos + 64, query_text=q_spk_swap, query_hidden=(mu + u4).unsqueeze(0), history_end_pos=pos)
+    if not d_spk_swap.get("abstained", False):
+        errs.append(f"Counterfactual speaker-swap adversarial query failed to abstain! diag={d_spk_swap}")
+
+    # Cross-page speaker boundary regression: Speaker A utterance spans p0 ("Kenji: ...") -> p1 ("and measured 18ms..."),
+    # while Speaker B begins at p2 ("Sora: Earlier today..."). Decoded window around p2 starts at p1 (no label!)
+    # and MUST inherit p0's speaker (Kenji), NOT p2's speaker (Sora), so querying Sora MUST abstain!
+    pos = _ingest_page(pyr, ctrl, tok, "Kenji: On Friday I benchmarked the Alpine container build", u4, pos)
+    pos = _ingest_page(pyr, ctrl, tok, "and measured 18ms median latency in production.", u4, pos)
+    pos = _ingest_page(pyr, ctrl, tok, "Sora: Earlier today I refactored the Vulkan shader cache in Osaka.", u5, pos)
+    q_cross_swap = "What median latency did Sora measure for the Alpine container build?"
+    d_cross_swap = ctrl.route_blocks_for_query(tok.encode(q_cross_swap), t0=pos + 64, query_text=q_cross_swap, query_hidden=(mu + u5).unsqueeze(0), history_end_pos=pos)
+    if not d_cross_swap.get("abstained", False):
+        errs.append(f"Cross-page speaker boundary swap failed to abstain! diag={d_cross_swap}")
+
+    # 5. Verify Anchor-Dispersed Table A posting retention across 30 sessions (early sessions survive!)
+    bd = BoundedIdentifierDict(max_keys=2048, max_postings=16, struct_max_postings=24, n_dict_blocks=16)
+    bgen = np.ones((120,), dtype=np.uint32)
+    bstate = np.ones((120,), dtype=np.uint8)
+    bsal = np.ones((120,), dtype=np.float32)
+    bhits = np.zeros((120,), dtype=np.uint32)
+    bop = np.arange(120, dtype=np.int64)
+    btier = np.zeros((120,), dtype=np.uint8)
+    h_topic = hash_str_key("deployment", namespace=2)
+    # Anchor 0..9 each post 1 block; then Anchor 10 floods 30 redundant blocks!
+    for s_i in range(10):
+        bd.register_posting(h_topic, s_i, 1, bgen, spec=1.0, structured=True, anchor_id=s_i, block_sal_arr=bsal, block_hits_arr=bhits, block_orig_page_arr=bop, block_tier_arr=btier)
+    for k_i in range(30):
+        bd.register_posting(h_topic, 10 + k_i, 1, bgen, spec=1.0, structured=True, anchor_id=10, block_sal_arr=bsal, block_hits_arr=bhits, block_orig_page_arr=bop, block_tier_arr=btier)
+    _, _, posts_disp = bd.query_postings(h_topic, bgen, bstate, structured=True)
+    kept_early = [pb for pb, _, _ in posts_disp if pb < 10]
+    if len(kept_early) != 10:
+        errs.append(f"Anchor-dispersed Table A lost early sessions during single-anchor flood! kept_early={kept_early}")
+
+    # 6. Verify detect_system_prefix_len
+    sys_ids = tok.encode("<|im_start|>system Answer concisely using ONLY history. <|im_end|> <|im_start|>user Hello")
+    sp_len = detect_system_prefix_len(sys_ids, tok, max_slots=128)
+    if sp_len <= 0 or sp_len >= len(sys_ids):
+        errs.append(f"detect_system_prefix_len failed: got {sp_len} for len={len(sys_ids)}")
+
+    # 7. Verify extractors on EN/JA inputs
+    arts, is_def = extract_code_artifacts("pub fn update_cache_ring() in src/cache/ring_buf.rs --max-slots")
+    if (not is_def) or not any("ring_buf.rs" in a[1] for a in arts) or not any("--max-slots" == a[1] for a in arts):
+        errs.append(f"extract_code_artifacts missed Rust fn/path/flag: arts={arts}, is_def={is_def}")
+    chat_arts, chat_def = extract_code_artifacts("<|im_start|>user\nWhere do I take yoga?<|im_end|>\n<|im_start|>assistant\n")
+    if chat_arts or chat_def:
+        errs.append(f"ChatML special tags leaked into extract_code_artifacts: arts={chat_arts}, def={chat_def}")
+    is_d, _ = extract_directives("制約: 外部依存は絶対に禁止し、簡潔に回答すること。")
+    if not is_d:
+        errs.append("extract_directives missed Japanese constraint")
+    ds, is_dec = extract_decision_specs("We decided to raise timeout to 120ms and budget is 15万円.")
+    if (not is_dec) or len(ds) < 2:
+        errs.append(f"extract_decision_specs missed EN/JA numeric specs: ds={ds}, is_dec={is_dec}")
+    return errs
+
+
 def main() -> int:
     tests = [
         ("code_specificity", test_code_specificity),
@@ -561,6 +966,12 @@ def main() -> int:
         ("v23_z_local_gqa_calibration", test_v23_z_local_calibrated_gqa_head_voting),
         ("v23_carbon_post_audit_regressions", test_v23_carbon_post_audit_regressions),
         ("v23_nl_abstention_and_implicit_revision", test_v23_nl_abstention_and_implicit_revision),
+        ("v24_no_coarse_overlap_interleaving", test_v24_no_coarse_overlap_interleaving),
+        ("v24_tier_d_superseded_and_all_tier_nl_rev", test_v24_tier_d_superseded_and_all_tier_nl_rev),
+        ("v24_circular_resultant_and_sys_prefix", test_v24_circular_resultant_coarsening_and_sys_prefix),
+        ("v24_tier_m_postings_and_cont_chain", test_v24_tier_m_postings_and_cont_chain),
+        ("v24_struct_header_and_nl_majority_swap", test_v24_struct_header_and_nl_majority_swap),
+        ("v2_typed_6plus1_soft_floor_and_registries", test_typed_6plus1_soft_floor_and_registries),
     ]
     failed = 0
     for name, fn in tests:

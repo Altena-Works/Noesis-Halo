@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Altena Works
 #pragma once
 
-// llama-noesis-halo.h — Native C++17 / C API for Noesis-Halo v1 Strict Total-O(1)
+// llama-noesis-halo.h — Native C++17 / C API for Noesis-Halo v2 Strict Total-O(1)
 // Pyramid KV (Tier-R 1x / Tier-M 4x / Tier-L 16x / Tier-D 1x) + 8-Way Set-Associative
 // Bounded Identifier Dictionary + Adaptive Per-Turn TBCR Boundary Controller.
 //

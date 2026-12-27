@@ -11,6 +11,7 @@ conversational topic & direction summary layer ("what this segment is about & wh
 """
 from __future__ import annotations
 
+import copy
 import hashlib
 import json
 import math
@@ -389,6 +390,7 @@ class EpisodeGistBank:
         self.max_pages_per_ep = int(max_pages_per_ep)
         self.shift_cos_thresh = float(shift_cos_thresh)
         self.gist_encoder: NeuralTopicGistEncoder | None = gist_encoder
+        self._cpu_encoder: NeuralTopicGistEncoder | None = self._make_cpu_encoder(gist_encoder)
         self.d_vec: int = int(gist_encoder.cfg.d_gist) if gist_encoder is not None else int(hidden_size)
 
         # Fixed pre-allocated Episode Vectors (fp16 -> ~1.0 MiB for N_ep=256, D=2048; ~64 KiB if d_gist=128!)
@@ -444,9 +446,23 @@ class EpisodeGistBank:
         self._cur_vec_sum.zero_()
         self._cur_w_sum = 0.0
 
+    @staticmethod
+    def _make_cpu_encoder(encoder: NeuralTopicGistEncoder | None) -> NeuralTopicGistEncoder | None:
+        """Keeps a CPU-resident eval reference so per-page `project_vec()` NEVER triggers GPU sync."""
+        if encoder is None:
+            return None
+        try:
+            dev = next(encoder.parameters()).device
+        except StopIteration:
+            return encoder
+        if dev.type == "cpu":
+            return encoder
+        return copy.deepcopy(encoder).to("cpu").eval()
+
     def attach_encoder(self, encoder: NeuralTopicGistEncoder | None) -> None:
         """Hot-attaches or detaches a SafeTensors NeuralTopicGistEncoder and re-allocates fixed buffers cleanly."""
         self.gist_encoder = encoder
+        self._cpu_encoder = self._make_cpu_encoder(encoder)
         new_d = int(encoder.cfg.d_gist) if encoder is not None else int(self.hidden_size)
         if new_d != self.d_vec:
             self.d_vec = new_d
@@ -473,9 +489,10 @@ class EpisodeGistBank:
         return t_bytes + np_bytes
 
     def project_vec(self, h_vec: torch.Tensor) -> torch.Tensor:
-        """Projects raw causal-centered `[D]` vector to normalized `[d_vec]` topic vector."""
-        if self.gist_encoder is not None:
-            return self.gist_encoder.encode_cpu(h_vec.float())
+        """Projects raw causal-centered `[D]` vector to normalized `[d_vec]` topic vector on CPU (0 GPU sync)."""
+        enc = self._cpu_encoder if self._cpu_encoder is not None else self.gist_encoder
+        if enc is not None:
+            return enc.encode_cpu(h_vec.float())
         return F.normalize(h_vec.float().unsqueeze(0), dim=-1, eps=1e-6)[0]
 
     def _alloc_episode_slot(self) -> int:

@@ -45,7 +45,7 @@ from o1_engram_retrofit.cache.tbcr_o1_controller import (
 )
 from o1_engram_retrofit.discovery import discover_architecture, load_local_frozen_model
 from o1_engram_retrofit.guards import snapshot_backbone_hashes, verify_backbone_unchanged
-from scripts.run_gate2b_long_context_and_recall import LONGMEMEVAL_JSON, _norm_ans, _token_f1
+from scripts._lme_helpers import LONGMEMEVAL_JSON, _norm_ans, _token_f1
 from scripts.verify_gate5_strict_o1 import _ask_strict_o1_query, _snapshot_gpu_ring_only
 
 JST = timezone(timedelta(hours=9))
@@ -575,7 +575,7 @@ def main() -> int:
     ap.add_argument("--model", type=str, default="Qwen/Qwen2.5-3B-Instruct")
     ap.add_argument("--bundle-dir", type=str, default=None, help="Optional Noesis-Halo bundle dir to auto-load NeuralTopicGistEncoder from SafeTensors")
     ap.add_argument("--suite-a-items", type=int, default=16)
-    ap.add_argument("--suite-b-tokens", type=int, default=32768)
+    ap.add_argument("--suite-b-tokens", type=int, default=40960)
     args = ap.parse_args()
 
     gpu_name = _assert_rtx_5070_only()

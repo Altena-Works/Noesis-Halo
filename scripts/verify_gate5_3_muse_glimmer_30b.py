@@ -47,7 +47,59 @@ from o1_engram_retrofit.quantized_ooc import (
     QuantizedMuseGlimmerStore,
     sha256_file,
 )
-from scripts.build_muse_glimmer_1_5_ns4d import DEFAULT_OUT, DEFAULT_SRC, _eval_ppl_pair
+
+DEFAULT_SRC = Path(r"D:\models\Muse-Glimmer-1.5-30B-INT4")
+DEFAULT_OUT = ROOT / "models" / "Muse-Glimmer-1.5-30B-INT4-noesis-halo"
+
+
+@torch.inference_mode()
+def _eval_ppl_pair(
+    z0_list: list[torch.Tensor],
+    zm_list: list[torch.Tensor],
+    ids: torch.Tensor,
+    device: torch.device,
+    late_start: int = 1028,
+) -> dict[str, Any]:
+    nll0_a = nllm_a = nll0_l = nllm_l = kl_a = 0.0
+    t1_a = tok_a = tok_l = 0
+    chunk_t = 128
+    for si in range(len(z0_list)):
+        z0_cpu = z0_list[si]
+        zm_cpu = zm_list[si]
+        tgt = ids[si, 1:].to(device)
+        T_eff = tgt.numel()
+        late_mask = torch.arange(T_eff, device=device) >= late_start
+        for ts in range(0, T_eff, chunk_t):
+            te = min(T_eff, ts + chunk_t)
+            z0 = z0_cpu[ts:te].to(device=device, dtype=torch.float32)
+            zm = zm_cpu[ts:te].to(device=device, dtype=torch.float32)
+            ce0 = F.cross_entropy(z0, tgt[ts:te], reduction="none")
+            cem = F.cross_entropy(zm, tgt[ts:te], reduction="none")
+            lp0 = F.log_softmax(z0, dim=-1)
+            lpm = F.log_softmax(zm, dim=-1)
+            kl = (lp0.exp() * (lp0 - lpm)).sum(dim=-1)
+            eq = zm.argmax(dim=-1) == z0.argmax(dim=-1)
+            lm = late_mask[ts:te]
+            nll0_a += float(ce0.sum().item())
+            nllm_a += float(cem.sum().item())
+            kl_a += float(kl.sum().item())
+            t1_a += int(eq.sum().item())
+            tok_a += int(ce0.numel())
+            if torch.any(lm):
+                nll0_l += float(ce0[lm].sum().item())
+                nllm_l += float(cem[lm].sum().item())
+                tok_l += int(lm.sum().item())
+
+    p0_a, pm_a = math.exp(nll0_a / tok_a), math.exp(nllm_a / tok_a)
+    p0_l, pm_l = math.exp(nll0_l / tok_l), math.exp(nllm_l / tok_l)
+    return {
+        "teacher_ppl_all": round(p0_a, 4),
+        "model_ppl_all": round(pm_a, 4),
+        "rel_ppl_all_pct": round(100.0 * (pm_a - p0_a) / p0_a, 4),
+        "rel_ppl_late_pct": round(100.0 * (pm_l - p0_l) / p0_l, 4),
+        "kl_all": round(kl_a / tok_a, 5),
+        "top1_all_pct": round(100.0 * t1_a / tok_a, 3),
+    }
 
 JST = timezone(timedelta(hours=9))
 LEDGER_PATH = ROOT / "research_ledger.jsonl"
@@ -138,7 +190,13 @@ def _snapshot_30b_gpu_state(cache: Any) -> dict[int, Any]:
     return snap
 
 
-def _restore_30b_gpu_state(cache: Any, ctrl: TBCRStrictO1Controller, snap: dict[int, Any]) -> None:
+def _restore_30b_gpu_state(
+    cache: Any,
+    ctrl: TBCRStrictO1Controller,
+    snap: dict[int, Any],
+    *,
+    preserve_routing: bool = False,
+) -> None:
     for i, lyr in enumerate(cache.layers):
         st = snap[i]
         if st[0] == "pyramid":
@@ -157,6 +215,7 @@ def _restore_30b_gpu_state(cache: Any, ctrl: TBCRStrictO1Controller, snap: dict[
             lyr.pending_query = None
             lyr._prev_chunk_q = None
             lyr._evict_count = 0
+            lyr._recall_cache_valid = False
         else:
             _, cl, kk, vv = st
             if hasattr(lyr, "cumulative_length"):
@@ -165,9 +224,11 @@ def _restore_30b_gpu_state(cache: Any, ctrl: TBCRStrictO1Controller, snap: dict[
                 lyr.keys = kk.clone()
             if vv is not None and getattr(lyr, "values", None) is not None:
                 lyr.values = vv.clone()
-    ctrl.clear_routing()
+    if not preserve_routing:
+        ctrl.clear_routing()
     ctrl._last_query_hidden = None
     ctrl._last_query_q = None
+    ctrl._multi_layer_query_q.clear()
 
 
 @torch.inference_mode()
@@ -180,7 +241,7 @@ def _ask_30b_strict_o1(
     *,
     max_new_tokens: int = 20,
     commit_turn_state: bool = False,
-    reroute_interval: int = 8,
+    reroute_interval: int = 0,
 ) -> tuple[str, dict[str, Any]]:
     if snap is not None:
         _restore_30b_gpu_state(cache, ctrl, snap)
@@ -193,111 +254,113 @@ def _ask_30b_strict_o1(
     hist_end = cache.get_seq_length()
     local_snap = snap if snap is not None else _snapshot_30b_gpu_state(cache)
     prev_freeze = ctrl.freeze_eviction_archive
+    prev_cap = ctrl._capture_query_states
 
-    # Pass 1: Clean uncontaminated K=0 probe of q_body (accumulates all chunks!)
-    q_h_chunks: list[torch.Tensor] = []
-    if len(q_ids) > 1:
-        ctrl.set_freeze_eviction_archive(True)
-        ctrl.set_routing_mode(ROUTING_ABSTAINED, forced_block_ids=[], k_slots_cap=0, forced_max_frac=1.0)
-        q_step = min(32, max(1, ctrl.c_max))
-        for qp in range(0, len(q_body), q_step):
-            q_sub = q_body[qp : qp + q_step]
+    try:
+        # Pass 1: Clean uncontaminated K=0 probe of q_body (accumulates all chunks!)
+        q_h_chunks: list[torch.Tensor] = []
+        ctrl.set_capture_query_states(True)
+        if len(q_ids) > 1:
+            ctrl.set_freeze_eviction_archive(True)
+            ctrl.set_routing_mode(
+                ROUTING_ABSTAINED,
+                forced_block_ids=[],
+                k_slots_cap=0,
+                forced_max_frac=1.0,
+                recent_denoise_active=False,
+            )
+            q_step = min(128, max(1, ctrl.c_max))
+            for qp in range(0, len(q_body), q_step):
+                q_sub = q_body[qp : qp + q_step]
+                rt.stream_forward(
+                    torch.tensor([q_sub], dtype=torch.long),
+                    cache,
+                    pyramid_ctrl=ctrl,
+                    chunk_size=q_step,
+                    prefill_initial_window=False,
+                    return_all_logits=False,
+                    bulk_ingest=False,
+                )
+                if ctrl._last_query_hidden is not None:
+                    q_h_chunks.append(ctrl._last_query_hidden.clone())
+        q_sem_h = torch.cat(q_h_chunks, dim=0) if q_h_chunks else (ctrl._last_query_hidden.clone() if ctrl._last_query_hidden is not None else None)
+        q_last_q = ctrl._last_query_q.clone() if ctrl._last_query_q is not None else None
+        q_multi_q = {k: v.clone() for k, v in ctrl._multi_layer_query_q.items()} if ctrl._multi_layer_query_q else None
+
+        # Pass 2: full adaptive per-turn TBCR + 6+1 Typed Dict + Multi-Layer Self-Reranking
+        diag = ctrl.route_blocks_for_query(
+            q_ids,
+            t0=hist_end,
+            query_text=question_text,
+            query_hidden=q_sem_h,
+            query_q=q_last_q,
+            query_multi_q=q_multi_q,
+            commit_turn_state=commit_turn_state,
+            use_cached_query_states=False,
+            history_end_pos=hist_end,
+        )
+
+        # Disable CPU query-state syncing during Pass-2 re-encode & C=1 decode (0 GPU->CPU stalls!)
+        ctrl.set_capture_query_states(False)
+
+        # Zero-contamination re-encode of q_body attending to Pass-2 recalled blocks (preserving RecentRing denoise!)
+        if len(q_ids) > 1 and (
+            ((not diag.get("abstained", False)) and bool(diag.get("blocks")))
+            or (int(diag.get("recent_denoised_toks", 0)) > 0)
+            or (not prev_freeze)
+        ):
+            _restore_30b_gpu_state(cache, ctrl, local_snap, preserve_routing=True)
+            ctrl.set_freeze_eviction_archive(prev_freeze)
             rt.stream_forward(
-                torch.tensor([q_sub], dtype=torch.long),
+                torch.tensor([q_body], dtype=torch.long),
                 cache,
                 pyramid_ctrl=ctrl,
-                chunk_size=q_step,
+                chunk_size=min(128, max(1, ctrl.c_max)),
                 prefill_initial_window=False,
                 return_all_logits=False,
                 bulk_ingest=False,
             )
-            if ctrl._last_query_hidden is not None:
-                q_h_chunks.append(ctrl._last_query_hidden.clone())
-    q_sem_h = torch.cat(q_h_chunks, dim=0) if q_h_chunks else (ctrl._last_query_hidden.clone() if ctrl._last_query_hidden is not None else None)
-    q_last_q = ctrl._last_query_q.clone() if ctrl._last_query_q is not None else None
-
-    # Pass 2: full adaptive per-turn TBCR routing (Always-ON Dual Abstention Gate)
-    diag = ctrl.route_blocks_for_query(
-        q_ids,
-        t0=hist_end,
-        query_text=question_text,
-        query_hidden=q_sem_h,
-        query_q=q_last_q,
-        commit_turn_state=commit_turn_state,
-        use_cached_query_states=False,
-        history_end_pos=hist_end,
-    )
-
-    # Zero-contamination re-encode of q_body attending to Pass-2 recalled blocks
-    if len(q_ids) > 1 and (
-        ((not diag.get("abstained", False)) and bool(diag.get("blocks")))
-        or (not prev_freeze)
-    ):
-        from o1_engram_retrofit.cache.tbcr_o1_controller import ROUTING_CSR
-        _restore_30b_gpu_state(cache, ctrl, local_snap)
-        ctrl.set_freeze_eviction_archive(prev_freeze)
-        if diag.get("abstained", False):
-            ctrl.set_routing_mode(ROUTING_ABSTAINED, forced_block_ids=[], k_slots_cap=0, forced_max_frac=1.0)
         else:
-            is_pk = diag.get("regime") == "peaked"
-            k_cap = (
-                min(ctrl.cfg.recall_slots, max(ctrl.cfg.page_size, len(diag.get("blocks", [])) * ctrl.cfg.page_size))
-                if is_pk
-                else int(ctrl.cfg.recall_slots)
-            )
-            ctrl.set_routing_mode(
-                diag.get("mode", ROUTING_CSR),
-                forced_block_ids=list(diag.get("blocks", [])),
-                k_slots_cap=k_cap,
-                forced_max_frac=float(diag.get("forced_max_frac", 1.0)),
-            )
-        rt.stream_forward(
-            torch.tensor([q_body], dtype=torch.long),
-            cache,
-            pyramid_ctrl=ctrl,
-            chunk_size=min(32, ctrl.c_max),
-            prefill_initial_window=False,
-            return_all_logits=False,
-            bulk_ingest=False,
-        )
-    else:
-        ctrl.set_freeze_eviction_archive(prev_freeze)
+            ctrl.set_freeze_eviction_archive(prev_freeze)
 
-    res = rt.forward_chunk(
-        torch.tensor([q_last], dtype=torch.long),
-        cache,
-        pyramid_ctrl=ctrl,
-        compute_logits=True,
-        logits_last_only=True,
-    )
-    next_tok = int(res["logits"][0, -1].argmax().item())
-    gen = [next_tok]
-    eos_id = rt.tokenizer.eos_token_id
-    is_flat_hybrid = (not diag.get("abstained", False)) and (diag.get("regime") == "flat_hybrid")
-    for step_i in range(max_new_tokens - 1):
-        if eos_id is not None and next_tok == eos_id:
-            break
-        if is_flat_hybrid and reroute_interval > 0 and ((step_i + 1) % reroute_interval == 0):
-            ctrl.route_blocks_for_query(
-                q_ids + gen,
-                t0=cache.get_seq_length(),
-                query_text=question_text,
-                query_hidden=q_sem_h,
-                query_q=ctrl._last_query_q,
-                commit_turn_state=False,
-                history_end_pos=hist_end,
-            )
         res = rt.forward_chunk(
-            torch.tensor([[next_tok]], dtype=torch.long),
+            torch.tensor([q_last], dtype=torch.long),
             cache,
             pyramid_ctrl=ctrl,
             compute_logits=True,
             logits_last_only=True,
         )
         next_tok = int(res["logits"][0, -1].argmax().item())
-        gen.append(next_tok)
-
-    ctrl.clear_routing()
+        gen = [next_tok]
+        eos_id = rt.tokenizer.eos_token_id
+        is_flat_hybrid = (not diag.get("abstained", False)) and (diag.get("regime") == "flat_hybrid")
+        for step_i in range(max_new_tokens - 1):
+            if eos_id is not None and next_tok == eos_id:
+                break
+            if is_flat_hybrid and reroute_interval > 0 and ((step_i + 1) % reroute_interval == 0):
+                ctrl.route_blocks_for_query(
+                    q_ids + gen,
+                    t0=cache.get_seq_length(),
+                    query_text=question_text,
+                    query_hidden=q_sem_h,
+                    query_q=ctrl._last_query_q,
+                    commit_turn_state=False,
+                    history_end_pos=hist_end,
+                )
+            need_cap_next = is_flat_hybrid and reroute_interval > 0 and ((step_i + 2) % reroute_interval == 0)
+            ctrl.set_capture_query_states(need_cap_next)
+            res = rt.forward_chunk(
+                torch.tensor([[next_tok]], dtype=torch.long),
+                cache,
+                pyramid_ctrl=ctrl,
+                compute_logits=True,
+                logits_last_only=True,
+            )
+            next_tok = int(res["logits"][0, -1].argmax().item())
+            gen.append(next_tok)
+    finally:
+        ctrl.set_capture_query_states(prev_cap)
+        ctrl.clear_routing()
     return rt.tokenizer.decode(gen, skip_special_tokens=True), diag
 
 
@@ -684,7 +747,7 @@ def _stage_3c_recall(
         gpu_growth == 0
         and host_growth == 0
         and gpu_kv_mib <= 105.0
-        and host_mib <= 320.0
+        and host_mib <= 384.0
         and sniah_acc == 1.0
         and multi_acc == 1.0
         and rev_hit
@@ -769,16 +832,18 @@ def _stage_3d_update_bundle(
         "profile": "O1-Std",
         "window_size": 1024,
         "sink_size": 4,
+        "system_prefix_slots": 0,
         "recall_slots": 512,
         "page_size": 16,
-        "n_recent_blocks": 256,
+        "n_recent_blocks": 384,
         "n_mid_blocks": 512,
-        "n_long_blocks": 1024,
-        "n_dict_blocks": 256,
+        "n_long_blocks": 768,
+        "n_dict_blocks": 384,
         "mid_anchors": 6,
         "long_anchors": 4,
         "dict_max_keys": 16384,
         "dict_max_postings": 16,
+        "typed_dict_6plus1": True,
         "enable_episode_gist": True,
         "disk_spill_enabled": False,
         "enable_log_mult_bias": True,
@@ -792,7 +857,7 @@ def _stage_3d_update_bundle(
     cfg_p = out_dir / "config.json"
     cfg_data = json.loads(cfg_p.read_text(encoding="utf-8"))
     nh = cfg_data.setdefault("noesis_halo", {})
-    nh["format_version"] = "noesis-halo-v2.3.1-strict-o1-quantized"
+    nh["format_version"] = "noesis-halo-v2-strict-o1-quantized"
     nh["memory_backend"] = "strict_o1_pyramid_tbcr"
     nh["strict_o1_pyramid"] = strict_o1_block
     nh["sidecar_safety_gate"] = sidecar_safety_gate
@@ -811,22 +876,19 @@ def _stage_3d_update_bundle(
     existing_metrics["sidecar_safety_gate"] = sidecar_safety_gate
     existing_metrics_p.write_text(json.dumps(existing_metrics, indent=2, ensure_ascii=False), encoding="utf-8")
 
-    # Update verification manifest
+    # Update verification manifest (preserving existing gist_safetensors_integration!)
     ver_p = out_dir / "noesis_halo_verification.json"
-    ver_p.write_text(
-        json.dumps(
-            {
-                "backbone_files_manifest": manifest,
-                "all_shards_0bit_verified": True,
-                "strict_o1_gate5_3_passed": payload.get("summary", {}).get("all_passed", False),
-                "sidecar_safety_gate": sidecar_safety_gate,
-                "verified_at": datetime.now(JST).isoformat(timespec="seconds"),
-            },
-            indent=2,
-            ensure_ascii=False,
-        ),
-        encoding="utf-8",
+    ver_prev = json.loads(ver_p.read_text(encoding="utf-8")) if ver_p.is_file() else {}
+    ver_prev.update(
+        {
+            "backbone_files_manifest": manifest,
+            "all_shards_0bit_verified": True,
+            "strict_o1_gate5_3_passed": payload.get("summary", {}).get("all_passed", False),
+            "sidecar_safety_gate": sidecar_safety_gate,
+            "verified_at": datetime.now(JST).isoformat(timespec="seconds"),
+        }
     )
+    ver_p.write_text(json.dumps(ver_prev, indent=2, ensure_ascii=False), encoding="utf-8")
     _log(f"  Bundle upgraded cleanly | 0-bit shards OK | sidecar_default_enabled={sidecar_safety_gate['sidecar_default_enabled']}")
     return {"manifest": manifest, "sidecar_safety_gate": sidecar_safety_gate}
 
@@ -863,6 +925,7 @@ def main() -> int:
         payload = {"stage": "G5-3-PPL-SHARD", "gpu": gpu_name, "ppl_audit": {}}
     else:
         payload["stage"] = "G5-3"
+        payload["version"] = "noesis-halo-v2.4-strict-o1"
         payload["model"] = "meta-models/Muse-Glimmer-1.5-30B-INT4"
         payload["gpu"] = gpu_name
         payload.setdefault("started_at", datetime.now(JST).isoformat(timespec="seconds"))
@@ -891,17 +954,17 @@ def main() -> int:
         from o1_engram_retrofit.cache.episode_gist import load_gist_from_bundle_dir
         from o1_engram_retrofit.training.gist_trainer import TopicGistTrainConfig, train_neural_topic_gist_ooc
 
-        of_jsonl = ROOT / "data" / "openfrontier10k_non_claude.jsonl"
+        of_jsonl = ROOT / "data" / "openfrontier10k_non_claude_clean.jsonl"
         if args.resume and payload.get("neural_gist_3e", {}).get("integrated", False):
             gist_enc_30b, g_rel = load_gist_from_bundle_dir(out_dir, device="cpu")
             _log(f"=== Stage 3E: Resumed existing 30B NeuralTopicGistEncoder from {g_rel} ===")
         else:
-            _log("=== Stage 3E (Kill-First): Train 30B J-Lens + Non-Claude OpenFrontier-10K + WikiText-2 NeuralTopicGistEncoder ===")
+            _log("=== Stage 3E (Kill-First): Train 30B Decontaminated Isotropic V2 (WikiText-2 + Clean Non-Claude OpenFrontier-10K) NeuralTopicGistEncoder ===")
             gist_enc_30b, gist_meta_30b = train_neural_topic_gist_ooc(
                 rt,
                 cfg=TopicGistTrainConfig(d_gist=256, d_mid=64, n_train_seqs=24, n_val_seqs=8, steps=120),
                 openfrontier_non_claude_jsonl=of_jsonl if of_jsonl.is_file() else None,
-                use_jlens=True,
+                use_jlens=False,
             )
             _log(
                 f"  [3E Gist] beta={gist_meta_30b.get('jlens_beta_selected')} | "

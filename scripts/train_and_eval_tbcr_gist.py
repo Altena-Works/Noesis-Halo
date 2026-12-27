@@ -54,7 +54,7 @@ from o1_engram_retrofit.cache.tbcr_o1_controller import (
 from o1_engram_retrofit.discovery import discover_architecture, load_local_frozen_model, resolve_module
 from o1_engram_retrofit.guards import snapshot_backbone_hashes, verify_backbone_unchanged
 from o1_engram_retrofit.training.gist_trainer import TopicGistTrainConfig, train_neural_topic_gist
-from scripts.run_gate2b_long_context_and_recall import LONGMEMEVAL_JSON, _norm_ans, _token_f1
+from scripts._lme_helpers import LONGMEMEVAL_JSON, _norm_ans, _token_f1
 from scripts.verify_gate5_strict_o1 import _ask_strict_o1_query, _snapshot_gpu_ring_only
 
 JST = timezone(timedelta(hours=9))
