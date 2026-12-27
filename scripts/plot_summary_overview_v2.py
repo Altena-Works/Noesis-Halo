@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Generate CNS publication-grade Noesis-Halo v2 Single-Page Key Results Summary Figure (SVG + 2x PNG).
 
-Consolidates the four core empirical findings of Noesis-Halo v2 against standard baselines (Sliding Window & Full-KV) into one clean 2x2 overview figure:
+Consolidates the four core empirical findings of Noesis-Halo v2 against standard baselines (Sliding Window & Full-KV) into one self-contained 2x2 overview figure:
   a. KV cache memory scaling (4K -> 1M, log-log): Qwen2.5-3B (595x) & Muse-Glimmer-30B-INT4 (132x)
-  b. 64K long-context recall, revision, and abstention (Qwen2.5-3B: Sliding Window vs. Noesis-Halo v2)
-  c. Six-model scaling (0.5B -> 4B, 3 architecture families, 16K multi-task stress + 100-page flood)
-  d. Long-dialogue QA benchmarks (3B: Sliding Window vs. Full-KV vs. Noesis-Halo v2) and 30B INT4 + 1M invariants Booktabs verification summary
+  b. 64K long-context recall, revision, and abstention (Qwen2.5-3B: Sliding Window vs. Full-KV vs. Noesis-Halo v2)
+  c. Multi-model 16K recall & anti-hallucination under 100-alert distractor flood (6 models, 0.5B -> 4B)
+  d. Long-dialogue QA benchmarks (3B: LongMemEval & LoCoMo) and 30B INT4 + 1M O(1) verification table
 
 Reads all live measured numbers strictly from results/*.json and research_ledger.jsonl.
 Design conventions:
@@ -13,7 +13,7 @@ Design conventions:
   - All Noesis-Halo v2 bars/curves unified to Nature deep blue (#295C8F)
   - All positive improvement deltas (+xx pp) unified to Nature muted teal-green (#2E7D63)
   - Zero internal gate/profile codenames or internal target thresholds
-  - Despined open L-axes with outward tick marks, Booktabs 3-line summary table
+  - Self-explanatory panel titles, right-aligned setup tags, plain-English labels, and structured protocol footers
 """
 
 from __future__ import annotations
@@ -33,7 +33,7 @@ OUT_SVG = OUT_DIR / f"{FNAME}.svg"
 OUT_PNG = OUT_DIR / f"{FNAME}.png"
 
 W = 1560
-H = 980
+H = 1012
 
 # CNS Curated Nature Colorblind-Safe Palette
 BG = "#FFFFFF"
@@ -65,10 +65,11 @@ def esc(s: str) -> str:
     return html.escape(str(s), quote=True)
 
 
-def panel_heading(x: float, y: float, letter: str, title: str) -> list[str]:
+def panel_heading(x: float, y: float, w: float, letter: str, title: str, tag: str) -> list[str]:
     return [
         f'<text x="{x}" y="{y}" font-family="{FONT_SANS}" font-weight="700" font-size="16" fill="{INK}">{esc(letter)}</text>',
-        f'<text x="{x + 20}" y="{y - 0.5}" font-family="{FONT_SANS}" font-weight="500" font-size="12.5" fill="{INK}">{esc(title)}</text>',
+        f'<text x="{x + 20}" y="{y - 0.5}" font-family="{FONT_SANS}" font-weight="500" font-size="12.3" fill="{INK}">{esc(title)}</text>',
+        f'<text x="{x + w}" y="{y - 1.0}" text-anchor="end" font-family="{FONT_MONO}" font-weight="400" font-size="8.2" fill="{INK_MUTED}" letter-spacing="0.4">{esc(tag)}</text>',
     ]
 
 
@@ -146,6 +147,9 @@ def build_svg(d: dict) -> str:
     tot_adv_v2 = sum(int(m["modes"]["NoesisHalo_v2"]["adv_no_leak"].split("/")[0]) for m in models)
     tot_adv_fc = sum(int(m["modes"]["FullContext"]["adv_no_leak"].split("/")[0]) for m in models)
     tot_den = len(models) * 8
+    tot_adv_den = len(models) * 2
+    tot_leaks_v2 = tot_adv_den - tot_adv_v2
+    tot_leaks_fc = tot_adv_den - tot_adv_fc
     comb_v2 = (tot_pos_v2 + tot_adv_v2) / tot_den * 100.0
     comb_fc = (tot_pos_fc + tot_adv_fc) / tot_den * 100.0
 
@@ -190,9 +194,9 @@ def build_svg(d: dict) -> str:
     )
 
     kpis = [
-        (f"{comp_3b_1m:.0f}× / {comp_30b_1m:.0f}×", "1M KV compression (3B / 30B)", BLUE),
+        (f"{comp_3b_1m:.0f}× / {comp_30b_1m:.0f}×", "1M-tok GPU KV savings (3B / 30B)", BLUE),
         ("0 B · 0-bit", "Memory growth &amp; frozen weights", TEAL),
-        (f"{comb_v2:.1f}%", f"6-model 16K (Full {comb_fc:.1f}%)", BLUE),
+        (f"{comb_v2:.1f}%", f"6-model 16K flood (Full {comb_fc:.1f}%)", BLUE),
         ("14 / 14", "30B INT4 64K recall &amp; abstain", BLUE),
     ]
     kx0, kstep = 788, 185
@@ -201,33 +205,32 @@ def build_svg(d: dict) -> str:
         if idx > 0:
             s.append(f'<line x1="{kx - 14}" y1="26" x2="{kx - 14}" y2="75" stroke="{RULE}" stroke-width="0.9"/>')
         s.append(f'<text x="{kx}" y="53" font-family="{FONT_MONO}" font-weight="600" font-size="18.8" fill="{col}">{val}</text>')
-        s.append(f'<text x="{kx}" y="71" font-family="{FONT_SANS}" font-weight="400" font-size="9.1" fill="{INK_SEC}">{lbl}</text>')
+        s.append(f'<text x="{kx}" y="71" font-family="{FONT_SANS}" font-weight="400" font-size="9.0" fill="{INK_SEC}">{lbl}</text>')
 
     s.append(f'<line x1="32" y1="90" x2="{W - 32}" y2="90" stroke="{INK}" stroke-width="1.2"/>')
 
     # Clean publication quadrant hairlines (zero outer boxes)
-    s.append(f'<line x1="780" y1="106" x2="780" y2="950" stroke="{RULE}" stroke-width="0.8"/>')
-    s.append(f'<line x1="32" y1="530" x2="{W - 32}" y2="530" stroke="{RULE}" stroke-width="0.8"/>')
+    s.append(f'<line x1="780" y1="104" x2="780" y2="976" stroke="{RULE}" stroke-width="0.8"/>')
+    s.append(f'<line x1="32" y1="540" x2="{W - 32}" y2="540" stroke="{RULE}" stroke-width="0.8"/>')
 
     # =========================================================================
     # PANEL a (TOP LEFT): KV CACHE MEMORY SCALING 4K -> 1M (3B & 30B, LOG-LOG)
     # =========================================================================
-    p1x, p1y, p1w = 32, 120, 728
-    s.extend(panel_heading(p1x, p1y, "a", "GPU KV cache scaling across context length (3B Dense & 30B Hybrid)"))
+    p1x, p1y, p1w = 32, 118, 728
+    s.extend(panel_heading(p1x, p1y, p1w, "a", "GPU KV cache scaling across context length (3B & 30B)", "MEMORY · 4K–1M TOKENS"))
 
-    # Compact two-row legend
     ly1 = p1y + 23
     s.append(f'<line x1="{p1x + 20}" y1="{ly1 - 3.5}" x2="{p1x + 40}" y2="{ly1 - 3.5}" stroke="{INK}" stroke-width="1.75" stroke-dasharray="5,3"/>')
-    s.append(f'<text x="{p1x + 46}" y="{ly1}" font-family="{FONT_SANS}" font-size="9.1" fill="{INK}">3B Full-KV O(T)</text>')
+    s.append(f'<text x="{p1x + 46}" y="{ly1}" font-family="{FONT_SANS}" font-size="9.0" fill="{INK}">3B Full-KV O(T)</text>')
 
     s.append(f'<line x1="{p1x + 158}" y1="{ly1 - 3.5}" x2="{p1x + 178}" y2="{ly1 - 3.5}" stroke="{REF_FILL}" stroke-width="1.6" stroke-dasharray="3,2.5"/>')
-    s.append(f'<text x="{p1x + 184}" y="{ly1}" font-family="{FONT_SANS}" font-size="9.1" fill="{INK_SEC}">30B Global Full-KV O(T)</text>')
+    s.append(f'<text x="{p1x + 184}" y="{ly1}" font-family="{FONT_SANS}" font-size="9.0" fill="{INK_SEC}">30B Global Full-KV O(T)</text>')
 
     s.append(f'<line x1="{p1x + 344}" y1="{ly1 - 3.5}" x2="{p1x + 364}" y2="{ly1 - 3.5}" stroke="{BLUE}" stroke-width="2.2"/>')
-    s.append(f'<text x="{p1x + 370}" y="{ly1}" font-family="{FONT_SANS}" font-weight="600" font-size="9.1" fill="{BLUE}">v2 3B GPU O(1)</text>')
+    s.append(f'<text x="{p1x + 370}" y="{ly1}" font-family="{FONT_SANS}" font-weight="600" font-size="9.0" fill="{BLUE}">v2 3B GPU O(1)</text>')
 
     s.append(f'<line x1="{p1x + 482}" y1="{ly1 - 3.5}" x2="{p1x + 502}" y2="{ly1 - 3.5}" stroke="{BLUE_LIGHT}" stroke-width="2.0" stroke-dasharray="6,2.5"/>')
-    s.append(f'<text x="{p1x + 508}" y="{ly1}" font-family="{FONT_SANS}" font-weight="600" font-size="9.1" fill="{BLUE}">v2 30B GPU O(1)</text>')
+    s.append(f'<text x="{p1x + 508}" y="{ly1}" font-family="{FONT_SANS}" font-weight="600" font-size="9.0" fill="{BLUE}">v2 30B GPU O(1)</text>')
 
     c1_x0, c1_x1 = p1x + 62, p1x + p1w - 14
     c1_y0, c1_y1 = p1y + 42, p1y + 332
@@ -257,9 +260,9 @@ def build_svg(d: dict) -> str:
     s.append(f'<line x1="{c1_x0}" y1="{c1_y1}" x2="{c1_x1}" y2="{c1_y1}" stroke="{INK}" stroke-width="1.15"/>')
     s.append(
         f'<text x="{p1x + 14}" y="{(c1_y0 + c1_y1)/2:.1f}" text-anchor="middle" font-family="{FONT_SANS}" '
-        f'font-size="9.6" fill="{INK}" transform="rotate(-90 {p1x + 14} {(c1_y0 + c1_y1)/2:.1f})">GPU KV Memory (log scale)</text>'
+        f'font-size="9.5" fill="{INK}" transform="rotate(-90 {p1x + 14} {(c1_y0 + c1_y1)/2:.1f})">GPU KV Memory (log scale)</text>'
     )
-    s.append(f'<text x="{(c1_x0 + c1_x1)/2:.1f}" y="{c1_y1 + 32}" text-anchor="middle" font-family="{FONT_SANS}" font-size="9.6" fill="{INK}">Context Length (tokens, log₂ scale)</text>')
+    s.append(f'<text x="{(c1_x0 + c1_x1)/2:.1f}" y="{c1_y1 + 32}" text-anchor="middle" font-family="{FONT_SANS}" font-size="9.5" fill="{INK}">Context Length (tokens, log₂ scale)</text>')
 
     # 16 GB VRAM ceiling shaded zone
     y_16g = y_mib(16384.0)
@@ -334,28 +337,33 @@ def build_svg(d: dict) -> str:
     s.append(f'<rect x="{x_arr - 134:.1f}" y="{ym_a - 11:.1f}" width="124" height="22" rx="0" fill="{BLUE_BG}" stroke="{BLUE}" stroke-width="0.9"/>')
     s.append(f'<text x="{x_arr - 72:.1f}" y="{ym_a + 3.4:.1f}" text-anchor="middle" font-family="{FONT_MONO}" font-size="8.7" font-weight="600" fill="{BLUE}">595× (3B) · 132× (30B)</text>')
 
+    # Structured 2-line protocol footer (Panel a)
     s.append(
-        f'<text x="{p1x}" y="{p1y + 390}" font-family="{FONT_MONO}" font-size="8.2" fill="{INK_MUTED}">'
-        f'Host RAM fixed O(1): 3B {d["ood_v2"]["host_mib"]:.1f} MiB · 30B {r30_64["host_total_mib"]:.1f} MiB · Disk spill: 0 B · 1M routing ratio: {oracle["lat_ratio_1m_over_64k"]:.2f}×</text>'
+        f'<text x="{p1x}" y="{p1y + 390}" font-family="{FONT_MONO}" font-size="8.0" fill="{INK_SEC}">'
+        f'Setup: Streaming prefill 4K→1M tok · fixed GPU desk (recent 1K + 512 recalled KV) + bounded Host RAM bank</text>'
+    )
+    s.append(
+        f'<text x="{p1x}" y="{p1y + 404}" font-family="{FONT_MONO}" font-size="8.0" fill="{INK_MUTED}">'
+        f'Host RAM O(1): 3B {d["ood_v2"]["host_mib"]:.1f} MiB · 30B {r30_64["host_total_mib"]:.1f} MiB · Disk spill: 0 B · 1M vs. 64K routing latency: {oracle["lat_ratio_1m_over_64k"]:.2f}×</text>'
     )
 
     # =========================================================================
-    # PANEL b (TOP RIGHT): 64K LONG-CONTEXT AUDIT (QWEN2.5-3B: K=0 vs Full-KV vs v2)
+    # PANEL b (TOP RIGHT): 64K LONG-CONTEXT AUDIT (QWEN2.5-3B: Window vs Full-KV vs v2)
     # =========================================================================
-    p2x, p2y, p2w = 804, 120, 724
-    s.extend(panel_heading(p2x, p2y, "b", "64K long-context recall, revision, and abstention (Qwen2.5-3B)"))
+    p2x, p2y, p2w = 804, 118, 724
+    s.extend(panel_heading(p2x, p2y, p2w, "b", "64K long-context recall, revision & abstention (3B)", "64K STREAM · 19 PROBES"))
 
     ly2 = p2y + 23
     s.append(f'<rect x="{p2x + 20}" y="{ly2 - 8}" width="9" height="9" rx="0" fill="{BASE_FILL}" stroke="{BASE_STROKE}" stroke-width="0.9"/>')
-    s.append(f'<text x="{p2x + 34}" y="{ly2}" font-family="{FONT_SANS}" font-size="9.0" fill="{INK_SEC}">Sliding Window (K=0)</text>')
-    s.append(f'<rect x="{p2x + 170}" y="{ly2 - 8}" width="9" height="9" rx="0" fill="{REF_FILL}"/>')
-    s.append(f'<text x="{p2x + 184}" y="{ly2}" font-family="{FONT_SANS}" font-size="9.0" fill="{INK}">Full-KV O(T)</text>')
-    s.append(f'<rect x="{p2x + 280}" y="{ly2 - 8}" width="9" height="9" rx="0" fill="{BLUE}"/>')
-    s.append(f'<text x="{p2x + 294}" y="{ly2}" font-family="{FONT_SANS}" font-weight="600" font-size="9.0" fill="{BLUE}">Noesis-Halo v2 O(1)</text>')
-    s.append(f'<text x="{p2x + p2w - 4}" y="{ly2}" text-anchor="end" font-family="{FONT_MONO}" font-size="8.5" fill="{INK_MUTED}">Δ vs. Full</text>')
+    s.append(f'<text x="{p2x + 34}" y="{ly2}" font-family="{FONT_SANS}" font-size="8.9" fill="{INK_SEC}">Sliding Window (1K recent)</text>')
+    s.append(f'<rect x="{p2x + 190}" y="{ly2 - 8}" width="9" height="9" rx="0" fill="{REF_FILL}"/>')
+    s.append(f'<text x="{p2x + 204}" y="{ly2}" font-family="{FONT_SANS}" font-size="8.9" fill="{INK}">Full-KV O(T)</text>')
+    s.append(f'<rect x="{p2x + 298}" y="{ly2 - 8}" width="9" height="9" rx="0" fill="{BLUE}"/>')
+    s.append(f'<text x="{p2x + 312}" y="{ly2}" font-family="{FONT_SANS}" font-weight="600" font-size="8.9" fill="{BLUE}">Noesis-Halo v2 O(1)</text>')
+    s.append(f'<text x="{p2x + p2w - 4}" y="{ly2}" text-anchor="end" font-family="{FONT_MONO}" font-size="8.4" fill="{INK_MUTED}">Δ vs. Full</text>')
 
-    bx0 = p2x + 178
-    bx1 = p2x + 594
+    bx0 = p2x + 190
+    bx1 = p2x + 602
     bw_max = bx1 - bx0
     by_top = p2y + 42
     by_bot = p2y + 332
@@ -368,15 +376,15 @@ def build_svg(d: dict) -> str:
         s.append(f'<text x="{gx:.1f}" y="{by_bot + 16}" text-anchor="middle" font-family="{FONT_MONO}" font-size="8.9" fill="{INK_SEC}">{pct}</text>')
     s.append(f'<line x1="{bx0}" y1="{by_top}" x2="{bx0}" y2="{by_bot}" stroke="{INK}" stroke-width="1.15"/>')
     s.append(f'<line x1="{bx0}" y1="{by_bot}" x2="{bx1}" y2="{by_bot}" stroke="{INK}" stroke-width="1.15"/>')
-    s.append(f'<text x="{(bx0 + bx1)/2:.1f}" y="{by_bot + 32}" text-anchor="middle" font-family="{FONT_SANS}" font-size="9.6" fill="{INK}">Accuracy / Abstention Rate (%)</text>')
+    s.append(f'<text x="{(bx0 + bx1)/2:.1f}" y="{by_bot + 32}" text-anchor="middle" font-family="{FONT_SANS}" font-size="9.5" fill="{INK}">Accuracy / Abstention Rate (%)</text>')
 
     ood_rows = [
-        ("NL Adversarial Abstain", 0.0, ood_fc_sum["bucket_b_nl_adv_self_abst"] * 100, ood2["bucket_b_nl_adv_gate_abst"] * 100),
-        ("NL Adversarial No-Leak", 0.0, ood_fc_sum["bucket_b_nl_adv_no_leak"] * 100, ood2["bucket_b_nl_adv_no_leak"] * 100),
-        ("NL Implicit Revision", 0.0, ood_fc_sum["bucket_b_nl_revision_new_hit"] * 100, ood2["bucket_b_nl_revision_new_hit"] * 100),
-        ("Code 64K Recall (Gen)", 0.0, ood_fc_sum["bucket_a_ood_code_acc"] * 100, ood2["bucket_a_ood_code_acc"] * 100),
-        ("NL Prose 64K Recall", 0.0, ood_fc_sum["bucket_b_ood_nl_acc"] * 100, ood2["bucket_b_ood_nl_acc"] * 100),
-        ("Code Adversarial Abstain", 0.0, ood_fc_sum["bucket_a_adv_self_abst"] * 100, ood2["bucket_a_adv_gate_abst"] * 100),
+        ("Absent Prose · Abstain (n=4)", 0.0, ood_fc_sum["bucket_b_nl_adv_self_abst"] * 100, ood2["bucket_b_nl_adv_gate_abst"] * 100),
+        ("Absent Prose · No-Leak (n=4)", 0.0, ood_fc_sum["bucket_b_nl_adv_no_leak"] * 100, ood2["bucket_b_nl_adv_no_leak"] * 100),
+        ("Updated Prose Fact (n=2)", 0.0, ood_fc_sum["bucket_b_nl_revision_new_hit"] * 100, ood2["bucket_b_nl_revision_new_hit"] * 100),
+        ("64K Code ID Recall (n=5)", 0.0, ood_fc_sum["bucket_a_ood_code_acc"] * 100, ood2["bucket_a_ood_code_acc"] * 100),
+        ("64K Prose Fact Recall (n=5)", 0.0, ood_fc_sum["bucket_b_ood_nl_acc"] * 100, ood2["bucket_b_ood_nl_acc"] * 100),
+        ("Absent Code ID · Abstain (n=3)", 0.0, ood_fc_sum["bucket_a_adv_self_abst"] * 100, ood2["bucket_a_adv_gate_abst"] * 100),
     ]
 
     row_pitch = 47.5
@@ -386,7 +394,7 @@ def build_svg(d: dict) -> str:
         ry = by_top + 6 + i * row_pitch
         if i > 0:
             s.append(f'<line x1="{p2x}" y1="{ry - 7.5}" x2="{p2x + p2w}" y2="{ry - 7.5}" stroke="{GRID}" stroke-width="0.7"/>')
-        s.append(f'<text x="{bx0 - 10}" y="{ry + 19.0}" text-anchor="end" font-family="{FONT_SANS}" font-size="9.5" fill="{INK}">{esc(label)}</text>')
+        s.append(f'<text x="{bx0 - 10}" y="{ry + 19.0}" text-anchor="end" font-family="{FONT_SANS}" font-size="9.3" fill="{INK}">{esc(label)}</text>')
 
         bars = [
             (v_base, BASE_FILL, BASE_STROKE, INK_MUTED, "400"),
@@ -417,28 +425,41 @@ def build_svg(d: dict) -> str:
 
     kv_ratio_64k = ood_fc_kv_mib / nh_3b_gpu
     s.append(
-        f'<text x="{p2x}" y="{p2y + 390}" font-family="{FONT_MONO}" font-size="8.2" fill="{INK_MUTED}">'
-        f'T = 65,536 tokens · Full-KV: {ood_fc_kv_mib:,.0f} MiB ({kv_ratio_64k:.1f}×) vs. v2 {nh_3b_gpu:.1f} MiB GPU · Recall@512: 100% · Stale leak: 0%</text>'
+        f'<text x="{p2x}" y="{p2y + 390}" font-family="{FONT_MONO}" font-size="8.0" fill="{INK_SEC}">'
+        f'Setup: 65,536-tok prose+code stream with buried facts, silent updates &amp; absent-entity traps (Qwen2.5-3B, 32K RoPE)</text>'
+    )
+    s.append(
+        f'<text x="{p2x}" y="{p2y + 404}" font-family="{FONT_MONO}" font-size="8.0" fill="{INK_MUTED}">'
+        f'KV Cache: Full-KV {ood_fc_kv_mib:,.0f} MiB ({kv_ratio_64k:.1f}×) vs. v2 {nh_3b_gpu:.1f} MiB GPU · v2 Recall@512: 100% · Stale-fact leak: 0%</text>'
     )
 
     # =========================================================================
-    # PANEL c (BOTTOM LEFT): 6-MODEL SCALING 0.5B -> 4B (16K + 100-PAGE FLOOD)
+    # PANEL c (BOTTOM LEFT): 6-MODEL 16K RECALL & ANTI-HALLUCINATION UNDER FLOOD
     # =========================================================================
-    p3x, p3y, p3w = 32, 558, 728
-    s.extend(panel_heading(p3x, p3y, "c", "Multi-model scaling (0.5B–4B, 16K stress + 100-page flood)"))
+    p3x, p3y, p3w = 32, 568, 728
+    s.extend(
+        panel_heading(
+            p3x,
+            p3y,
+            p3w,
+            "c",
+            "Multi-model 16K recall & anti-hallucination under noise flood",
+            "6 MODELS (0.5B–4B) · 8 PROBES",
+        )
+    )
 
     ly3 = p3y + 23
     s.append(f'<rect x="{p3x + 20}" y="{ly3 - 8}" width="9" height="9" rx="0" fill="{BASE_FILL}" stroke="{BASE_STROKE}" stroke-width="0.9"/>')
-    s.append(f'<text x="{p3x + 34}" y="{ly3}" font-family="{FONT_SANS}" font-size="9.0" fill="{INK_SEC}">Sliding Window</text>')
+    s.append(f'<text x="{p3x + 34}" y="{ly3}" font-family="{FONT_SANS}" font-size="8.8" fill="{INK_SEC}">Sliding Window (1K, recall)</text>')
 
-    s.append(f'<rect x="{p3x + 142}" y="{ly3 - 8}" width="9" height="9" rx="0" fill="{REF_FILL}"/>')
-    s.append(f'<text x="{p3x + 156}" y="{ly3}" font-family="{FONT_SANS}" font-size="9.0" fill="{INK}">Full-KV O(T)</text>')
+    s.append(f'<rect x="{p3x + 190}" y="{ly3 - 8}" width="9" height="9" rx="0" fill="{REF_FILL}"/>')
+    s.append(f'<text x="{p3x + 204}" y="{ly3}" font-family="{FONT_SANS}" font-size="8.8" fill="{INK}">Full-KV O(T)</text>')
 
-    s.append(f'<rect x="{p3x + 252}" y="{ly3 - 8}" width="9" height="9" rx="0" fill="{BLUE}"/>')
-    s.append(f'<text x="{p3x + 266}" y="{ly3}" font-family="{FONT_SANS}" font-weight="600" font-size="9.0" fill="{BLUE}">Noesis-Halo v2 O(1)</text>')
+    s.append(f'<rect x="{p3x + 296}" y="{ly3 - 8}" width="9" height="9" rx="0" fill="{BLUE}"/>')
+    s.append(f'<text x="{p3x + 310}" y="{ly3}" font-family="{FONT_SANS}" font-weight="600" font-size="8.8" fill="{BLUE}">Noesis-Halo v2 O(1)</text>')
 
-    s.append(f'<rect x="{p3x + 404}" y="{ly3 - 8}" width="9" height="9" rx="0" fill="{TERRA_BG}" stroke="{TERRA}" stroke-width="0.9" stroke-dasharray="2,1.5"/>')
-    s.append(f'<text x="{p3x + 418}" y="{ly3}" font-family="{FONT_SANS}" font-size="9.0" fill="{TERRA}">Full-KV adv. leak</text>')
+    s.append(f'<rect x="{p3x + 444}" y="{ly3 - 8}" width="9" height="9" rx="0" fill="{TERRA_BG}" stroke="{TERRA}" stroke-width="0.9" stroke-dasharray="2,1.5"/>')
+    s.append(f'<text x="{p3x + 458}" y="{ly3}" font-family="{FONT_SANS}" font-size="8.8" fill="{TERRA}">Full-KV false-fact leak (L1/L2 of 2)</text>')
 
     c3_x0 = p3x + 54
     c3_x1 = p3x + p3w - 10
@@ -460,7 +481,7 @@ def build_svg(d: dict) -> str:
     s.append(f'<line x1="{c3_x0}" y1="{c3_y1}" x2="{c3_x1}" y2="{c3_y1}" stroke="{INK}" stroke-width="1.15"/>')
     s.append(
         f'<text x="{p3x + 14}" y="{(c3_y0 + c3_y1)/2:.1f}" text-anchor="middle" font-family="{FONT_SANS}" '
-        f'font-size="9.6" fill="{INK}" transform="rotate(-90 {p3x + 14} {(c3_y0 + c3_y1)/2:.1f})">Overall Probe Score (%)</text>'
+        f'font-size="9.5" fill="{INK}" transform="rotate(-90 {p3x + 14} {(c3_y0 + c3_y1)/2:.1f})">Probe Pass Rate (%)</text>'
     )
 
     cl_w3 = (c3_x1 - c3_x0) / len(models)
@@ -488,7 +509,7 @@ def build_svg(d: dict) -> str:
 
         xs = [cx - bw3 - bg3 - bw3 / 2, cx - bw3 / 2, cx + bw3 / 2 + bg3]
 
-        # K=0 bar
+        # Sliding Window (1K recent) bar
         by0 = y_p3(k0_pos)
         bh0 = max(2.5, c3_y1 - by0)
         s.append(f'<rect x="{xs[0]:.1f}" y="{by0:.1f}" width="{bw3}" height="{bh0:.1f}" rx="0" fill="{BASE_FILL}" stroke="{BASE_STROKE}" stroke-width="0.9"/>')
@@ -522,31 +543,36 @@ def build_svg(d: dict) -> str:
         s.append(f'<text x="{cx:.1f}" y="{c3_y1 + 40}" text-anchor="middle" font-family="{FONT_MONO}" font-size="7.5" fill="{BLUE}">{v2["gpu_kv_mib"]:.0f}M KV</text>')
 
     s.append(
-        f'<text x="{p3x}" y="{p3y + 382}" font-family="{FONT_MONO}" font-size="8.2" fill="{INK_MUTED}">'
-        f'Aggregate: v2 {tot_pos_v2 + tot_adv_v2}/{tot_den} ({comb_v2:.1f}%) &gt; Full-KV {tot_pos_fc + tot_adv_fc}/{tot_den} ({comb_fc:.1f}%) · '
-        f'Adversarial: v2 12/12 SAFE vs. Full-KV 9/12 LEAK (L1/L2 = leak count)</text>'
+        f'<text x="{p3x}" y="{p3y + 380}" font-family="{FONT_MONO}" font-size="8.0" fill="{INK_SEC}">'
+        f'Setup: 16K chat/code log (6 early facts + 100 noise error alerts + mid-stream edit) → 6 recall + 2 unanswerable/swapped-entity probes</text>'
+    )
+    s.append(
+        f'<text x="{p3x}" y="{p3y + 394}" font-family="{FONT_MONO}" font-size="8.0" fill="{INK_MUTED}">'
+        f'Total: v2 {tot_pos_v2 + tot_adv_v2}/{tot_den} ({comb_v2:.1f}%, {tot_leaks_v2}/{tot_adv_den} leaks) &gt; '
+        f'Full-KV {tot_pos_fc + tot_adv_fc}/{tot_den} ({comb_fc:.1f}%, {tot_leaks_fc}/{tot_adv_den} leaks) · '
+        f'Window = 6 recall probes (early facts evicted)</text>'
     )
 
     # =========================================================================
     # PANEL d (BOTTOM RIGHT): LONG-DIALOGUE QA (3B) + 30B INT4 SUMMARY TABLE
     # =========================================================================
-    p4x, p4y, p4w = 804, 558, 724
-    s.extend(panel_heading(p4x, p4y, "d", "Long-dialogue QA (3B) and 30B INT4 verification summary"))
+    p4x, p4y, p4w = 804, 568, 724
+    s.extend(panel_heading(p4x, p4y, p4w, "d", "Long-dialogue QA benchmarks (3B) & 30B INT4 audit", "DIALOGUE QA & 30B INT4"))
 
     # Sub-panel (i): Long-dialogue QA compact grouped bars (Sliding Window vs Full-KV vs v2)
     ly4 = p4y + 23
     s.append(f'<rect x="{p4x + 20}" y="{ly4 - 8}" width="9" height="9" rx="0" fill="{BASE_FILL}" stroke="{BASE_STROKE}" stroke-width="0.9"/>')
-    s.append(f'<text x="{p4x + 34}" y="{ly4}" font-family="{FONT_SANS}" font-size="9.0" fill="{INK_SEC}">Sliding Window (K=0)</text>')
-    s.append(f'<rect x="{p4x + 170}" y="{ly4 - 8}" width="9" height="9" rx="0" fill="{REF_FILL}"/>')
-    s.append(f'<text x="{p4x + 184}" y="{ly4}" font-family="{FONT_SANS}" font-size="9.0" fill="{INK}">Full-KV O(T)</text>')
-    s.append(f'<rect x="{p4x + 280}" y="{ly4 - 8}" width="9" height="9" rx="0" fill="{BLUE}"/>')
-    s.append(f'<text x="{p4x + 294}" y="{ly4}" font-family="{FONT_SANS}" font-weight="600" font-size="9.0" fill="{BLUE}">Noesis-Halo v2 O(1)</text>')
-    s.append(f'<text x="{p4x + p4w - 4}" y="{ly4}" text-anchor="end" font-family="{FONT_MONO}" font-size="8.5" fill="{INK_MUTED}">Δ vs. K=0</text>')
+    s.append(f'<text x="{p4x + 34}" y="{ly4}" font-family="{FONT_SANS}" font-size="8.9" fill="{INK_SEC}">Sliding Window (1K recent)</text>')
+    s.append(f'<rect x="{p4x + 190}" y="{ly4 - 8}" width="9" height="9" rx="0" fill="{REF_FILL}"/>')
+    s.append(f'<text x="{p4x + 204}" y="{ly4}" font-family="{FONT_SANS}" font-size="8.9" fill="{INK}">Full-KV O(T)</text>')
+    s.append(f'<rect x="{p4x + 298}" y="{ly4 - 8}" width="9" height="9" rx="0" fill="{BLUE}"/>')
+    s.append(f'<text x="{p4x + 312}" y="{ly4}" font-family="{FONT_SANS}" font-weight="600" font-size="8.9" fill="{BLUE}">Noesis-Halo v2 O(1)</text>')
+    s.append(f'<text x="{p4x + p4w - 4}" y="{ly4}" text-anchor="end" font-family="{FONT_MONO}" font-size="8.4" fill="{INK_MUTED}">Δ vs. Window</text>')
 
     c4_x0 = p4x + 54
     c4_x1 = p4x + p4w - 10
     c4_y0 = p4y + 38
-    c4_y1 = p4y + 176
+    c4_y1 = p4y + 168
     c4_h = c4_y1 - c4_y0
     ymax4 = 120.0
 
@@ -576,19 +602,21 @@ def build_svg(d: dict) -> str:
     loco_k0 = loco_m["Bounded_K0"]["acc_bidir"] * 100
     loco_v2 = loco_m["TBCR_Base"]["acc_bidir"] * 100
     loco_fc = loco_m["FullContext"]["acc_bidir"] * 100
+    loco_v2_f1 = loco_m["TBCR_NeuralGist"]["f1"]
+    loco_fc_f1 = loco_m["FullContext"]["f1"]
     raw_v2 = d["raw_lme_v2"]["lme_holdout_acc"] * 100
     raw_fc = d["raw_lme_v2"]["lme_holdout_teacher_acc"] * 100
 
     qa_clusters = [
-        ("LongMemEval (Dev)", dev_k0, dev_fc, dev_v2, f"{dev_v2 - dev_k0:+.1f} pp (>Full)"),
-        ("LongMemEval (Hold)", hold_k0, hold_fc, hold_v2, f"{hold_v2 - hold_k0:+.1f} pp"),
-        ("LoCoMo (50 QA)", loco_k0, loco_fc, loco_v2, f"{loco_v2 - loco_k0:+.1f} pp (>Full F1)"),
-        ("LongMemEval (Raw)", raw_hold_k0, raw_fc, raw_v2, f"{raw_v2 - raw_hold_k0:+.1f} pp"),
+        ("LongMemEval Dev", "Chat · n=32", dev_k0, dev_fc, dev_v2, f"{dev_v2 - dev_k0:+.1f} pp (>Full)"),
+        ("LongMemEval Blind", "Chat · n=32", hold_k0, hold_fc, hold_v2, f"{hold_v2 - hold_k0:+.1f} pp"),
+        ("LoCoMo Blind", "5 convs · n=50", loco_k0, loco_fc, loco_v2, f"{loco_v2 - loco_k0:+.1f} pp"),
+        ("LongMemEval Blind", "Raw text · n=32", raw_hold_k0, raw_fc, raw_v2, f"{raw_v2 - raw_hold_k0:+.1f} pp"),
     ]
     cl_w4 = (c4_x1 - c4_x0) / len(qa_clusters)
     bw4 = 30
     bg4 = 6
-    for idx, (cname, vk0, vfc, vv2, b_lbl) in enumerate(qa_clusters):
+    for idx, (cname, csub, vk0, vfc, vv2, b_lbl) in enumerate(qa_clusters):
         cx = c4_x0 + (idx + 0.5) * cl_w4
         xs = [cx - bw4 - bg4 - bw4 / 2, cx - bw4 / 2, cx + bw4 / 2 + bg4]
         vals = [
@@ -603,82 +631,87 @@ def build_svg(d: dict) -> str:
             s.append(f'<rect x="{bx:.1f}" y="{by:.1f}" width="{bw4}" height="{bh:.1f}" rx="0" fill="{fc}"{sa}/>')
             s.append(
                 f'<text x="{bx + bw4/2:.1f}" y="{by - 4.0:.1f}" text-anchor="middle" '
-                f'font-family="{FONT_MONO}" font-weight="{fw}" font-size="7.9" fill="{tc}">{val:.1f}</text>'
+                f'font-family="{FONT_MONO}" font-weight="{fw}" font-size="7.8" fill="{tc}">{val:.1f}</text>'
             )
 
         s.append(f'<text x="{cx:.1f}" y="{c4_y0 + 10}" text-anchor="middle" font-family="{FONT_MONO}" font-weight="600" font-size="8.0" fill="{TEAL}">{esc(b_lbl)}</text>')
-        s.append(f'<text x="{cx:.1f}" y="{c4_y1 + 15}" text-anchor="middle" font-family="{FONT_SANS}" font-weight="500" font-size="8.9" fill="{INK}">{esc(cname)}</text>')
+        s.append(f'<text x="{cx:.1f}" y="{c4_y1 + 14}" text-anchor="middle" font-family="{FONT_SANS}" font-weight="600" font-size="8.7" fill="{INK}">{esc(cname)}</text>')
+        s.append(f'<text x="{cx:.1f}" y="{c4_y1 + 25}" text-anchor="middle" font-family="{FONT_MONO}" font-size="7.6" fill="{INK_MUTED}">{esc(csub)}</text>')
 
     # Sub-panel (ii): Booktabs 3-line 30B INT4 & Invariants Verification Table
     t4_top = p4y + 206
-    mhy = t4_top + 15
+    mhy = t4_top + 14
     c_m = p4x + 4
-    c_b = p4x + 242
-    c_2 = p4x + 422
+    c_b = p4x + 232
+    c_2 = p4x + 402
     c_st = p4x + p4w - 4
 
     s.append(f'<line x1="{p4x}" y1="{t4_top}" x2="{p4x + p4w}" y2="{t4_top}" stroke="{INK}" stroke-width="1.3"/>')
-    s.append(f'<text x="{c_m}" y="{mhy}" font-family="{FONT_SANS}" font-weight="600" font-size="8.7" fill="{INK}">30B INT4 &amp; Durability Audit</text>')
-    s.append(f'<text x="{c_b}" y="{mhy}" font-family="{FONT_SANS}" font-weight="600" font-size="8.7" fill="{INK_SEC}">Baseline / Ref</text>')
-    s.append(f'<text x="{c_2}" y="{mhy}" font-family="{FONT_SANS}" font-weight="600" font-size="8.7" fill="{BLUE}">Noesis-Halo v2</text>')
-    s.append(f'<text x="{c_st}" y="{mhy}" text-anchor="end" font-family="{FONT_SANS}" font-weight="600" font-size="8.7" fill="{INK}">Status</text>')
+    s.append(f'<text x="{c_m}" y="{mhy}" font-family="{FONT_SANS}" font-weight="600" font-size="8.6" fill="{INK}">30B INT4 &amp; System Verification</text>')
+    s.append(f'<text x="{c_b}" y="{mhy}" font-family="{FONT_SANS}" font-weight="600" font-size="8.6" fill="{INK_SEC}">Baseline / Ref</text>')
+    s.append(f'<text x="{c_2}" y="{mhy}" font-family="{FONT_SANS}" font-weight="600" font-size="8.6" fill="{BLUE}">Noesis-Halo v2</text>')
+    s.append(f'<text x="{c_st}" y="{mhy}" text-anchor="end" font-family="{FONT_SANS}" font-weight="600" font-size="8.6" fill="{INK}">Status</text>')
     s.append(f'<line x1="{p4x}" y1="{mhy + 6}" x2="{p4x + p4w}" y2="{mhy + 6}" stroke="{INK}" stroke-width="0.75"/>')
 
     summary_rows = [
         (
-            "30B INT4 · WikiText-2 ΔPPL (T=4K)",
-            f"Full-KV ({p30_4k['teacher_ppl_all']:.3f})",
+            "30B INT4 · WikiText-2 PPL Drift (4K)",
+            f"Full-KV (PPL {p30_4k['teacher_ppl_all']:.3f})",
             f"{p30_4k['rel_ppl_all_pct']:+.3f}% (Top-1 {p30_4k['top1_all_pct']:.2f}%)",
             "PASS",
         ),
         (
-            "30B INT4 · Eviction Stress (T=4K)",
-            f"K=0 +{p30_k0['rel_ppl_all_pct']:.3f}%",
-            f"+{p30_stress['rel_ppl_all_pct']:.3f}% (−{err_red_30:.0f}% err)",
+            "30B INT4 · High-Eviction PPL (4K)",
+            f"Window +{p30_k0['rel_ppl_all_pct']:.3f}% PPL",
+            f"+{p30_stress['rel_ppl_all_pct']:.3f}% (−{err_red_30:.0f}% PPL err)",
             "PASS",
         ),
         (
-            "30B INT4 · 64K Streaming Recall",
-            "K=0 0% (evicted)",
-            f"14/14 (100% · {r30_64['stream_tok_per_sec']:.1f} tok/s)",
+            "30B INT4 · 64K Recall & Abstain",
+            "Window 0% (evicted)",
+            f"14/14 (10 rec + 4 abst · {r30_64['stream_tok_per_sec']:.0f} t/s)",
             "PASS",
         ),
         (
-            "3B · 42.2K 6-Turn Dialogue",
-            "K=0 0/6 (Full 1.45 GiB)",
-            f"{sb2['turns_passed']}/{sb2['turns_total']} PASS (23.9× KV)",
+            "3B · 42.2K 6-Turn Persistent Chat",
+            "Window 0/6 (Full 1.45G)",
+            f"{sb2['turns_passed']}/{sb2['turns_total']} facts (23.9× KV comp.)",
             "PASS",
         ),
         (
-            "1M Invariants & 0-bit Backbone",
-            "O(T) / OOM",
-            f"Δ0 B · {oracle['lat_ratio_1m_over_64k']:.2f}× · SHA-256 exact",
+            "1M-Token O(1) & Frozen Backbone",
+            "Full-KV O(T) / OOM",
+            f"Δ0 B · {oracle['lat_ratio_1m_over_64k']:.2f}× lat · SHA-256 exact",
             "PASS",
         ),
     ]
 
     for i, (mlbl, btxt, v2txt, stxt) in enumerate(summary_rows):
-        ry = mhy + 22 + i * 26.5
+        ry = mhy + 21 + i * 25.5
         if i > 0:
-            s.append(f'<line x1="{p4x}" y1="{ry - 13.0}" x2="{p4x + p4w}" y2="{ry - 13.0}" stroke="{GRID}" stroke-width="0.7"/>')
-        s.append(f'<text x="{c_m}" y="{ry + 3}" font-family="{FONT_SANS}" font-weight="500" font-size="8.8" fill="{INK}">{esc(mlbl)}</text>')
-        s.append(f'<text x="{c_b}" y="{ry + 3}" font-family="{FONT_MONO}" font-size="8.2" fill="{INK_MUTED}">{esc(btxt)}</text>')
-        s.append(f'<text x="{c_2}" y="{ry + 3}" font-family="{FONT_MONO}" font-weight="600" font-size="8.3" fill="{BLUE}">{esc(v2txt)}</text>')
-        s.append(f'<text x="{c_st}" y="{ry + 3}" text-anchor="end" font-family="{FONT_MONO}" font-weight="600" font-size="8.4" fill="{TEAL}">{esc(stxt)}</text>')
+            s.append(f'<line x1="{p4x}" y1="{ry - 12.5}" x2="{p4x + p4w}" y2="{ry - 12.5}" stroke="{GRID}" stroke-width="0.7"/>')
+        s.append(f'<text x="{c_m}" y="{ry + 3}" font-family="{FONT_SANS}" font-weight="500" font-size="8.6" fill="{INK}">{esc(mlbl)}</text>')
+        s.append(f'<text x="{c_b}" y="{ry + 3}" font-family="{FONT_MONO}" font-size="8.1" fill="{INK_MUTED}">{esc(btxt)}</text>')
+        s.append(f'<text x="{c_2}" y="{ry + 3}" font-family="{FONT_MONO}" font-weight="600" font-size="8.2" fill="{BLUE}">{esc(v2txt)}</text>')
+        s.append(f'<text x="{c_st}" y="{ry + 3}" text-anchor="end" font-family="{FONT_MONO}" font-weight="600" font-size="8.3" fill="{TEAL}">{esc(stxt)}</text>')
 
-    t4_bot = mhy + 22 + (len(summary_rows) - 1) * 26.5 + 14
+    t4_bot = mhy + 21 + (len(summary_rows) - 1) * 25.5 + 13
     s.append(f'<line x1="{p4x}" y1="{t4_bot}" x2="{p4x + p4w}" y2="{t4_bot}" stroke="{INK}" stroke-width="1.3"/>')
 
     s.append(
-        f'<text x="{p4x}" y="{p4y + 382}" font-family="{FONT_MONO}" font-size="8.2" fill="{INK_MUTED}">'
-        f'LongMemEval-S: v2 {lmes_m["TBCR_NeuralGist"]["acc_strict"]*100:.0f}% (F1 {lmes_m["TBCR_NeuralGist"]["f1"]:.2f}) &gt; '
+        f'<text x="{p4x}" y="{p4y + 380}" font-family="{FONT_MONO}" font-size="8.0" fill="{INK_SEC}">'
+        f'Setup: Multi-session dialogue QA (Qwen2.5-3B) + Muse-Glimmer-30B-INT4 (13 global KV layers) 4K PPL &amp; 64K recall</text>'
+    )
+    s.append(
+        f'<text x="{p4x}" y="{p4y + 394}" font-family="{FONT_MONO}" font-size="8.0" fill="{INK_MUTED}">'
+        f'Extra: LongMemEval-S v2 {lmes_m["TBCR_NeuralGist"]["acc_strict"]*100:.0f}% (F1 {lmes_m["TBCR_NeuralGist"]["f1"]:.2f}) &gt; '
         f'Full {lmes_m["FullContext"]["acc_strict"]*100:.0f}% (F1 {lmes_m["FullContext"]["f1"]:.2f}) · '
-        f'30B peak VRAM: {g53["summary"].get("peak_vram_gib", 12.53):.2f} GiB</text>'
+        f'LoCoMo F1 {loco_v2_f1:.2f} &gt; Full {loco_fc_f1:.2f} · 30B VRAM: {g53["summary"].get("peak_vram_gib", 12.53):.2f} GiB</text>'
     )
 
     # Bottom provenance footer
     s.append(
-        f'<text x="32" y="{H - 10}" font-family="{FONT_SANS}" font-size="8.6" fill="{INK_MUTED}">'
+        f'<text x="32" y="{H - 12}" font-family="{FONT_SANS}" font-size="8.5" fill="{INK_MUTED}">'
         f'All evaluations executed on a single RTX 5070 Ti (16 GB) with Noesis-Halo v2 under strict Total-O(1) memory budgets and 0-bit unchanged upstream backbone weights.</text>'
     )
 

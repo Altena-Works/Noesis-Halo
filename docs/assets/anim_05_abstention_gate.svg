@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 560" width="1280" height="560">
+<defs>
+  <marker id="a05-arr-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#1A1A1A"/></marker>
+  <marker id="a05-arr-sec" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#636363"/></marker>
+  <marker id="a05-arr-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#8C8C8C"/></marker>
+  <marker id="a05-arr-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#4A7FD4"/></marker>
+  <marker id="a05-arr-sage" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#4C9675"/></marker>
+  <marker id="a05-arr-orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#E58343"/></marker>
+  
+</defs>
+<style>
+  .march { stroke-dasharray: 7 5; animation: a05-march 1.4s linear infinite; }
+  @keyframes a05-march { from { stroke-dashoffset: 24; } to { stroke-dashoffset: 0; } }
+  @media (prefers-reduced-motion: reduce) { .march, * { animation: none !important; } }
+  
+</style>
+<rect x="0.5" y="0.5" width="1279" height="559" rx="0" fill="#FFFFFF" stroke="#DCDCDC" stroke-width="1"/>
+<line x1="0" y1="50" x2="1280" y2="50" stroke="#DCDCDC" stroke-width="1"/>
+<text x="28" y="31" font-family="'Cascadia Mono', 'Consolas', 'Courier New', monospace" font-weight="600" font-size="13" fill="#E58343">05</text>
+<text x="60" y="32" font-family="'Segoe UI Light', 'Helvetica Neue', 'Arial', sans-serif" font-weight="300" font-size="19" fill="#1A1A1A">Dual Abstention Gate &amp; 2-Bit Revocation</text>
+<text x="1252" y="31" text-anchor="end" font-family="'Cascadia Mono', 'Consolas', 'Courier New', monospace" font-size="11.5" fill="#636363" letter-spacing="1.2">TIER-3 · 0% REVOKED LEAK</text>
+
+<line x1="176" y1="258" x2="176" y2="326" stroke="#B8B8B8" stroke-width="2.5"/>
+<line x1="176" y1="292" x2="616" y2="292" stroke="#E58343" stroke-width="4.5" stroke-dasharray="14 10" class="march"/>
+<text x="176" y="354" font-family="'Cascadia Mono', 'Consolas', 'Courier New', monospace" font-size="11.5" fill="#E58343">UNMATCHED / SWAPPED / REVOKED</text>
+
+<!-- Incoming probe block rushing & recoiling off shutter -->
+<g>
+  <animateTransform attributeName="transform" type="translate" values="0 0;224 0;174 0;174 0;0 0" keyTimes="0;0.42;0.54;0.88;1" dur="6.5s" repeatCount="indefinite"/>
+  <rect x="210" y="248" width="88" height="88" rx="0" fill="#FDF1E8" stroke="#E58343" stroke-width="2.6"/>
+  <line x1="236" y1="274" x2="272" y2="310" stroke="#E58343" stroke-width="3.6"/>
+  <line x1="272" y1="274" x2="236" y2="310" stroke="#E58343" stroke-width="3.6"/>
+</g>
+<line x1="616" y1="267.8" x2="598" y2="248" stroke="#E58343" stroke-width="2.4" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.41;0.45;0.74;0.86;1" dur="6.5s" repeatCount="indefinite"/></line><line x1="616" y1="281.0" x2="598" y2="272" stroke="#E58343" stroke-width="2.4" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.41;0.45;0.74;0.86;1" dur="6.5s" repeatCount="indefinite"/></line><line x1="616" y1="303.0" x2="598" y2="312" stroke="#E58343" stroke-width="2.4" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.41;0.45;0.74;0.86;1" dur="6.5s" repeatCount="indefinite"/></line><line x1="616" y1="316.2" x2="598" y2="336" stroke="#E58343" stroke-width="2.4" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.41;0.45;0.74;0.86;1" dur="6.5s" repeatCount="indefinite"/></line>
+
+<!-- Mechanical shutter track & slamming barrier -->
+<text x="640" y="90" text-anchor="middle" font-family="'Cascadia Mono', 'Consolas', 'Courier New', monospace" font-weight="600" font-size="17" fill="#E58343" letter-spacing="3">ABSTAIN</text>
+<rect x="622" y="106" width="36" height="372" rx="0" fill="#F5F5F5" stroke="#B8B8B8" stroke-width="1.4"/>
+<rect x="627" y="146" width="26" height="302" rx="0" fill="#1A1A1A">
+  <animate attributeName="height" values="42;42;302;302;42" keyTimes="0;0.24;0.42;0.88;1" dur="6.5s" repeatCount="indefinite"/>
+</rect>
+<rect x="627" y="146" width="6" height="302" rx="0" fill="#E58343">
+  <animate attributeName="height" values="42;42;302;302;42" keyTimes="0;0.24;0.42;0.88;1" dur="6.5s" repeatCount="indefinite"/>
+</rect>
+<line x1="640" y1="114" x2="640" y2="140" stroke="#1A1A1A" stroke-width="2.4" marker-end="url(#a05-arr-ink)"/>
+
+<!-- Right spotless GPU Recall Field -->
+<rect x="776" y="152" width="290" height="280" rx="0" fill="#EEF6F2" stroke="#4C9675" stroke-width="2.2"/>
+<text x="921.0" y="138" text-anchor="middle" font-family="'Cascadia Mono', 'Consolas', 'Courier New', monospace" font-size="12" fill="#4C9675" letter-spacing="1.5">PROTECTED GPU RECALL</text>
+<text x="921.0" y="306" text-anchor="middle" font-family="'Segoe UI Light', 'Helvetica Neue', 'Arial', sans-serif" font-weight="300" font-size="84" letter-spacing="-2" fill="#4C9675">0%</text>
+<text x="921.0" y="348" text-anchor="middle" font-family="'Cascadia Mono', 'Consolas', 'Courier New', monospace" font-weight="600" font-size="18" fill="#636363" letter-spacing="3">LEAK</text>
+
+<text x="640.0" y="528" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', 'Arial', sans-serif" font-size="13.5" fill="#636363">Counterfactual swap margin + 2-bit belief gate block absent, swapped, or revoked memories with 0% leakage.</text>
+
+<rect x="0" y="557" width="1280" height="3" rx="0" fill="#EBEBEB"/>
+<rect x="0" y="557" width="0" height="3" rx="0" fill="#E58343">
+  <animate attributeName="width" values="0;1280" keyTimes="0;1" dur="6.5s" repeatCount="indefinite"/>
+</rect>
+</svg>

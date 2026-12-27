@@ -58,6 +58,8 @@ Noesis-Halo enforces seven hard invariants across all models and evaluations wit
 | **INV-6** | **Strict O(1) Per-Step Retrieval Time** | Scan budgets are strictly capped at $`N_{\text{tot}} = 2{,}048`$ blocks and $`N_{\text{ep}} = 256`$ episodes, keeping retrieval latency independent of $`T`$. |
 | **INV-7** | **Chunk Invariance & `0%` Revoked Leakage** | `R → M → L` promotion and episode segmentation are bit-identical across streaming chunk widths $`C \in \{1, 4, 16, 32\}`$. `Revoked (11)` memories are masked to $`-\infty`$ across all paths (`0%` leak). |
 
+![0-Bit Frozen Backbone Lock (Animated)](docs/assets/anim_01_zero_bit_lock.svg)
+
 ---
 
 ## 2. System Architecture
@@ -108,6 +110,8 @@ Implementation: [`tbcr_o1_controller.py`](o1_engram_retrofit/cache/tbcr_o1_contr
   - Whenever Recall contains coarsened prototypes with multiplicity $`m_r > 1`$ (Tier-M / Tier-L), a `forward_pre_hook` swaps in the shared mask and `Cache.update()` adds $`+\log m_r`$ in-place strictly at valid positions.
   - Because `attention_mask` is applied after Attention Softcap and immediately before `softmax`, probability-mass conservation remains exact even on softcapped models (Gemma-3, Muse-Glimmer, etc.).
 
+![Fixed GPU Desk & Hierarchical KV Pyramid (Animated)](docs/assets/anim_02_working_desk_pyramid.svg)
+
 ### 3.2 Tier-1: Hierarchical Coarsening KV Pyramid (`HostPyramidKV`)
 Implementation: [`pyramid_kv.py`](o1_engram_retrofit/cache/pyramid_kv.py)
 
@@ -127,6 +131,8 @@ Key mechanisms:
 - **Phase-Aligned FP32 RoPE Coarsening & Multiplicity Conservation**: Background subgroups $`C_c`$ are rotated in FP32 to representative position $`p_c = \lfloor \sum m_i p_i / m_c \rceil`$ via relative rotation $`\tilde{k}_i = R(p_c - p_i) k_i`$ before multiplicity-weighted averaging (identity on NoPE layers), with $`+\log m_c`$ restoring exact attention mass ($`\sum_{s=0}^{15} m_{b,s} \in \{16, 64, 256\}`$).
 - **Unified Fixed Indices**: Quest envelopes (`p_kmin / p_kmax`, fp16) and isolated/contextually smoothed semantic centroids (`sem_iso / sem_ctx`, fp16) update in-place inside preallocated arrays.
 
+![Phase-Aligned FP32 RoPE Coarsening (Animated)](docs/assets/anim_03_rope_phase.svg)
+
 ### 3.3 Tier-2: Pure-RAM 6+1 Typed Bounded Identifier Dictionary (`BoundedIdentifierDict`)
 Implementation: [`bounded_dict.py`](o1_engram_retrofit/cache/bounded_dict.py)
 
@@ -139,6 +145,8 @@ Deterministically preserves directives, speakers, code symbols, named entities, 
   - `00 Empty` / `01 Active` / `10 Superseded` / `11 Revoked`
   - Automatically applies a `Superseded` penalty to older `Tier-D` blocks when explicit or implicit updates (`updated / changed / revised / instead`, etc.) arrive for the same entity.
   - Explicit `revoke` (`11`) is irreversible and hard-masked to $`-\infty`$ across every retrieval path.
+
+![Tier-D Verbatim Bypass & 6+1 Soft Floor (Animated)](docs/assets/anim_04_tier_d_bypass.svg)
 
 ### 3.4 Tier-2.5: Compact Topic & Trajectory Bank (`EpisodeGistBank` + `NeuralTopicGistEncoder`)
 Implementation: [`episode_gist.py`](o1_engram_retrofit/cache/episode_gist.py), [`gist_trainer.py`](o1_engram_retrofit/training/gist_trainer.py)
@@ -177,6 +185,8 @@ At each query or turn boundary, runs a 6-step O(1) pipeline over all valid, non-
 5. **Span-Aware Contiguous-Run FP32 RoPE Rephasing**:
    - For recalled spans farther than `rephase_recall_beyond` (default `16,384`; disabled on NoPE models), preserves intra-run relative offsets while rotating contiguous runs in FP32 immediately ahead of the working window.
 
+![Dual Abstention Gate & 2-Bit Revocation (Animated)](docs/assets/anim_05_abstention_gate.svg)
+
 ---
 
 ## 4. Fixed Memory Budgets (Strict O(1) as T → ∞)
@@ -191,6 +201,8 @@ Persistent memory ceilings under the `O1-Std` profile ($`P = 16,\; N_{\text{tot}
 | **`Muse-Glimmer-1.5-30B-INT4`** *(Hybrid NoPE)* | `13 / 2 / 128 / 6656` | `101.2 MiB` | `301.5 MiB` | ~13 GiB *(Global BF16)* |
 
 > See [`docs/technical_report.md`](docs/technical_report.md) for measurement protocols and full per-buffer breakdowns (Host RAM includes INT8 KV, fp16 scales, Quest indices, staging buffers, semantic centroids, bounded dictionary, and episode gist bank).
+
+![Strict Total-O(1) VRAM Across 4K to 1M Tokens (Animated)](docs/assets/anim_06_flat_o1_1m.svg)
 
 ---
 
@@ -226,7 +238,7 @@ Uses `safe_open` header indexing to seek and load only the 4–5 gist tensors in
 
 ## 6. Native C++17 Core (`cpp/` & `llama.cpp-noesis`)
 
-A zero-dependency C++17 core matching the Python implementation's math and hard invariants is included in [`cpp/include/llama-noesis-halo.h`](cpp/include/llama-noesis-halo.h), [`cpp/src/llama-noesis-halo.cpp`](cpp/src/llama-noesis-halo.cpp), and [`cpp/tests/test-noesis-halo.cpp`](cpp/tests/test-noesis-halo.cpp), and is integrated into [`Altena-Works/llama.cpp-noesis`](https://github.com/Altena-Works/llama.cpp-noesis) (not required if you only run Python / PyTorch inference).
+A zero-dependency C++17 core matching the Python implementation's math and hard invariants is included in [`cpp/include/llama-noesis-halo.h`](cpp/include/llama-noesis-halo.h), [`cpp/src/llama-noesis-halo.cpp`](cpp/src/llama-noesis-halo.cpp), and [`cpp/tests/test-noesis-halo.cpp`](cpp/tests/test-noesis-halo.cpp), and is integrated into [`Altena-Works/llama.cpp-noesis`](https://github.com/Altena-Works/llama.cpp-noesis) (**enabled by default** via `--noesis-halo`; pass `--no-noesis-halo` to disable; not required if you only run Python / PyTorch inference).
 
 - **Components**: `HostPyramidKV` (`R/M/L/D` + Phase-Aligned FP32 RoPE Coarsening + $`+\log m_r`$ mask injection), 8-Way `BoundedIdentifierDict`, `EpisodeGistBank`, 6-step Adaptive Per-Turn TBCR router, and irreversible `llama_noesis_halo_revoke()`.
 - **Zero-Dependency O(1) SafeTensors Seek Loader**:
@@ -243,6 +255,8 @@ g++ -std=c++17 -O2 -Wall -Wextra -Werror \
 ---
 
 ## 7. Quickstart & CLI
+
+![One-Command Strict O(1) Retrofit (Animated)](docs/assets/anim_07_one_command.svg)
 
 ### Installation
 ```bash
@@ -355,6 +369,7 @@ Noesis-Halo/
     ├── verify_gate5_3_muse_glimmer_30b.py # 30B INT4 real-weights audit & OOC Gist integration
     ├── verify_llm_jp_42_8b_thinking_v2.py # 8B Thinking model (Harmony ThinkingGuard) verification
     ├── plot_summary_overview_v2.py      # Single-page executive summary figure generator
+    ├── build_readme_animated_svgs.py    # 8 GitHub-native animated scene SVG generator
     ├── plot_architecture_v2.py          # Architecture diagram generator
     ├── plot_muse_glimmer_30b_benchmark.py # 30B INT4 v2 benchmark comparison figure generator
     ├── plot_v2_vs_v1_baseline.py        # Baseline / v1 / v2 comprehensive comparison figure generator
@@ -366,6 +381,8 @@ Noesis-Halo/
 ## 9. Verification Summary (Standard LLM / v1 / v2)
 
 All evaluations below were measured on a single 16 GB GPU (RTX 5070 Ti), directly comparing **Noesis-Halo v2** (single locked configuration `W=1024, S=4, K=512`, abstention gate always ON) against **standard LLMs (`Full-KV` O(T) / `Sliding Window K=0`) and v1**.
+
+![WikiText-2 Perplexity Preserved (Animated)](docs/assets/anim_08_ppl_intact.svg)
 
 ![Noesis-Halo Baseline / v1 / v2 Comprehensive Comparison](docs/assets/comparison_baseline_v1_v2.png)
 

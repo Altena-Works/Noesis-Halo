@@ -58,6 +58,8 @@ Noesis-Halo は、以下の 7 条件を全モデル・全評価で無例外に�
 | **INV-6** | **厳密 O(1) ステップ検索時間** | 走査上限を固定ブロック数 $`N_{\text{tot}} = 2{,}048`$ ・固定エピソード数 $`N_{\text{ep}} = 256`$ に制限し、検索遅延が $`T`$ に依存しない。 |
 | **INV-7** | **チャンク不変性 & `0%` Revoked 漏洩** | `R → M → L` 昇格とエピソード分割はストリーミングチャンク幅 $`C \in \{1, 4, 16, 32\}`$ に対してビット一致。`Revoked (11)` 記憶は全経路で $`-\infty`$ 遮断（漏洩 `0%`）。 |
 
+![0-Bit Frozen Backbone Lock (Animated)](docs/assets/anim_01_zero_bit_lock.svg)
+
 ---
 
 ## 2. 全体アーキテクチャ
@@ -108,6 +110,8 @@ flowchart TD
   - Recall 枠に多重度 $`m_r > 1`$ （Tier-M / Tier-L プロトタイプ）が含まれる場合のみ、`forward_pre_hook` で共有マスクを差し替え、直後の `Cache.update()` で有効位置にのみ $`+\log m_r`$ を in-place 加算します。
   - `attention_mask` は Softcap 適用後・`softmax` 直前に加算されるため、Gemma-3 / Muse-Glimmer 等の Attention Softcap 付きモデルでも数学的に完全厳密です。
 
+![Fixed GPU Desk & Hierarchical KV Pyramid (Animated)](docs/assets/anim_02_working_desk_pyramid.svg)
+
 ### 3.2 Tier-1: 階層曖昧化 KV ピラミッド（`HostPyramidKV`）
 実装: [`pyramid_kv.py`](o1_engram_retrofit/cache/pyramid_kv.py)
 
@@ -128,6 +132,8 @@ flowchart TD
   背景サブグループ $`C_c`$ を代表位置 $`p_c = \lfloor \sum m_i p_i / m_c \rceil`$ へ厳密 FP32 相対回転 $`\tilde{k}_i = R(p_c - p_i) k_i`$ で位相整合した上で多重度加重平均し（NoPE 層は恒等）、Attention 時に $`+\log m_c`$ を加算して確率質量を保存します（常に $`\sum_{s=0}^{15} m_{b,s} \in \{16, 64, 256\}`$ ）。
 - **統合固定索引**: 全ブロックの Quest 包絡線（`p_kmin / p_kmax` fp16）および孤立／双方向補間済み意味重心（`sem_iso / sem_ctx` fp16）を事前確保配列へ in-place 更新します。
 
+![Phase-Aligned FP32 RoPE Coarsening (Animated)](docs/assets/anim_03_rope_phase.svg)
+
 ### 3.3 Tier-2: 純粋 RAM 完結・6+1 型付き有界識別子辞書（`BoundedIdentifierDict`）
 実装: [`bounded_dict.py`](o1_engram_retrofit/cache/bounded_dict.py)
 
@@ -140,6 +146,8 @@ flowchart TD
   - `00 Empty` / `01 Active` / `10 Superseded` / `11 Revoked`
   - 同一エンティティの明示的・暗黙的訂正（`updated / changed / revised / instead / 変更 / 修正 / 更新` 等）を検出すると旧 `Tier-D` ブロックへ自動で `Superseded` ペナルティを付与。
   - 明示的 `revoke`（`11`）は不可逆であり、全検索経路で $`-\infty`$ 遮断されます。
+
+![Tier-D Verbatim Bypass & 6+1 Soft Floor (Animated)](docs/assets/anim_04_tier_d_bypass.svg)
 
 ### 3.4 Tier-2.5: コンパクト話題・方向性要約バンク（`EpisodeGistBank` + `NeuralTopicGistEncoder`）
 実装: [`episode_gist.py`](o1_engram_retrofit/cache/episode_gist.py), [`gist_trainer.py`](o1_engram_retrofit/training/gist_trainer.py)
@@ -178,6 +186,8 @@ TBCR の固有名詞コアを保ったまま、「何の話題について話し
 5. **Span-Aware Contiguous-Run FP32 RoPE Rephasing**:
    - 現在位置との距離が `rephase_recall_beyond`（既定 `16,384`、NoPE モデルは無効）を超える Recall スロット群に対し、連続ランの相対位置間隔を保ったまま FP32 厳密回転で作業窓直前へ再位相化します。
 
+![Dual Abstention Gate & 2-Bit Revocation (Animated)](docs/assets/anim_05_abstention_gate.svg)
+
 ---
 
 ## 4. メモリ予算（T → ∞ 完全固定）
@@ -192,6 +202,8 @@ TBCR の固有名詞コアを保ったまま、「何の話題について話し
 | **`Muse-Glimmer-1.5-30B-INT4`** *(Hybrid NoPE)* | `13 / 2 / 128 / 6656` | `101.2 MiB` | `301.5 MiB` | ~13 GiB *(Global BF16)* |
 
 > 計測条件および全実測内訳は [`docs/technical_report.md`](docs/technical_report.md) を参照してください（Host RAM には INT8 KV・fp16 スケール・Quest 索引・ステージングバッファ・意味重心・有界辞書・エピソード Gist バンクの全配列を含みます）。
+
+![Strict Total-O(1) VRAM Across 4K to 1M Tokens (Animated)](docs/assets/anim_06_flat_o1_1m.svg)
 
 ---
 
@@ -227,7 +239,7 @@ TBCR の固有名詞コアを保ったまま、「何の話題について話し
 
 ## 6. ネイティブ C++17 実装（`cpp/` & `llama.cpp-noesis` 連携）
 
-Python 実装と数理・不変条件を完全同期した外部依存ゼロの C++17 コアを [`cpp/include/llama-noesis-halo.h`](cpp/include/llama-noesis-halo.h)・[`cpp/src/llama-noesis-halo.cpp`](cpp/src/llama-noesis-halo.cpp)・[`cpp/tests/test-noesis-halo.cpp`](cpp/tests/test-noesis-halo.cpp) に同梱しており、[`Altena-Works/llama.cpp-noesis`](https://github.com/Altena-Works/llama.cpp-noesis) にも統合されています（Python / PyTorch 推論だけで完結する場合は `llama.cpp-noesis` は不要です）。
+Python 実装と数理・不変条件を完全同期した外部依存ゼロの C++17 コアを [`cpp/include/llama-noesis-halo.h`](cpp/include/llama-noesis-halo.h)・[`cpp/src/llama-noesis-halo.cpp`](cpp/src/llama-noesis-halo.cpp)・[`cpp/tests/test-noesis-halo.cpp`](cpp/tests/test-noesis-halo.cpp) に同梱しており、[`Altena-Works/llama.cpp-noesis`](https://github.com/Altena-Works/llama.cpp-noesis) にも統合されています（**既定で ON**：`--noesis-halo` 既定有効、`--no-noesis-halo` で無効化可。Python / PyTorch 推論だけで完結する場合は `llama.cpp-noesis` は不要です）。
 
 - **実装コンポーネント**: `HostPyramidKV`（`R/M/L/D` + Phase-Aligned FP32 RoPE Coarsening + $`+\log m_r`$ マスク注入）、8-Way `BoundedIdentifierDict`、`EpisodeGistBank`、Adaptive Per-Turn TBCR 6 ステップルーター、不可逆 `llama_noesis_halo_revoke()`。
 - **ゼロ依存 SafeTensors O(1) シークローダー**:
@@ -244,6 +256,8 @@ g++ -std=c++17 -O2 -Wall -Wextra -Werror \
 ---
 
 ## 7. クイックスタート & CLI
+
+![One-Command Strict O(1) Retrofit (Animated)](docs/assets/anim_07_one_command.svg)
 
 ### インストール
 ```bash
@@ -356,6 +370,7 @@ Noesis-Halo/
     ├── verify_gate5_3_muse_glimmer_30b.py # 30B INT4 実重み検証 & OOC Gist 統合
     ├── verify_llm_jp_42_8b_thinking_v2.py # 8B Thinking モデル (Harmony ThinkingGuard) 検証
     ├── plot_summary_overview_v2.py      # 主要結果 1 枚サマリー図生成 (EN)
+    ├── build_readme_animated_svgs.py    # 8 場面の GitHub 対応 Animated SVG 生成
     ├── plot_architecture_v2.py          # 純粋アーキテクチャ図生成 (EN)
     ├── plot_muse_glimmer_30b_benchmark.py # 30B INT4 v2 ベンチマーク比較図生成 (EN)
     ├── plot_v2_vs_v1_baseline.py        # Baseline / v1 / v2 総合比較図生成 (EN)
@@ -367,6 +382,8 @@ Noesis-Halo/
 ## 9. 検証結果サマリー（通常 LLM / v1 / v2 比較）
 
 以下はすべて単一の 16 GB GPU（RTX 5070 Ti）上で計測した、**Noesis-Halo v2**（単一ロック設定 `W=1024, S=4, K=512`・棄権ゲート常時 ON）と **通常 LLM（`Full-KV` O(T) / `Sliding Window K=0`）および v1** の直接比較結果です。
+
+![WikiText-2 Perplexity Preserved (Animated)](docs/assets/anim_08_ppl_intact.svg)
 
 ![Noesis-Halo Baseline / v1 / v2 Comprehensive Comparison](docs/assets/comparison_baseline_v1_v2.png)
 

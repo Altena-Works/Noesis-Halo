@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 560" width="1280" height="560">
+<defs>
+  <marker id="a03-arr-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#1A1A1A"/></marker>
+  <marker id="a03-arr-sec" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#636363"/></marker>
+  <marker id="a03-arr-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#8C8C8C"/></marker>
+  <marker id="a03-arr-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#4A7FD4"/></marker>
+  <marker id="a03-arr-sage" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#4C9675"/></marker>
+  <marker id="a03-arr-orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#E58343"/></marker>
+  
+</defs>
+<style>
+  .march { stroke-dasharray: 7 5; animation: a03-march 1.4s linear infinite; }
+  @keyframes a03-march { from { stroke-dashoffset: 24; } to { stroke-dashoffset: 0; } }
+  @media (prefers-reduced-motion: reduce) { .march, * { animation: none !important; } }
+  
+</style>
+<rect x="0.5" y="0.5" width="1279" height="559" rx="0" fill="#FFFFFF" stroke="#DCDCDC" stroke-width="1"/>
+<line x1="0" y1="50" x2="1280" y2="50" stroke="#DCDCDC" stroke-width="1"/>
+<text x="28" y="31" font-family="'Cascadia Mono', 'Consolas', 'Courier New', monospace" font-weight="600" font-size="13" fill="#4A7FD4">03</text>
+<text x="60" y="32" font-family="'Segoe UI Light', 'Helvetica Neue', 'Arial', sans-serif" font-weight="300" font-size="19" fill="#1A1A1A">Phase-Aligned FP32 RoPE Coarsening</text>
+<text x="1252" y="31" text-anchor="end" font-family="'Cascadia Mono', 'Consolas', 'Courier New', monospace" font-size="11.5" fill="#636363" letter-spacing="1.2">COSINE 0.845 → 1.000</text>
+
+<text x="355.0" y="106.0" text-anchor="middle" font-family="'Cascadia Mono', 'Consolas', 'Courier New', monospace" font-size="15" fill="#8C8C8C" letter-spacing="2">NAIVE AVERAGING</text>
+<circle cx="355.0" cy="278.0" r="148.0" fill="#F5F5F5" stroke="#B8B8B8" stroke-width="1.6"/>
+<line x1="207.0" y1="278.0" x2="503.0" y2="278.0" stroke="#DCDCDC" stroke-width="1"/>
+<line x1="355.0" y1="130.0" x2="355.0" y2="426.0" stroke="#DCDCDC" stroke-width="1"/>
+<line x1="355.0" y1="278.0" x2="392.5" y2="147.3" stroke="#8C8C8C" stroke-width="2.2" stroke-dasharray="6 4" marker-end="url(#a03-arr-muted)"/><line x1="355.0" y1="278.0" x2="477.2" y2="218.4" stroke="#8C8C8C" stroke-width="2.2" stroke-dasharray="6 4" marker-end="url(#a03-arr-muted)"/><line x1="355.0" y1="278.0" x2="479.2" y2="333.3" stroke="#8C8C8C" stroke-width="2.2" stroke-dasharray="6 4" marker-end="url(#a03-arr-muted)"/><line x1="355.0" y1="278.0" x2="397.0" y2="407.3" stroke="#8C8C8C" stroke-width="2.2" stroke-dasharray="6 4" marker-end="url(#a03-arr-muted)"/>
+<line x1="355.0" y1="278.0" x2="425.0" y2="276.2" stroke="#E58343" stroke-width="5.5"/>
+<polygon points="441.0,275.7 425.1,282.7 424.8,269.7" fill="#E58343"/>
+<text x="355.0" y="478.0" text-anchor="middle" font-family="'Cascadia Mono', 'Consolas', 'Courier New', monospace" font-weight="600" font-size="36" fill="#E58343">0.845</text>
+<text x="355.0" y="502.0" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', 'Arial', sans-serif" font-size="12.5" fill="#636363">phase interference collapses resultant norm</text>
+
+<line x1="560" y1="278.0" x2="710" y2="278.0" stroke="#1A1A1A" stroke-width="2.4" class="march" marker-end="url(#a03-arr-ink)"/>
+<text x="635" y="260.0" text-anchor="middle" font-family="'Cascadia Mono', 'Consolas', 'Courier New', monospace" font-weight="600" font-size="12.5" fill="#1A1A1A">R(p_c − p_i)</text>
+<text x="635" y="304.0" text-anchor="middle" font-family="'Cascadia Mono', 'Consolas', 'Courier New', monospace" font-size="12" fill="#7E6BC4">+ log(m_r)</text>
+
+<text x="925.0" y="106.0" text-anchor="middle" font-family="'Cascadia Mono', 'Consolas', 'Courier New', monospace" font-weight="600" font-size="15" fill="#4A7FD4" letter-spacing="2">PHASE-ALIGNED (FP32)</text>
+<circle cx="925.0" cy="278.0" r="148.0" fill="#EDF3FB" stroke="#4A7FD4" stroke-width="2"/>
+<line x1="777.0" y1="278.0" x2="1073.0" y2="278.0" stroke="#DCDCDC" stroke-width="1"/>
+<line x1="925.0" y1="130.0" x2="925.0" y2="426.0" stroke="#DCDCDC" stroke-width="1"/>
+<line x1="925.0" y1="278.0" x2="962.5" y2="147.3" stroke="#4A7FD4" stroke-width="1.3" stroke-dasharray="4 4" opacity="0.32"/><g><animateTransform attributeName="transform" type="rotate" values="0 925.0 278.0;0 925.0 278.0;52.0 925.0 278.0;52.0 925.0 278.0;0 925.0 278.0" keyTimes="0;0.14;0.54;0.88;1" dur="7.0s" repeatCount="indefinite"/><line x1="925.0" y1="278.0" x2="962.5" y2="147.3" stroke="#4A7FD4" stroke-width="2.2" opacity="0.82"/></g><path d="M 952.7 181.3 A 100.6 100.6 0 0 1 1013.9 230.8" fill="none" stroke="#4A7FD4" stroke-width="1.8" marker-end="url(#a03-arr-blue)"><animate attributeName="opacity" values="0.15;0.15;0.95;0.95;0.15" keyTimes="0;0.18;0.52;0.88;1" dur="7.0s" repeatCount="indefinite"/></path><line x1="925.0" y1="278.0" x2="1047.2" y2="218.4" stroke="#4A7FD4" stroke-width="1.3" stroke-dasharray="4 4" opacity="0.32"/><g><animateTransform attributeName="transform" type="rotate" values="0 925.0 278.0;0 925.0 278.0;4.0 925.0 278.0;4.0 925.0 278.0;0 925.0 278.0" keyTimes="0;0.14;0.54;0.88;1" dur="7.0s" repeatCount="indefinite"/><line x1="925.0" y1="278.0" x2="1047.2" y2="218.4" stroke="#4A7FD4" stroke-width="2.2" opacity="0.82"/></g><line x1="925.0" y1="278.0" x2="1049.2" y2="333.3" stroke="#4A7FD4" stroke-width="1.3" stroke-dasharray="4 4" opacity="0.32"/><g><animateTransform attributeName="transform" type="rotate" values="0 925.0 278.0;0 925.0 278.0;-46.0 925.0 278.0;-46.0 925.0 278.0;0 925.0 278.0" keyTimes="0;0.14;0.54;0.88;1" dur="7.0s" repeatCount="indefinite"/><line x1="925.0" y1="278.0" x2="1049.2" y2="333.3" stroke="#4A7FD4" stroke-width="2.2" opacity="0.82"/></g><path d="M 989.9 306.9 A 71.0 71.0 0 0 0 993.3 258.4" fill="none" stroke="#4A7FD4" stroke-width="1.8" marker-end="url(#a03-arr-blue)"><animate attributeName="opacity" values="0.15;0.15;0.95;0.95;0.15" keyTimes="0;0.18;0.52;0.88;1" dur="7.0s" repeatCount="indefinite"/></path><line x1="925.0" y1="278.0" x2="967.0" y2="407.3" stroke="#4A7FD4" stroke-width="1.3" stroke-dasharray="4 4" opacity="0.32"/><g><animateTransform attributeName="transform" type="rotate" values="0 925.0 278.0;0 925.0 278.0;-94.0 925.0 278.0;-94.0 925.0 278.0;0 925.0 278.0" keyTimes="0;0.14;0.54;0.88;1" dur="7.0s" repeatCount="indefinite"/><line x1="925.0" y1="278.0" x2="967.0" y2="407.3" stroke="#4A7FD4" stroke-width="2.2" opacity="0.82"/></g><path d="M 952.4 362.5 A 88.8 88.8 0 0 0 1010.4 253.5" fill="none" stroke="#4A7FD4" stroke-width="1.8" marker-end="url(#a03-arr-blue)"><animate attributeName="opacity" values="0.15;0.15;0.95;0.95;0.15" keyTimes="0;0.18;0.52;0.88;1" dur="7.0s" repeatCount="indefinite"/></path>
+<g>
+  <animate attributeName="opacity" values="0.22;0.22;1;1;0.22" keyTimes="0;0.38;0.58;0.88;1" dur="7.0s" repeatCount="indefinite"/>
+  <line x1="925.0" y1="278.0" x2="1040.0" y2="231.5" stroke="#4A7FD4" stroke-width="6"/>
+  <polygon points="1056.7,224.8 1042.6,238.0 1037.3,225.1" fill="#4A7FD4"/>
+</g>
+<text x="925.0" y="478.0" text-anchor="middle" font-family="'Cascadia Mono', 'Consolas', 'Courier New', monospace" font-weight="600" font-size="36" fill="#4A7FD4">1.000</text>
+<text x="925.0" y="502.0" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', 'Arial', sans-serif" font-size="12.5" fill="#636363">coherent prototype + exact softmax mass conservation</text>
+
+<rect x="0" y="557" width="1280" height="3" rx="0" fill="#EBEBEB"/>
+<rect x="0" y="557" width="0" height="3" rx="0" fill="#4A7FD4">
+  <animate attributeName="width" values="0;1280" keyTimes="0;1" dur="7.0s" repeatCount="indefinite"/>
+</rect>
+</svg>
