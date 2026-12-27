@@ -64,6 +64,7 @@ from o1_engram_retrofit.cache.tbcr_o1_controller import (
 )
 from o1_engram_retrofit.discovery import apply_native_logit_postproc, discover_architecture
 from o1_engram_retrofit.engram.online_evicted import OnlineEvictedEngramHead
+from o1_engram_retrofit.native.kernels import dequant_int8_sym_native, dequant_q4_native
 from o1_engram_retrofit.profile import ArchitectureProfile
 from o1_engram_retrofit.sidecar.attachment import NoesisSidecar, SidecarStreamingState
 
@@ -82,6 +83,9 @@ def dequant_fractional_q4(
         q = stack([q_even, q_odd], -1).reshape(N, K // gs, gs)
         w = ((q.float() + weight_offset.float()[..., None]) * weight_scale.float()[..., None]).reshape(N, K).to(out_dtype)
     """
+    native_out = dequant_q4_native(weight_packed, weight_scale, weight_offset, out_dtype, is_fractional=True)
+    if native_out is not None:
+        return native_out
     N, half_K = weight_packed.shape
     K = half_K * 2
     n_groups = weight_scale.shape[1]
@@ -100,6 +104,9 @@ def dequant_int4_affine(
     out_dtype: torch.dtype = torch.bfloat16,
 ) -> torch.Tensor:
     """Bit-exact `int4_affine` dequantizer (GGUF Q4_1 / MLX 4-bit affine equivalent)."""
+    native_out = dequant_q4_native(weight_packed, weight_scale, weight_min, out_dtype, is_fractional=False)
+    if native_out is not None:
+        return native_out
     N, half_K = weight_packed.shape
     K = half_K * 2
     n_groups = weight_scale.shape[1]
@@ -117,6 +124,9 @@ def dequant_int8_symmetric(
     out_dtype: torch.dtype = torch.bfloat16,
 ) -> torch.Tensor:
     """Bit-exact `int8_symmetric` dequantizer (GGUF Q8_0 equivalent)."""
+    native_out = dequant_int8_sym_native(weight, weight_scale, out_dtype)
+    if native_out is not None:
+        return native_out
     N, K = weight.shape
     n_groups = weight_scale.shape[1]
     gs = K // n_groups

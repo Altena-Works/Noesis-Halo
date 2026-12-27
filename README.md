@@ -271,8 +271,12 @@ noesis-halo integrate-gist \
 noesis-halo audit --model-dir models/Qwen2.5-1.5B-noesis-halo
 ```
 
-Standalone integration script (supports 30B INT4 OOC) and unit tests:
+Standalone integration script (supports 30B INT4 OOC), optional native C++17 / CUDA / Rust acceleration build, and unit tests:
 ```bash
+# Optional: compile native C++17 core, CUDA/CPU fused kernels, and Rust hot-path ops (auto-detected by PyTorch runtime)
+python scripts/build_native.py
+python scripts/test_native_backends.py
+
 python scripts/test_tbcr_unit.py
 python scripts/integrate_noesis_halo_gist.py --model Qwen/Qwen2.5-1.5B --gist-safetensors-mode embedded
 ```
@@ -304,12 +308,16 @@ Noesis-Halo/
 ├── pyproject.toml                       # Python package metadata (LicenseRef-MITNC-1.0)
 ├── o1_retrofit.py                       # CLI entrypoint wrapper
 ├── cpp/
+│   ├── CMakeLists.txt                   # Shared library (`noesis_halo_core`) & C++ test build
 │   ├── include/llama-noesis-halo.h      # Zero-dependency C++17 public header
 │   ├── src/llama-noesis-halo.cpp        # C++17 Total-O(1) core + SafeTensors O(1) seek loader
+│   ├── kernels/                         # Fused CPU/CUDA PyTorch kernels (Q4/INT8 dequant, SO(8) scan, Causal EMA)
 │   └── tests/
 │       ├── test-noesis-halo.cpp          # C++17 8-suite invariant, FP64 RoPE & 500M horizon tests
 │       ├── stress-noesis-halo-500m.cpp   # Exhaustive 31,250,000-page (500M actual tokens) stress test
 │       └── bench-noesis-halo-latency.cpp # C++17 4K->1M latency microbenchmark
+├── rust/
+│   └── noesis_halo_rust/                # Pure-std Rust cdylib (4-way Engram suffix, FP64 Sparse KKT, 1D Ward, BoundedDict)
 ├── docs/
 │   ├── technical_report.md              # Technical report (full results & Q&A, EN)
 │   ├── technical_report_ja.md           # Technical report (full results & Q&A, JA)

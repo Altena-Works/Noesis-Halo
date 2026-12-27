@@ -32,6 +32,13 @@ from o1_engram_retrofit.bundle import (
     integrate_gist_into_bundle,
     load_noesis_halo_model,
 )
+from o1_engram_retrofit.native import (
+    NativeHaloConfig,
+    NativeHaloMetrics,
+    NativeHaloRouteResult,
+    NativeNoesisHaloCtx,
+    native_status,
+)
 
 __all__ = [
     "NOESIS_HALO_FORMAT_VERSION",
@@ -64,4 +71,9 @@ __all__ = [
     "has_gist_in_safetensors",
     "load_gist_from_bundle_dir",
     "merge_gist_into_safetensors_file",
+    "NativeHaloConfig",
+    "NativeHaloMetrics",
+    "NativeHaloRouteResult",
+    "NativeNoesisHaloCtx",
+    "native_status",
 ]

@@ -22,6 +22,12 @@ import torch.nn as nn
 import torch.nn.functional as F
 
 from o1_engram_retrofit.discovery import apply_native_logit_postproc, resolve_module
+from o1_engram_retrofit.native.rust_ops import (
+    hash_ngram_u64_native,
+    suffix_insert_evicted_native,
+    suffix_query_native,
+    suffix_step_chunk_native,
+)
 from o1_engram_retrofit.training.losses import log_domain_tail_kl
 
 
@@ -54,6 +60,9 @@ class OnlineEvictedEngramConfig:
 
 def _hash_ngram_u64(toks: np.ndarray, start: int, length: int, ring_len: int) -> int:
     """Fast deterministic 64-bit hash for n-gram suffix keys (0 reserved for Empty)."""
+    native_h = hash_ngram_u64_native(toks, start, length, ring_len)
+    if native_h is not None:
+        return native_h
     h = 0xCBF29CE484222325
     mask = 0xFFFFFFFFFFFFFFFF
     for i in range(length):
@@ -181,6 +190,26 @@ class OnlineEvictedEngramState:
     def _insert_suffix_evicted(self, j: int) -> None:
         if j < self.cfg.sink_size or j + 1 >= self.seen_tokens:
             return
+        new_clk = suffix_insert_evicted_native(
+            self.tok_ring,
+            self.tok_ring_len,
+            self.seen_tokens,
+            self.tok_base_idx,
+            self.cfg.sink_size,
+            j,
+            self.cfg.max_order,
+            self._n_sets,
+            self._n_ways,
+            self._max_cands,
+            self._clock,
+            self.suf_hash,
+            self.suf_lru,
+            self.suf_cand_id,
+            self.suf_cand_cnt,
+        )
+        if new_clk is not None:
+            self._clock = new_clk
+            return
         nxt = self._get_tok(j + 1)
         L = self.tok_ring_len
         self._clock = (self._clock + 1) & 0xFFFFFFFF
@@ -233,6 +262,21 @@ class OnlineEvictedEngramState:
                 c_cnt[min_k] = np.uint16(1)
 
     def _query_suffix(self, t: int) -> tuple[list[int], list[int], list[float]]:
+        native_q = suffix_query_native(
+            self.tok_ring,
+            self.tok_ring_len,
+            self.tok_base_idx,
+            t,
+            self.cfg.max_order,
+            self._n_sets,
+            self._n_ways,
+            self._max_cands,
+            self.suf_hash,
+            self.suf_cand_id,
+            self.suf_cand_cnt,
+        )
+        if native_q is not None:
+            return native_q
         max_c = self._max_cands
         L = self.tok_ring_len
         chosen: dict[int, tuple[int, float]] = {}
@@ -565,6 +609,31 @@ class OnlineEvictedEngramHead(nn.Module):
 
         # Track per-active-offset snapshot of newly evicted keys (exact causality!)
         out_logits = logits.clone()
+        first_active_ci = max(0, t_ws - t0)
+        n_active = max(0, C - first_active_ci)
+        native_suf_chunk = None
+        if self.cfg.use_suffix and n_active > 0:
+            native_suf_chunk = suffix_step_chunk_native(
+                state.tok_ring,
+                state.tok_ring_len,
+                state.seen_tokens,
+                state.tok_base_idx,
+                W,
+                S,
+                t0 + first_active_ci,
+                n_active,
+                self.cfg.max_order,
+                state._n_sets,
+                state._n_ways,
+                state._max_cands,
+                state._clock,
+                state.suf_hash,
+                state.suf_lru,
+                state.suf_cand_id,
+                state.suf_cand_cnt,
+            )
+            if native_suf_chunk is not None:
+                state._clock = native_suf_chunk[0]
 
         for ci in range(C):
             t = t0 + ci
@@ -581,7 +650,7 @@ class OnlineEvictedEngramHead(nn.Module):
 
             ev_j = t - W
             # 1. Insert evicted token j into suffix table (j >= S and j+1 <= t)
-            if self.cfg.use_suffix:
+            if self.cfg.use_suffix and native_suf_chunk is None:
                 state._insert_suffix_evicted(ev_j)
 
             # 2. Insert evicted hidden key h[j] and next token x[j+1] into fixed GPU reservoir!
@@ -601,7 +670,7 @@ class OnlineEvictedEngramHead(nn.Module):
                 state.res_count = min(R, state.res_count + 1)
 
             active_offsets.append(ci)
-            if self.cfg.use_suffix:
+            if self.cfg.use_suffix and native_suf_chunk is None:
                 c_ids, c_ord, c_cnt = state._query_suffix(t)
                 suf_ids_list.append(c_ids)
                 suf_ord_list.append(c_ord)
@@ -611,9 +680,17 @@ class OnlineEvictedEngramHead(nn.Module):
             idx_t = torch.tensor(active_offsets, device=device, dtype=torch.long)
             base_act = logits[0, idx_t, :]  # [M, V]
 
-            suf_ids_t = torch.tensor(suf_ids_list, device=device, dtype=torch.long) if self.cfg.use_suffix else None
-            suf_ord_t = torch.tensor(suf_ord_list, device=device, dtype=torch.long) if self.cfg.use_suffix else None
-            suf_cnt_t = torch.tensor(suf_cnt_list, device=device, dtype=torch.float32) if self.cfg.use_suffix else None
+            if self.cfg.use_suffix:
+                if native_suf_chunk is not None:
+                    suf_ids_t = torch.from_numpy(native_suf_chunk[1]).to(device=device, dtype=torch.long)
+                    suf_ord_t = torch.from_numpy(native_suf_chunk[2]).to(device=device, dtype=torch.long)
+                    suf_cnt_t = torch.from_numpy(native_suf_chunk[3]).to(device=device, dtype=torch.float32)
+                else:
+                    suf_ids_t = torch.tensor(suf_ids_list, device=device, dtype=torch.long)
+                    suf_ord_t = torch.tensor(suf_ord_list, device=device, dtype=torch.long)
+                    suf_cnt_t = torch.tensor(suf_cnt_list, device=device, dtype=torch.float32)
+            else:
+                suf_ids_t = suf_ord_t = suf_cnt_t = None
 
             kl_sim_t = kl_tok_t = km_sim_t = km_tok_t = None
             if state.res_count > 0 and state.res_valid is not None and state.res_next_tok is not None and state.res_evict_pos is not None:

@@ -1,0 +1,16 @@
+[package]
+name = "noesis_halo_rust"
+version = "2.0.0"
+edition = "2021"
+license = "LicenseRef-MITNC-1.0"
+description = "Strict O(1) Rust native hot-path kernels for Noesis-Halo (Engram 4-way suffix, FP64 Sparse KKT, 1D Ward coarsening, BoundedDict)"
+
+[lib]
+name = "noesis_halo_rust"
+crate-type = ["cdylib", "rlib"]
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+panic = "abort"

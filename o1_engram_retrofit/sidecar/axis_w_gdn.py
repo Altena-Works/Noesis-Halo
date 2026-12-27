@@ -17,6 +17,7 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
+from o1_engram_retrofit.native.kernels import causal_ema_native
 from o1_engram_retrofit.sidecar.axis_z_so8 import RMSNorm
 from o1_engram_retrofit.sidecar.hierarchical_bank import HierarchicalMLIBank
 from o1_engram_retrofit.sidecar.mli import Tier3LatentMLI
@@ -52,6 +53,9 @@ def _causal_ema_stream(
     state: torch.Tensor | None = None,
 ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
     """Exact BOS-safe causal EMA matching Noesis v2 bit-for-bit (0.0 causal leak)."""
+    native_res = causal_ema_native(x, lam=lam, state=state)
+    if native_res is not None:
+        return native_res
     B, T, D = x.shape
     x_f = x.float()
     out = torch.empty_like(x_f)

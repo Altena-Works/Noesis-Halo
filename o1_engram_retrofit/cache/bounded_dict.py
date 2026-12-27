@@ -21,6 +21,8 @@ from typing import Any
 
 import numpy as np
 
+from o1_engram_retrofit.native.rust_ops import bdict_lookup_way_native, hash_u64_bytes_native
+
 # 2-bit belief states (SPEC §5.1 / RPER v0.3)
 STATE_EMPTY: int = 0       # 00
 STATE_ACTIVE: int = 1      # 01
@@ -233,6 +235,9 @@ _MASK64 = (1 << 64) - 1
 
 def hash_u64_bytes(data: bytes, salt: int = 0x9E3779B97F4A7C15) -> int:
     """Deterministic FNV-1a + SplitMix64 finalizer returning a non-zero uint64."""
+    native_h = hash_u64_bytes_native(data, salt)
+    if native_h is not None:
+        return native_h
     h = (0xCBF29CE484222325 ^ salt) & _MASK64
     for b in data:
         h = ((h ^ b) * 0x100000001B3) & _MASK64
@@ -1160,13 +1165,21 @@ class BoundedIdentifierDict:
             return 0
         if structured is not False:
             s_a = int(h64 & self.struct_set_mask)
-            row_a = self.struct_key_hash[s_a]
-            for w in range(self.n_ways):
-                if int(row_a[w]) == h64:
-                    return int(self.struct_key_df[s_a, w])
+            w_a = bdict_lookup_way_native(self.struct_key_hash, s_a, self.n_ways, h64)
+            if w_a is not None:
+                if w_a >= 0:
+                    return int(self.struct_key_df[s_a, w_a])
+            else:
+                row_a = self.struct_key_hash[s_a]
+                for w in range(self.n_ways):
+                    if int(row_a[w]) == h64:
+                        return int(self.struct_key_df[s_a, w])
             if structured is True:
                 return 0
         s_b = int(h64 & self.set_mask)
+        w_b = bdict_lookup_way_native(self.key_hash, s_b, self.n_ways, h64)
+        if w_b is not None:
+            return int(self.key_df[s_b, w_b]) if w_b >= 0 else 0
         row_b = self.key_hash[s_b]
         for w in range(self.n_ways):
             if int(row_b[w]) == h64:

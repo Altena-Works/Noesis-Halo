@@ -56,6 +56,7 @@ from o1_engram_retrofit.cache.bounded_dict import (
     is_question_text,
 )
 from o1_engram_retrofit.cache.episode_gist import EpisodeGistBank, NeuralTopicGistEncoder
+from o1_engram_retrofit.native.rust_ops import ward_merge_1d_native
 from o1_engram_retrofit.cache.positions import _rotate_half
 
 TIER_R: int = 0
@@ -732,59 +733,68 @@ class HostPyramidKV:
                 bg_m = [int(flat_mult[i]) for i in bg_idxs]
                 tot_m = sum(bg_m)
                 m_cap = max(2, int(math.ceil(1.75 * float(tot_m) / float(n_b))))
-                # Active doubly-linked / list representation of contiguous clusters in p0-aligned normalized feature space
-                cl_members: list[list[int]] = [[idx] for idx in bg_idxs]
-                cl_mass: list[int] = list(bg_m)
                 bg_t = torch.tensor(bg_idxs, dtype=torch.long)
                 f_bg = feat[bg_t]
-                cl_vec: list[torch.Tensor] = [f_bg[i] for i in range(len(bg_idxs))]
-                inv_fdim = 1.0 / float(max(1, feat.shape[-1]))
+                native_spans = ward_merge_1d_native(
+                    f_bg.numpy(),
+                    np.asarray(bg_m, dtype=np.int64),
+                    n_b,
+                    m_cap,
+                )
+                if native_spans is not None:
+                    groups = [bg_idxs[s:e] for (s, e) in native_spans]
+                else:
+                    # Active doubly-linked / list representation of contiguous clusters in p0-aligned normalized feature space
+                    cl_members: list[list[int]] = [[idx] for idx in bg_idxs]
+                    cl_mass: list[int] = list(bg_m)
+                    cl_vec: list[torch.Tensor] = [f_bg[i] for i in range(len(bg_idxs))]
+                    inv_fdim = 1.0 / float(max(1, feat.shape[-1]))
 
-                def _pair_cost(ia: int, ib: int) -> float:
-                    ma, mb = cl_mass[ia], cl_mass[ib]
-                    diff = cl_vec[ia] - cl_vec[ib]
-                    d2 = float(torch.dot(diff, diff).item()) * inv_fdim
-                    return (float(ma * mb) / float(ma + mb)) * d2
+                    def _pair_cost(ia: int, ib: int) -> float:
+                        ma, mb = cl_mass[ia], cl_mass[ib]
+                        diff = cl_vec[ia] - cl_vec[ib]
+                        d2 = float(torch.dot(diff, diff).item()) * inv_fdim
+                        return (float(ma * mb) / float(ma + mb)) * d2
 
-                # Vectorized initial adjacent pair costs (bit-equivalent to loop over _pair_cost)
-                init_d2 = (f_bg[1:] - f_bg[:-1]).pow(2).sum(dim=-1).numpy() * inv_fdim
-                costs: list[float] = [
-                    (float(cl_mass[i] * cl_mass[i + 1]) / float(cl_mass[i] + cl_mass[i + 1])) * float(init_d2[i])
-                    for i in range(len(cl_members) - 1)
-                ]
+                    # Vectorized initial adjacent pair costs (bit-equivalent to loop over _pair_cost)
+                    init_d2 = (f_bg[1:] - f_bg[:-1]).pow(2).sum(dim=-1).numpy() * inv_fdim
+                    costs: list[float] = [
+                        (float(cl_mass[i] * cl_mass[i + 1]) / float(cl_mass[i] + cl_mass[i + 1])) * float(init_d2[i])
+                        for i in range(len(cl_members) - 1)
+                    ]
 
-                while len(cl_members) > n_b:
-                    n_pairs = len(costs)
-                    best_p = -1
-                    best_c = 1e30
-                    # Respect mega-cluster cap `m_cap` first; relax only if every pair exceeds cap
-                    for pi in range(n_pairs):
-                        if cl_mass[pi] + cl_mass[pi + 1] <= m_cap:
-                            c_val = costs[pi]
-                            if c_val < best_c:
-                                best_c = c_val
-                                best_p = pi
-                    if best_p < 0:
+                    while len(cl_members) > n_b:
+                        n_pairs = len(costs)
+                        best_p = -1
+                        best_c = 1e30
+                        # Respect mega-cluster cap `m_cap` first; relax only if every pair exceeds cap
                         for pi in range(n_pairs):
-                            c_val = costs[pi]
-                            if c_val < best_c:
-                                best_c = c_val
-                                best_p = pi
-                    ma = cl_mass[best_p]
-                    mb = cl_mass[best_p + 1]
-                    mab = ma + mb
-                    cl_vec[best_p] = (cl_vec[best_p] * float(ma) + cl_vec[best_p + 1] * float(mb)) / float(mab)
-                    cl_mass[best_p] = mab
-                    cl_members[best_p].extend(cl_members[best_p + 1])
-                    del cl_members[best_p + 1]
-                    del cl_mass[best_p + 1]
-                    del cl_vec[best_p + 1]
-                    del costs[best_p]
-                    if best_p > 0:
-                        costs[best_p - 1] = _pair_cost(best_p - 1, best_p)
-                    if best_p < len(costs):
-                        costs[best_p] = _pair_cost(best_p, best_p + 1)
-                groups = cl_members
+                            if cl_mass[pi] + cl_mass[pi + 1] <= m_cap:
+                                c_val = costs[pi]
+                                if c_val < best_c:
+                                    best_c = c_val
+                                    best_p = pi
+                        if best_p < 0:
+                            for pi in range(n_pairs):
+                                c_val = costs[pi]
+                                if c_val < best_c:
+                                    best_c = c_val
+                                    best_p = pi
+                        ma = cl_mass[best_p]
+                        mb = cl_mass[best_p + 1]
+                        mab = ma + mb
+                        cl_vec[best_p] = (cl_vec[best_p] * float(ma) + cl_vec[best_p + 1] * float(mb)) / float(mab)
+                        cl_mass[best_p] = mab
+                        cl_members[best_p].extend(cl_members[best_p + 1])
+                        del cl_members[best_p + 1]
+                        del cl_mass[best_p + 1]
+                        del cl_vec[best_p + 1]
+                        del costs[best_p]
+                        if best_p > 0:
+                            costs[best_p - 1] = _pair_cost(best_p - 1, best_p)
+                        if best_p < len(costs):
+                            costs[best_p] = _pair_cost(best_p, best_p + 1)
+                    groups = cl_members
 
         # Build unsorted output slots (anchors + prototypes)
         out_k = torch.zeros((self.L_g, self.hkv, P, self.dh), dtype=torch.float32)

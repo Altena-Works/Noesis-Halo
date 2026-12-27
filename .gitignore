@@ -22,14 +22,20 @@ data/
 results/*.log
 results/*.json
 
-# C++ build artifacts
+# C++ / Rust build artifacts
 *.o
 *.obj
 *.exe
 *.dll
 *.so
 *.dylib
+*.lib
+*.exp
+*.pdb
 cmake-build-*/
+cpp/build/
+rust/*/target/
+o1_engram_retrofit/native/bin/
 
 # OS / Editor
 .DS_Store

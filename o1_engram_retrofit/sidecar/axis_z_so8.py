@@ -16,6 +16,8 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
+from o1_engram_retrofit.native.kernels import so8_scan_fwd_native
+
 
 class RMSNorm(nn.Module):
     def __init__(self, d: int, eps: float = 1e-6):
@@ -56,6 +58,10 @@ def double_householder_so8_scan(
     B, T, G, _ = u1.shape
     if T == 0:
         return h_init.new_empty((B, 0, G, 8)), h_init
+    if not (u1.requires_grad or u2.requires_grad or h_init.requires_grad):
+        native_res = so8_scan_fwd_native(u1, u2, h_init)
+        if native_res is not None:
+            return native_res
     H1 = _safe_householder(u1)  # [B, T, G, 8, 8]
     H2 = _safe_householder(u2)
     cur = torch.matmul(H2, H1)  # R_t = H(u2) H(u1) in SO(8)

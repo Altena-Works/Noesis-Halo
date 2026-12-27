@@ -272,8 +272,12 @@ noesis-halo integrate-gist \
 noesis-halo audit --model-dir models/Qwen2.5-1.5B-noesis-halo
 ```
 
-スタンドアロン統合スクリプト（30B INT4 OOC 対応）および単体テスト:
+スタンドアロン統合スクリプト（30B INT4 OOC 対応）、オプションのネイティブ高速化ビルド（C++17 / CUDA / Rust）、および単体テスト:
 ```bash
+# オプション: ネイティブ C++17 コア・CUDA/CPU 融合カーネル・Rust ホットパスをビルド（PyTorch から自動利用）
+python scripts/build_native.py
+python scripts/test_native_backends.py
+
 python scripts/test_tbcr_unit.py
 python scripts/integrate_noesis_halo_gist.py --model Qwen/Qwen2.5-1.5B --gist-safetensors-mode embedded
 ```
@@ -305,12 +309,16 @@ Noesis-Halo/
 ├── pyproject.toml                       # Python パッケージ定義 (LicenseRef-MITNC-1.0)
 ├── o1_retrofit.py                       # CLI エントリポイントラッパー
 ├── cpp/
+│   ├── CMakeLists.txt                   # 共有ライブラリ (`noesis_halo_core`) & C++ テストビルド
 │   ├── include/llama-noesis-halo.h      # 外部依存ゼロ C++17 公開ヘッダ
 │   ├── src/llama-noesis-halo.cpp        # C++17 Total-O(1) コア + SafeTensors O(1) シークローダー
+│   ├── kernels/                         # PyTorch 向け CPU/CUDA 融合カーネル（Q4/INT8 逆量子化・SO(8)・Causal EMA）
 │   └── tests/
 │       ├── test-noesis-halo.cpp          # C++17 8 スイート不変条件・FP64 RoPE・500M ホライズンテスト
 │       ├── stress-noesis-halo-500m.cpp   # 実 31,250,000 ページ（500M トークン）全件ストレスベンチマーク
 │       └── bench-noesis-halo-latency.cpp # C++17 4K->1M レイテンシ計測ベンチマーク
+├── rust/
+│   └── noesis_halo_rust/                # Pure-std Rust cdylib（4-way Engram・FP64 Sparse KKT・1D Ward・BoundedDict）
 ├── docs/
 │   ├── technical_report.md              # Technical report (full results & Q&A, EN)
 │   ├── technical_report_ja.md           # 技術レポート（全検証詳細 & 二層 Q&A, JA）

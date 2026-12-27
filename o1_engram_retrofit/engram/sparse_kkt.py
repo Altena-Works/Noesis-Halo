@@ -15,6 +15,8 @@ from typing import Sequence
 
 import numpy as np
 
+from o1_engram_retrofit.native.rust_ops import solve_sparse_kkt_native
+
 
 @dataclass(frozen=True)
 class KKTResult:
@@ -126,6 +128,10 @@ def solve_sparse_kkt(
         lq_s = np.full(t.size, -math.log(float(V)), dtype=np.float64)
         rem_v = V - t.size
         lq_out = math.log(float(rem_v) / float(V)) if rem_v > 0 else -math.inf
+
+    native_kkt = solve_sparse_kkt_native(t, c, lq_s, lq_out, lam, max_support, n_iters)
+    if native_kkt is not None:
+        return KKTResult(*native_kkt)
 
     # 1. Analytical singleton shortcut (exact in FP64 for both uniform and model-conditioned!)
     if t.size == 1:
