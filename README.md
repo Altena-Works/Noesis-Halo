@@ -15,6 +15,11 @@
 </p>
 
 <p align="center">
+  <strong>English</strong> ·
+  <a href="README_ja.md">日本語</a>
+</p>
+
+<p align="center">
   <a href="docs/technical_report.md">Technical Report (JA)</a> ·
   <a href="docs/strict_o1_total_memory_spec.md">Strict O(1) Spec</a> ·
   <a href="https://github.com/Altena-Works/llama.cpp-noesis">llama.cpp-noesis (C++17)</a> ·
@@ -22,42 +27,42 @@
   <a href="https://github.com/Altena-Works/Noesis-Halo/tree/v1">v1 Archive</a>
 </p>
 
-任意の事前学習済み Hugging Face LLM に対し、**バックボーン重みを 0-bit 無改変**のまま **Strict Total-O(1) メモリ（GPU VRAM 増分 `0 B`・Host RAM 増分 `0 B`・ディスク退避 `0 B`・1 ステップ検索計算量 O(1)）** を後付けする長文記憶アーキテクチャおよびツールキットです。
+**Noesis-Halo** is a long-context memory architecture and retrofit toolkit that attaches **Strict Total-O(1) memory** (`0 B` GPU VRAM growth, `0 B` Host RAM growth, `0 B` disk spill, and O(1) per-step retrieval) to any pretrained Hugging Face LLM while keeping **backbone weights 0-bit unchanged**.
 
-標準的な Decoder Transformer（Qwen2.5 / Llama / GPT-2 等）から、Hybrid SWA-Global・NoPE・Attention Softcap・GQA・30B INT4 Out-of-Core モデル（Gemma-3 / Qwen3.5 / LFM3 / Muse-Glimmer 30B 等）まで、モデルコードを改変せず読み取り専用フックと `Cache` インターフェースのみで動作します。
+It works across standard Decoder Transformers (Qwen2.5, Llama, GPT-2, etc.) as well as Hybrid SWA-Global, NoPE, Attention Softcap, GQA, and 30B INT4 Out-of-Core models (Gemma-3, Qwen3.5, LFM3, Muse-Glimmer 30B, etc.) strictly through read-only hooks and the standard `Cache` interface—with zero model-code modification.
 
-- **技術レポート（詳細ベンチマーク・考察・Q&A, JA）**: [`docs/technical_report.md`](docs/technical_report.md)
-- **Strict Total-O(1) 設計仕様書**: [`docs/strict_o1_total_memory_spec.md`](docs/strict_o1_total_memory_spec.md)
-- **C++17 ネイティブコア & `llama.cpp` 統合**: [`cpp/include/llama-noesis-halo.h`](cpp/include/llama-noesis-halo.h) / [`Altena-Works/llama.cpp-noesis`](https://github.com/Altena-Works/llama.cpp-noesis)
-- **30B INT4 後付けモデルバンドル（v2 最新）**: [`4ltena/Muse-Glimmer-1.5-30B-INT4-noesis-halo-v2`](https://huggingface.co/4ltena/Muse-Glimmer-1.5-30B-INT4-noesis-halo-v2) *(`meta-models/Muse-Glimmer-1.5-30B-INT4` バックボーン 0-bit 無改変・OOC `NeuralTopicGistEncoder` 統合済)*
-- **旧リリース（v1 アーカイブ）**: Git タグ [`v1`](https://github.com/Altena-Works/Noesis-Halo/tree/v1) / HF [`4ltena/Muse-Glimmer-1.5-30B-INT4-noesis-halo`](https://huggingface.co/4ltena/Muse-Glimmer-1.5-30B-INT4-noesis-halo)
-- **関連アーキテクチャ（Zero-KV ネイティブ事前学習）**: [`Altena-Works/Noesis`](https://github.com/Altena-Works/Noesis)
+- **Technical Report (full benchmarks, analysis & Q&A, JA)**: [`docs/technical_report.md`](docs/technical_report.md)
+- **Strict Total-O(1) Design Specification**: [`docs/strict_o1_total_memory_spec.md`](docs/strict_o1_total_memory_spec.md)
+- **Zero-Dependency C++17 Core & `llama.cpp` Integration**: [`cpp/include/llama-noesis-halo.h`](cpp/include/llama-noesis-halo.h) / [`Altena-Works/llama.cpp-noesis`](https://github.com/Altena-Works/llama.cpp-noesis)
+- **30B INT4 Retrofitted Model Bundle (v2 Latest)**: [`4ltena/Muse-Glimmer-1.5-30B-INT4-noesis-halo-v2`](https://huggingface.co/4ltena/Muse-Glimmer-1.5-30B-INT4-noesis-halo-v2) *(SafeTensors, 0-bit unchanged `meta-models/Muse-Glimmer-1.5-30B-INT4` backbone with integrated OOC `NeuralTopicGistEncoder`)* · [`Q4_1 GGUF`](https://huggingface.co/4ltena/Muse-Glimmer-1.5-30B-INT4-noesis-halo-v2-GGUF)
+- **Previous Release (v1 Archive)**: Git tag [`v1`](https://github.com/Altena-Works/Noesis-Halo/tree/v1) / HF [`4ltena/Muse-Glimmer-1.5-30B-INT4-noesis-halo`](https://huggingface.co/4ltena/Muse-Glimmer-1.5-30B-INT4-noesis-halo)
+- **Related Architecture (Zero-KV Native Pretraining)**: [`Altena-Works/Noesis`](https://github.com/Altena-Works/Noesis)
 
-> **ステータス（2026-12-27 / Noesis-Halo v2）**: **Noesis-Halo v2** では、**6+1 型付き有界辞書**（`DIRECTIVE / SPEAKER / CODE / ENTITY / DECISION / ANCHOR + general` + Tier-D Soft Floor）、**自然文反事実スワップ棄権 & 暗黙リビジョン**（OOD 64K `NL棄権 0% → 100%`・`NL暗黙改訂 50% → 100%`）、**42.2K 連続 6 ターン対話 `6/6 PASS`**、**0.5B→4B 6 モデル段階スケーリング `47/48 (97.9%) > Full-KV 39/48 (81.2%)`**、**`Muse-Glimmer-1.5-30B-INT4` v2 全検証 PASS（`T=4096 +0.028%`, 64K `14/14 PASS`, OOC Gist 統合済）**、および Thinking モデル向け **`HarmonyThinkingGuard`** + **0-bit BF16 Hybrid OOC**（`hybrid_ooc.py`）を追加・検証しました（[§9 検証結果サマリー](#9-検証結果サマリー通常-llm--v1--v2-比較) 参照）。
+> **Status (2026-12-27 / Noesis-Halo v2)**: **Noesis-Halo v2** introduces the **6+1 typed bounded dictionary** (`DIRECTIVE / SPEAKER / CODE / ENTITY / DECISION / ANCHOR + general` with Tier-D Soft Floor), **natural-language counterfactual-swap abstention & implicit revision** (64K OOD `NL Abstain 0% → 100%`, `NL Implicit Revision 50% → 100%`), **42.2K 6-turn continuous dialogue `6/6 PASS`**, **0.5B–4B 6-model progressive scaling `47/48 (97.9%) > Full-KV 39/48 (81.2%)`**, **full `Muse-Glimmer-1.5-30B-INT4` v2 verification (`T=4096 +0.028%`, 64K `14/14 PASS`, integrated OOC Gist)**, plus **`HarmonyThinkingGuard`** for thinking models and **0-bit BF16 Hybrid OOC** (`hybrid_ooc.py`) (see [§9 Verification Summary](#9-verification-summary-standard-llm--v1--v2)).
 
 ![Noesis-Halo v2 Architecture](docs/assets/architecture_noesis_halo_v2.png)
 
 ---
 
-## 1. 設計原則と非交渉不変条件（Hard Invariants）
+## 1. Design Principles & Non-Negotiable Hard Invariants
 
-Noesis-Halo は、以下の 7 条件を全モデル・全評価で無例外に満たすよう設計されています（詳細仕様: [`docs/strict_o1_total_memory_spec.md`](docs/strict_o1_total_memory_spec.md)）。
+Noesis-Halo enforces seven hard invariants across all models and evaluations without exception (full specification in [`docs/strict_o1_total_memory_spec.md`](docs/strict_o1_total_memory_spec.md)):
 
-| ID | 不変条件 | 厳密定義 |
+| ID | Invariant | Formal Definition |
 | :--- | :--- | :--- |
-| **INV-1** | **0-bit バックボーン凍結** | 元 LLM の全重みテンソルの SHA-256 が完全に不変。モデル本体へのモンキーパッチを行わず、フックと `Cache` API のみで介入する。 |
-| **INV-2** | **0-bit 短文完全同一** | 追い出し未発生区間（ $`T \le W`$ ）では Recall・多重度マスク・補助経路を完全バイパスし、元モデルと `diff_bits == 0` で一致する。 |
-| **INV-3** | **0-bit ゼロ先読み因果性** | チャンク内位置 $`t_0 + c`$ のロジットが未来トークン $`t_0 + c'`$ （ $`c' > c`$ ）の摂動に対して `diff_bits == 0` で完全不変。 |
-| **INV-4** | **厳密 O(1) GPU VRAM** | 初期化後、 $`T = 4\text{K} \to 64\text{K} \to 1\text{M}+`$ にわたり永続 GPU バッファ増分が厳密 **`0 bytes`**。 |
-| **INV-5** | **厳密 O(1) Host RAM & `0 B` ディスク** | 初期化時に全 Host 配列を固定確保し、増分 **`0 bytes`**・ディスク退避（SQLite 等）**`0 bytes`** を強制する。 |
-| **INV-6** | **厳密 O(1) ステップ検索時間** | 走査上限を固定ブロック数 $`N_{\text{tot}} = 2{,}048`$ ・固定エピソード数 $`N_{\text{ep}} = 256`$ に制限し、検索遅延が $`T`$ に依存しない。 |
-| **INV-7** | **チャンク不変性 & `0%` Revoked 漏洩** | `R → M → L` 昇格とエピソード分割はストリーミングチャンク幅 $`C \in \{1, 4, 16, 32\}`$ に対してビット一致。`Revoked (11)` 記憶は全経路で $`-\infty`$ 遮断（漏洩 `0%`）。 |
+| **INV-1** | **0-bit Frozen Backbone** | SHA-256 digests of every upstream LLM weight tensor remain identical. Intervenes solely via read-only hooks and the `Cache` API without monkey-patching model code. |
+| **INV-2** | **0-bit Short-Context Identity** | Before eviction occurs ( $`T \le W`$ ), recall, multiplicity masking, and auxiliary paths are completely bypassed, matching the base model with `diff_bits == 0`. |
+| **INV-3** | **0-bit Zero-Lookahead Causality** | Logits at intra-chunk position $`t_0 + c`$ are bit-exact (`diff_bits == 0`) under arbitrary perturbations to future tokens $`t_0 + c'`$ ( $`c' > c`$ ). |
+| **INV-4** | **Strict O(1) GPU VRAM** | After initialization, persistent GPU buffer growth from $`T = 4\text{K} \to 64\text{K} \to 1\text{M}+`$ is strictly **`0 bytes`**. |
+| **INV-5** | **Strict O(1) Host RAM & `0 B` Disk** | All Host arrays are preallocated at fixed size (`0 bytes` growth), with disk spilling (e.g., SQLite) strictly forbidden (`0 bytes`). |
+| **INV-6** | **Strict O(1) Per-Step Retrieval Time** | Scan budgets are strictly capped at $`N_{\text{tot}} = 2{,}048`$ blocks and $`N_{\text{ep}} = 256`$ episodes, keeping retrieval latency independent of $`T`$. |
+| **INV-7** | **Chunk Invariance & `0%` Revoked Leakage** | `R → M → L` promotion and episode segmentation are bit-identical across streaming chunk widths $`C \in \{1, 4, 16, 32\}`$. `Revoked (11)` memories are masked to $`-\infty`$ across all paths (`0%` leak). |
 
 ---
 
-## 2. 全体アーキテクチャ
+## 2. System Architecture
 
-Noesis-Halo は、**「近い記憶は生 KV、遠い記憶ほど位相整合しつつ粗粒化し、固有名詞は固定辞書＋逐語保護枠へ、話題の流れと方向性はエピソード要約バンクへ分離し、境界コントローラで O(1) 再構成する」** 5 層（Tier-0 〜 Tier-3）構成をとります。
+Noesis-Halo implements a 5-tier (Tier-0 through Tier-3) hierarchy: **keep recent context as raw KV, progressively coarsen distant context with phase-aligned RoPE, protect structured facts (directives, speakers, identifiers, code, decisions, anchors) in a 6+1 typed bounded dictionary + verbatim pinned tier, track mesoscale topic flow in an episode gist bank, and reconstruct relevant recall slots in O(1) at turn boundaries.**
 
 ```mermaid
 flowchart TD
@@ -67,7 +72,7 @@ flowchart TD
 
     T0["Tier-0: GPU Working Desk - Strict O(1) VRAM\n[ Sink(S=4) | Recall(K=512) | RecentRing(W=1024) ]"]
     T1["Tier-1: HostPyramidKV - Fixed N_tot=2048 x 16 slots\nTier-R (1x, 256) -> Tier-M (4x, 512) -> Tier-L (16x, 1024)\n+ Tier-D Verbatim Pinned (1x, 256) + Fixed Quest + SemIso/SemCtx"]
-    T2["Tier-2: BoundedIdentifierDict - Pure RAM O(1)\n8-Way Set-Associative (16,384 keys x 8 posts)\nGeneration Check + 2-bit Belief (Active / Superseded / Revoked)"]
+    T2["Tier-2: BoundedIdentifierDict - Pure RAM O(1)\n8-Way Set-Associative (16,384 keys x 8 posts) · 6+1 Typed\nGeneration Check + 2-bit Belief (Active / Superseded / Revoked)"]
     T25["Tier-2.5: EpisodeGistBank - Fixed N_ep=256\nTopic Centroid + Trajectory (tail - head) + 16 Stems + 4 Dates\nOptional NeuralTopicGistEncoder (0.5-0.7M, SafeTensors)"]
     T3["Tier-3: TBCRStrictO1Controller\nContinuous Stream: Zero-Lookahead CSR + +log(m_r) Mask\nTurn Boundary: 4-Channel RRF + Gram-Schmidt + Dual Abstention + MMR"]
 
@@ -84,151 +89,150 @@ flowchart TD
     T3 -- "Selected KV + FP32 RoPE Rephase + +log(m_r)" --> T0
 ```
 
-### 2 つの実行経路の統合
-単一の `StrictO1PyramidConfig`（単一ロック設定 `W=1024, S=4, K=512`、棄権ゲート常時 ON）のまま、用途に応じて以下の 2 経路が自動で協調します。
+### Dual-Path Unification
+Under a single locked `StrictO1PyramidConfig` (`W=1024, S=4, K=512`, abstention gate always ON), two complementary paths coordinate automatically:
 
-1. **連続ストリーム経路（CSR: Causal-Staircase Recall）**: 言語モデリング・連続生成時に稼働。ゼロ先読み階段マスクと 2 段階 Quest 上界により、短期〜中期の PPL をほぼ無劣化（`< +0.1%` 級）に保ちます。
-2. **境界再構成経路（Adaptive Per-Turn TBCR）**: ターン境界・質問境界で稼働。4 チャネル非対称 RRF（辞書・意味重心・Quest・エピソード Gist）と Dual Abstention Gate により、超長文から関連ブロックのみを O(1) 時間で GPU Recall 枠へ復帰させます。
+1. **Continuous Stream Path (CSR: Causal-Staircase Recall)**: Active during language modeling and continuous generation. Uses a zero-lookahead staircase mask and 2-stage Quest upper bounds to maintain near-lossless short-to-mid-range perplexity (`< +0.1%`).
+2. **Boundary Reconstruction Path (Adaptive Per-Turn TBCR)**: Active at turn and query boundaries. Combines 4-channel asymmetric RRF (lexical dictionary, semantic centroid, Quest, episode gist) with a Dual Abstention Gate to restore only relevant historical blocks into the GPU Recall buffer in O(1) time.
 
 ---
 
-## 3. 各層の詳細設計
+## 3. Tier-by-Tier Design
 
-### 3.1 Tier-0: GPU Working Desk（`StrictO1PyramidLayer`）
-実装: [`tbcr_o1_controller.py`](o1_engram_retrofit/cache/tbcr_o1_controller.py)
+### 3.1 Tier-0: GPU Working Desk (`StrictO1PyramidLayer`)
+Implementation: [`tbcr_o1_controller.py`](o1_engram_retrofit/cache/tbcr_o1_controller.py)
 
-- **固定レイアウト**: `[Sink(S=4) | Recall(K=512) | RecentRing(W=1024)]` を Global Attention 層（ $`L_g`$ 層）のみに適用します。ネイティブの SWA / Linear / SSM 層は既に O(1) のため無介入で透過します。
-- **共有スクラッチマスクによるゼロ重み改変 $`+\log m_r`$ 注入**:
-  - 初期化時に全層共有の固定 GPU バッファ 1 本（`[1, Hq_max, C_max, kv_max]`、約 `2〜3.6 MiB`、 $`L_g`$ に比例しない）を確保します。
-  - Recall 枠に多重度 $`m_r > 1`$ （Tier-M / Tier-L プロトタイプ）が含まれる場合のみ、`forward_pre_hook` で共有マスクを差し替え、直後の `Cache.update()` で有効位置にのみ $`+\log m_r`$ を in-place 加算します。
-  - `attention_mask` は Softcap 適用後・`softmax` 直前に加算されるため、Gemma-3 / Muse-Glimmer 等の Attention Softcap 付きモデルでも数学的に完全厳密です。
+- **Fixed Layout**: Applies `[Sink(S=4) | Recall(K=512) | RecentRing(W=1024)]` strictly to Global Attention layers ($`L_g`$ layers). Native SWA, Linear, and SSM layers are already O(1) and pass through untouched.
+- **Zero-Weight-Edit $`+\log m_r`$ Injection via Shared Scratch Mask**:
+  - Preallocates a single shared GPU scratch buffer (`[1, Hq_max, C_max, kv_max]`, ~`2–3.6 MiB`, independent of $`L_g`$).
+  - Whenever Recall contains coarsened prototypes with multiplicity $`m_r > 1`$ (Tier-M / Tier-L), a `forward_pre_hook` swaps in the shared mask and `Cache.update()` adds $`+\log m_r`$ in-place strictly at valid positions.
+  - Because `attention_mask` is applied after Attention Softcap and immediately before `softmax`, probability-mass conservation remains exact even on softcapped models (Gemma-3, Muse-Glimmer, etc.).
 
-### 3.2 Tier-1: 階層曖昧化 KV ピラミッド（`HostPyramidKV`）
-実装: [`pyramid_kv.py`](o1_engram_retrofit/cache/pyramid_kv.py)
+### 3.2 Tier-1: Hierarchical Coarsening KV Pyramid (`HostPyramidKV`)
+Implementation: [`pyramid_kv.py`](o1_engram_retrofit/cache/pyramid_kv.py)
 
-全 Host 退避記憶を共通ブロック幅 $`P = 16`$ スロットの単一連続配列 `slot_id ∈ [0, N_tot - 1]` で管理します（標準プロファイル `O1-Std`: $`N_{\text{tot}} = 2{,}048`$ ブロック、`O1-Lite`: 半分の $`1{,}024`$ ブロック）。
+All offloaded Host memory is stored in a single contiguous fixed-width block array (`P = 16` slots per block, `slot_id ∈ [0, N_tot - 1]`; standard `O1-Std` profile uses $`N_{\text{tot}} = 2{,}048`$ blocks, while `O1-Lite` uses $`1{,}024`$ blocks):
 
-| 層 | 固定ブロック数 | 圧縮率 | 1 ブロック構成（ $`P=16`$ スロット） | 論理被覆幅 | 置換ポリシー |
+| Tier | Fixed Blocks | Compression | Block Composition ($`P=16`$ slots) | Logical Span | Replacement Policy |
 | :--- | :---: | :---: | :--- | :---: | :--- |
-| **Tier-R**（直近生退避） | `256` | `1×` | 生 INT8 KV `16` スロット（全 $`m_s = 1`$ ） | `4,096` tok | FIFO リング（溢れを Tier-M ステージへ） |
-| **Tier-M**（中距離曖昧化） | `512` | `4×` | 逐語アンカー `A_M=6` ( $`m=1`$ ) + 位相整合プロトタイプ `B_M=10` ( $`\sum m = 58`$ ) | `32,768` tok | FIFO リング（溢れを Tier-L ステージへ） |
-| **Tier-L**（長期粗ブロック） | `1,024` | `16×` | 逐語アンカー `A_L=4` ( $`m=1`$ ) + 再統合プロトタイプ `B_L=12` ( $`\sum m = 252`$ ) | `262,144+` tok | 優先度置換（Salience × Access × 2-bit 状態） |
-| **Tier-D**（辞書逐語保護） | `256` | `1×` | 識別子・訂正事実の逐語 INT8 KV `16`（全 $`m_s = 1`$ ） | 任意距離 ( $`T \to \infty`$ ) | 2-bit 状態 + Salience/IDF 置換 |
+| **Tier-R** (Recent Raw) | `256` | `1×` | `16` raw INT8 KV slots (all $`m_s = 1`$) | `4,096` tok | FIFO ring (overflow stages to Tier-M) |
+| **Tier-M** (Mid-Term Coarsened) | `512` | `4×` | `A_M=6` verbatim anchors ($`m=1`$) + `B_M=10` phase-aligned prototypes ($`\sum m = 58`$) | `32,768` tok | FIFO ring (overflow stages to Tier-L) |
+| **Tier-L** (Long-Term Macro) | `1,024` | `16×` | `A_L=4` verbatim anchors ($`m=1`$) + `B_L=12` merged prototypes ($`\sum m = 252`$) | `262,144+` tok | Priority eviction (Salience × Access × 2-bit belief) |
+| **Tier-D** (Verbatim Pinned) | `256` | `1×` | `16` verbatim INT8 KV slots for protected facts (all $`m_s = 1`$) | Arbitrary ($`T \to \infty`$) | 6+1 Soft Floor + Elastic 40 + 2-bit belief eviction |
 
-主な機構:
-- **KIVI スタイル混合 INT8 量子化**: Key はブロック内チャネル外れ値に強い **per-channel INT8**（`_quantize_int8_per_channel`）、Value は **per-token 対称 INT8**（`_quantize_int8_sym`）で格納。
-- **チャンクサイズ不変昇格**: 追い出しトークンがちょうど `16` 個揃うたびに Tier-R へ確定し、`4` R-ページで 1 M-ブロック、`4` M-ブロックで 1 L-マクロへ昇格するため、チャンクサイズ $`C`$ に依存せずビット一致します。
-- **全層同期 Salience 選定**: 識別子一致・正規化 IDF・70% 深度隠れ状態ノルム・Key ノルムの加重和で全層共通の重要度 $`u_i`$ を計算し、逐語アンカー（`A_M=6`, `A_L=4`）を決定的に保護します。
-- **Phase-Aligned FP32 RoPE Coarsening & 多重度保存**:
-  背景サブグループ $`C_c`$ を代表位置 $`p_c = \lfloor \sum m_i p_i / m_c \rceil`$ へ厳密 FP32 相対回転 $`\tilde{k}_i = R(p_c - p_i) k_i`$ で位相整合した上で多重度加重平均し（NoPE 層は恒等）、Attention 時に $`+\log m_c`$ を加算して確率質量を保存します（常に $`\sum_{s=0}^{15} m_{b,s} \in \{16, 64, 256\}`$ ）。
-- **統合固定索引**: 全ブロックの Quest 包絡線（`p_kmin / p_kmax` fp16）および孤立／双方向補間済み意味重心（`sem_iso / sem_ctx` fp16）を事前確保配列へ in-place 更新します。
+Key mechanisms:
+- **KIVI-Style Mixed INT8 Quantization**: Keys use **per-channel INT8** (`_quantize_int8_per_channel`) to preserve channel outliers; Values use **per-token symmetric INT8** (`_quantize_int8_sym`).
+- **Chunk-Size-Invariant Promotion**: Evicted tokens seal into Tier-R strictly every `16` tokens; `4` Tier-R pages merge into `1` Tier-M block, and `4` Tier-M blocks merge into `1` Tier-L macro-block—ensuring bit-identical state regardless of streaming chunk size $`C`$.
+- **Cross-Layer Synchronized Salience**: Computes a shared per-token importance score $`u_i`$ from identifier matches, normalized IDF, 70%-depth hidden-state norm, and Key norm to deterministically preserve verbatim anchors (`A_M=6`, `A_L=4`).
+- **Phase-Aligned FP32 RoPE Coarsening & Multiplicity Conservation**: Background subgroups $`C_c`$ are rotated in FP32 to representative position $`p_c = \lfloor \sum m_i p_i / m_c \rceil`$ via relative rotation $`\tilde{k}_i = R(p_c - p_i) k_i`$ before multiplicity-weighted averaging (identity on NoPE layers), with $`+\log m_c`$ restoring exact attention mass ($`\sum_{s=0}^{15} m_{b,s} \in \{16, 64, 256\}`$).
+- **Unified Fixed Indices**: Quest envelopes (`p_kmin / p_kmax`, fp16) and isolated/contextually smoothed semantic centroids (`sem_iso / sem_ctx`, fp16) update in-place inside preallocated arrays.
 
-### 3.3 Tier-2: 純粋 RAM 完結・有界識別子辞書（`BoundedIdentifierDict`）
-実装: [`bounded_dict.py`](o1_engram_retrofit/cache/bounded_dict.py)
+### 3.3 Tier-2: Pure-RAM 6+1 Typed Bounded Identifier Dictionary (`BoundedIdentifierDict`)
+Implementation: [`bounded_dict.py`](o1_engram_retrofit/cache/bounded_dict.py)
 
-曖昧化（Tier-M / L）で薄れやすい固有名詞・コード・数値・日付・訂正事実を、補助 LLM なしで決定的に保持します。
+Deterministically preserves directives, speakers, code symbols, named entities, decisions, and temporal anchors that would otherwise blur under Tier-M/L coarsening—without an auxiliary LLM.
 
-- **8-Way Set-Associative 固定ハッシュテーブル**: `2,048 sets × 8 ways = 16,384` キー × 最大 `8` 投稿（`disk_spill_enabled = False` をコード上で強制）。
-- **世代番号整合（O(1) GC ゼロ無効化）**: ブロック $`b`$ が上書きされると `block_gen[b] += 1` されるだけで、辞書側の旧投稿は照合時の `post_gen != block_gen[b]` 判定により O(1) で無効化されます。
-- **`Tier-D` 自動ピン留め**: ページ最大 Salience が閾値（既定 `pin_salience_thresh = 2.10`）を超えると、そのページの生 KV を `Tier-D` にもコピー保護し、背景ストリームが `1M` トークン以上流れても無劣化（ $`m=1`$ ）で保持します。
-- **2-bit 信念状態 & Active Revision / Revocation**:
+- **Dual-Partition 8-Way Set-Associative Fixed Hash Table**: `2,048 sets × 8 ways = 16,384` keys × up to `8` postings (`disk_spill_enabled = False` enforced in code). Separates structured identifiers (Table A) from general terms (Table B) so background prose cannot evict structured keys.
+- **6+1 Typed Classes & Tier-D Soft Floor**: Guarantees minimum protected capacity for `DIRECTIVE / SPEAKER / CODE / ENTITY / DECISION / ANCHOR + general` plus a shared 40-slot Elastic pool, preventing starvation under 100-page single-class entity floods.
+- **Generation-Number Validation (Zero-GC O(1) Invalidation)**: Overwriting block $`b`$ increments `block_gen[b]`, invalidating stale dictionary postings in O(1) via `post_gen != block_gen[b]`.
+- **2-Bit Belief State & Active Revision / Revocation**:
   - `00 Empty` / `01 Active` / `10 Superseded` / `11 Revoked`
-  - 同一エンティティの訂正マーカー（`updated / changed / revised / instead / 変更 / 修正 / 更新` 等）を検出すると旧 `Tier-D` ブロックへ自動で `Superseded` ペナルティを付与。
-  - 明示的 `revoke`（`11`）は不可逆であり、全検索経路で $`-\infty`$ 遮断されます。
+  - Automatically applies a `Superseded` penalty to older `Tier-D` blocks when explicit or implicit updates (`updated / changed / revised / instead`, etc.) arrive for the same entity.
+  - Explicit `revoke` (`11`) is irreversible and hard-masked to $`-\infty`$ across every retrieval path.
 
-### 3.4 Tier-2.5: コンパクト話題・方向性要約バンク（`EpisodeGistBank` + `NeuralTopicGistEncoder`）
-実装: [`episode_gist.py`](o1_engram_retrofit/cache/episode_gist.py), [`gist_trainer.py`](o1_engram_retrofit/training/gist_trainer.py)
+### 3.4 Tier-2.5: Compact Topic & Trajectory Bank (`EpisodeGistBank` + `NeuralTopicGistEncoder`)
+Implementation: [`episode_gist.py`](o1_engram_retrofit/cache/episode_gist.py), [`gist_trainer.py`](o1_engram_retrofit/training/gist_trainer.py)
 
-TBCR の固有名詞コアを保ったまま、「何の話題について話しており、どこへ向かったか」という中規模（メソスケール）の文脈概要を O(1) で保持する補助チャネル（Channel D）です。
+An O(1) auxiliary channel (Channel D) that tracks mesoscale topic context and discourse direction ("what is being discussed and where it moved") alongside TBCR's exact-fact core.
 
-- **`EpisodeGistBank`（固定 `N_ep = 256` エピソード）**:
-  - 確定した 16 トークンページ単位でオンライン因果的に話題境界（コサイン類似度 `< 0.30`、構造ヘッダ、または最大 `12` ページ上限）を検出し、チャンク不変にエピソードを区切ります。
-  - 各エピソードに重心 `ep_gist_vec`・冒頭 `ep_head_vec`・末尾 `ep_tail_vec`・**推移方向 `ep_dir_vec = normalize(tail - head)`** に加え、上位 `16` 語の機械的語幹スケッチと `4` 個の時間アンカー（年月）を固定配列で保持します。
-- **`NeuralTopicGistEncoder`（オプション・既定 ON、約 `0.5M〜0.7M` パラメータ）**:
-  - 既存の汎用埋め込みモデル（BGE / E5 / SBERT 等）と異なり、生テキストを外部エンコーダで再計算せず、**本体 LLM の 70% 深度隠れ状態**をそのまま流用します。
-  - 構造: 背景平均除去 $`x = h - \mu_{\text{bg}}`$ → 閉形式の**スペクトル白色化射影** $`W_{\text{whiten}} \in \mathbb{R}^{256 \times D}`$ （All-but-the-Top + べき乗則により構文・位置の異方性ノイズを除去）→ **ゼロ初期化低ランク残差** $`B(\mathrm{SiLU}(A x))`$ （`rank = 64`、最悪でも解析的白色化と同等以上を構造保証）→ $`L_2`$ 単位球正規化。
-  - **厳格な非汚染学習（Anti-Benchmaxing）**: 一般テキスト（WikiText-2 `train` / `validation`）のみを使用し、同一段落の前半↔後半対照学習で数秒（`2〜3 s`）で完結します。LongMemEval / LoCoMo 等の対話・QA ベンチマークデータは一切使用しません。
-  - エンコーダ未装着時は自動的にパラメータゼロの機械的 + Salience 加重 Gist にフォールバックします。
+- **`EpisodeGistBank` (Fixed `N_ep = 256` Episodes)**:
+  - Performs online causal topic-boundary detection on sealed 16-token pages (cosine similarity `< 0.30`, structural headers, or `12`-page cap) with exact chunk-size invariance.
+  - Stores fixed-size arrays for topic centroid `ep_gist_vec`, head `ep_head_vec`, tail `ep_tail_vec`, **trajectory vector `ep_dir_vec = normalize(tail - head)`**, top-`16` lexical stems, and `4` date anchors.
+- **`NeuralTopicGistEncoder` (Optional, Default ON, ~`0.5M–0.7M` Parameters)**:
+  - Unlike external embedding models (BGE / E5 / SBERT), it never re-encodes raw text; it reuses the **backbone LLM's own 70%-depth hidden states**.
+  - Architecture: background mean subtraction $`x = h - \mu_{\text{bg}}`$ → closed-form **spectral whitening projection** $`W_{\text{whiten}} \in \mathbb{R}^{256 \times D}`$ (All-but-the-Top + power-law isotropic cleanup) → **zero-initialized low-rank residual** $`B(\mathrm{SiLU}(A x))`$ (`rank = 64`, guaranteeing performance at least equal to analytical whitening) → $`L_2`$ unit-sphere normalization.
+  - **Strict Anti-Benchmaxing Training**: Trained solely on general prose (WikiText-2 `train` / `validation`) via self-supervised first-half↔second-half paragraph contrast in `2–3 s`. Zero dialogue/QA benchmark data (LongMemEval, LoCoMo, etc.) is ever touched.
+  - Automatically falls back to zero-parameter salience-weighted gist when no encoder weights are present.
 
-### 3.5 Tier-3: 適応境界再構成コントローラ（`TBCRStrictO1Controller`）
-実装: [`tbcr_o1_controller.py`](o1_engram_retrofit/cache/tbcr_o1_controller.py)
+### 3.5 Tier-3: Adaptive Boundary Reconstruction Controller (`TBCRStrictO1Controller`)
+Implementation: [`tbcr_o1_controller.py`](o1_engram_retrofit/cache/tbcr_o1_controller.py)
 
-クエリ／ターン境界で、有効かつ非 `Revoked` なブロック集合（最大 `2,048` ブロック）に対し以下を O(1) 時間で実行します。
+At each query or turn boundary, runs a 6-step O(1) pipeline over all valid, non-`Revoked` blocks (at most `2,048`):
 
-1. **4 チャネル非対称 RRF + Gram-Schmidt 直交残差拡張 + Per-Turn Continuity**:
-   - **Channel A（Lexical）**: `BoundedIdentifierDict` の特異度加重 BM25 + Bigram（重み `1.1`）
-   - **Channel B（Semantic + Gram-Schmidt）**: 双方向隣接補間済み意味重心 `SemCtx`（ $`\gamma_{\text{prev}} = 0.25,\; \gamma_{\text{next}} = 0.15`$ 、重み `1.4`）＋ 上位 2 アンカーへの直交射影残差 $`q_\perp`$ による最大 `10` 件の多ホップ・言い換えブリッジ抽出
-   - **Channel C（Quest Attention 上界）**: 最終 Global 層の Quest 上界スコア（重み `0.8`）
-   - **Channel D（Episode / Topic-Direction Gist）**: `EpisodeGistBank` による重心・末尾・推移方向＋語幹・日付一致スコア（重み `1.3`）
-   - 指示語やフォローアップ質問では前ターンの EMA 文脈を引き継ぐ Per-Turn Continuity を適用。
-2. **重複排除 & Adaptive Safe Soft-ID & 2-bit 信念フィルタ**:
-   - 同一論理ページが複数層に存在する場合は常に細かい層（`Tier-D > Tier-R > Tier-M > Tier-L`）を採用し二重計上を防止。
-   - 高特異度コード・複合識別子を含むクエリに対して不一致候補へ Soft-ID ペナルティを適用し、`Superseded` ブロックを減衰、`Revoked` は完全除外。
-3. **常時 ON Dual Abstention Gate（誤記憶混入防止）**:
-   - **Relevance Floor**: 絶対証拠スコアが $`\tau_{\text{rel}} = 0.18`$ 未満かつ希少識別子一致ゼロなら棄権。
-   - **反事実スワップマージン $`\Lambda_{\text{swap}}`$**: クエリ中の固有エンティティを候補内の別エンティティへ置換した反事実スコア $`S_{\text{alt}}^*`$ との差が閾値を下回る場合、別エンティティ記憶の誤帰属と判定して過去想起を棄権。
-4. **Score-Variance 適応枠配分 + 時間分散 MMR**:
-   - **Peaked**（単一針・固有事実: $`\Delta_5 \ge 0.18`$ かつトップ確信度 $`\ge 0.45`$ ）: `K_blk = 8`（`128` スロット）に絞り局所隣接 `±1` を補完。
-   - **Flat-Hybrid**（多ホップ・要約・対話）: `K_blk = 24`（`384` スロット）を確保し、時間分散ペナルティ付き MMR（ $`\eta_{\text{time}} = 0.35`$ ）で複数時期から収集。
+1. **4-Channel Asymmetric RRF + Gram-Schmidt Orthogonal Expansion + Per-Turn Continuity**:
+   - **Channel A (Lexical)**: Specificity-weighted BM25 + Bigram over `BoundedIdentifierDict` (weight `1.1`)
+   - **Channel B (Semantic + Gram-Schmidt)**: Contextually smoothed centroids `SemCtx` ($`\gamma_{\text{prev}} = 0.25,\; \gamma_{\text{next}} = 0.15`$, weight `1.4`) plus orthogonal residual $`q_\perp`$ against the top-2 anchors to bridge up to `10` multi-hop / paraphrased blocks
+   - **Channel C (Quest Attention Upper Bound)**: Final Global layer Quest bound (weight `0.8`)
+   - **Channel D (Episode / Topic-Direction Gist)**: Centroid, tail, trajectory, stem, and date alignment from `EpisodeGistBank` (weight `1.3`)
+   - Applies EMA Per-Turn Continuity for follow-ups and anaphoric queries.
+2. **Deduplication, Adaptive Safe Soft-ID & 2-Bit Belief Filtering**:
+   - Retains the finest tier (`Tier-D > Tier-R > Tier-M > Tier-L`) per logical page to prevent double-counting.
+   - Applies Soft-ID penalties for mismatched structured codes, entities, or speakers; down-weights `Superseded` blocks; excludes `Revoked` blocks completely.
+3. **Always-ON Dual Abstention Gate**:
+   - **Relevance Floor**: Abstains when absolute evidence falls below $`\tau_{\text{rel}} = 0.18`$ with zero rare-identifier overlap.
+   - **Counterfactual Swap Margin $`\Lambda_{\text{swap}}`$**: Substitutes query entities/speakers with candidate-side alternatives; if the counterfactual score $`S_{\text{alt}}^*`$ comes within margin, abstains to prevent cross-entity/cross-speaker hallucination.
+4. **Score-Variance Adaptive Slot Budgeting + Temporal-Spread MMR**:
+   - **Peaked** (single-needle / exact fact: $`\Delta_5 \ge 0.18`$ and top confidence $`\ge 0.45`$): focuses on `K_blk = 8` (`128` slots) with `±1` local neighbor padding.
+   - **Flat-Hybrid** (multi-hop / summarization / dialogue): allocates `K_blk = 24` (`384` slots) via temporal-spread MMR ($`\eta_{\text{time}} = 0.35`$).
 5. **Span-Aware Contiguous-Run FP32 RoPE Rephasing**:
-   - 現在位置との距離が `rephase_recall_beyond`（既定 `16,384`、NoPE モデルは無効）を超える Recall スロット群に対し、連続ランの相対位置間隔を保ったまま FP32 厳密回転で作業窓直前へ再位相化します。
+   - For recalled spans farther than `rephase_recall_beyond` (default `16,384`; disabled on NoPE models), preserves intra-run relative offsets while rotating contiguous runs in FP32 immediately ahead of the working window.
 
 ---
 
-## 4. メモリ予算（T → ∞ 完全固定）
+## 4. Fixed Memory Budgets (Strict O(1) as T → ∞)
 
-`O1-Std` プロファイル（ $`P = 16,\; N_{\text{tot}} = 2{,}048,\; V_{\text{dict}} = 16{,}384,\; N_{\text{ep}} = 256`$ ）における永続メモリ上限です。 $`T = 64\text{K} \to 1\text{M} \to 1\text{B}`$ へ伸長しても増分は **`0 B`** です（`O1-Lite` では Host ピラミッドが半分になります）。
+Persistent memory ceilings under the `O1-Std` profile ($`P = 16,\; N_{\text{tot}} = 2{,}048,\; V_{\text{dict}} = 16{,}384,\; N_{\text{ep}} = 256`$). Growth across $`T = 64\text{K} \to 1\text{M} \to 1\text{B}`$ is strictly **`0 B`** (`O1-Lite` halves the Host pyramid).
 
-| モデル | $`L_g / H_{kv} / D_h / D`$ | 固定 GPU VRAM（KV + 共有マスク） | 固定 Host RAM（`O1-Std` 実測/設計） | 旧 O(T) 実装（@1M 参考） |
+| Model | $`L_g / H_{kv} / D_h / D`$ | Fixed GPU VRAM (KV + Shared Mask) | Fixed Host RAM (`O1-Std`) | Full-KV O(T) (@1M Ref.) |
 | :--- | :--- | :---: | :---: | :---: |
 | **`Qwen2.5-1.5B`** | `28 / 2 / 128 / 1536` | `48.0 MiB` | `548.0 MiB` | ~28 GiB |
 | **`Qwen2.5-3B-Instruct`** | `36 / 2 / 128 / 2048` | `61.9 MiB` | `704.2 MiB` | ~36 GiB |
-| **`Qwen3.5-4B`** *(Hybrid)* | `8 / 4 / 256 / 2560` | `~76 MiB` | `~605 MiB` | ~20 GiB |
-| **`Muse-Glimmer-1.5-30B-INT4`** *(Hybrid NoPE)* | `13 / 2 / 128 / 6656` | `101.2 MiB` | `300.4–323.0 MiB` | ~13 GiB *(Global BF16)* |
+| **`Qwen3.5-4B`** *(Hybrid)* | `8 / 4 / 256 / 2560` | `55.6 MiB` | `~605 MiB` | ~20 GiB |
+| **`Muse-Glimmer-1.5-30B-INT4`** *(Hybrid NoPE)* | `13 / 2 / 128 / 6656` | `101.2 MiB` | `301.5 MiB` | ~13 GiB *(Global BF16)* |
 
-> 計測条件および全実測内訳は [`docs/technical_report.md`](docs/technical_report.md) を参照してください（Host RAM には INT8 KV・fp16 スケール・Quest 索引・ステージングバッファ・意味重心・有界辞書・エピソード Gist バンクの全配列を含みます）。
+> See [`docs/technical_report.md`](docs/technical_report.md) for measurement protocols and full per-buffer breakdowns (Host RAM includes INT8 KV, fp16 scales, Quest indices, staging buffers, semantic centroids, bounded dictionary, and episode gist bank).
 
 ---
 
-## 5. スタンドアロン `<model>-noesis-halo` バンドル & SafeTensors 結合仕様
+## 5. Standalone `<model>-noesis-halo` Bundles & SafeTensors Spec
 
-実装: [`bundle.py`](o1_engram_retrofit/bundle.py), [`episode_gist.py`](o1_engram_retrofit/cache/episode_gist.py)
+Implementation: [`bundle.py`](o1_engram_retrofit/bundle.py), [`episode_gist.py`](o1_engram_retrofit/cache/episode_gist.py)
 
-任意の HF モデルを変換すると、元モデルの重みを 0-bit 維持したまま独立した `<model-name>-noesis-halo/` ディレクトリを生成します。`NeuralTopicGistEncoder` は名前空間 `noesis_halo_gist.*` およびヘッダ `__metadata__["noesis_halo_gist_config"]` として SafeTensors へ直接統合できます。
+Retrofitting any Hugging Face model produces a self-contained `<model-name>-noesis-halo/` directory with 0-bit unchanged base weights. `NeuralTopicGistEncoder` integrates natively into SafeTensors under the `noesis_halo_gist.*` namespace and `__metadata__["noesis_halo_gist_config"]`.
 
-### 格納テンソル（`noesis_halo_gist.*`）
+### Stored Tensors (`noesis_halo_gist.*`)
 - `noesis_halo_gist.mu_bg` `[D]`
 - `noesis_halo_gist.whiten_proj.weight` `[d_gist, D]`
 - `noesis_halo_gist.res_a.weight` `[d_mid, D]`
 - `noesis_halo_gist.res_b.weight` `[d_gist, d_mid]`
 - `noesis_halo_gist.logit_scale` `[]`
 
-### 3 つの SafeTensors 格納モード（`--gist-safetensors-mode`）
-1. **`embedded`（既定）**:
-   - 単一 `model.safetensors` モデル: 一時ファイル経由の原子的置換（`os.replace`）により `model.safetensors` へ直接結合（元 HF キャッシュのハードリンクを一切汚さず、結合後に既存全ベーステンソルの 0-bit SHA-256 を検証）。
-   - Sharded モデル（30B 等）: 既存シャードを 1 バイトも触れず、`model.safetensors.index.json` の `weight_map` に `noesis_halo_gist.safetensors` シャードを登録。
-   - ローカル重み無し（`--backbone-mode reference`）: 自動で `noesis_halo.safetensors` へフォールバック。
-2. **`unified`**: 統合アダプタファイル `noesis_halo.safetensors` へ格納。
-3. **`standalone`**: 専用ファイル `noesis_halo_gist.safetensors` へ格納。
+### Three SafeTensors Packaging Modes (`--gist-safetensors-mode`)
+1. **`embedded` (default)**:
+   - Single-file `model.safetensors`: atomically merges via temporary file + `os.replace` (never mutates upstream HF cache hardlinks, and verifies 0-bit SHA-256 across all base tensors post-merge).
+   - Sharded models (e.g., 30B): leaves existing weight shards untouched and registers `noesis_halo_gist.safetensors` inside `model.safetensors.index.json`.
+   - Reference-only bundles (`--backbone-mode reference`): automatically falls back to `noesis_halo.safetensors`.
+2. **`unified`**: saves into `noesis_halo.safetensors`.
+3. **`standalone`**: saves into `noesis_halo_gist.safetensors`.
 
-### O(1) 自動ロード優先順位（`load_gist_from_bundle_dir`）
-`safe_open` のヘッダインデックスを使い、巨大なベース重みを読み込まず対象 4〜5 テンソルのみを O(1) シーク読込します。
+### O(1) Auto-Load Priority (`load_gist_from_bundle_dir`)
+Uses `safe_open` header indexing to seek and load only the 4–5 gist tensors in O(1) without touching large base weights:
 1. `model.safetensors.index.json`
-2. 単一 `model.safetensors`
-3. 統合 `noesis_halo.safetensors`
-4. スタンドアロン `noesis_halo_gist.safetensors`
+2. Single `model.safetensors`
+3. Unified `noesis_halo.safetensors`
+4. Standalone `noesis_halo_gist.safetensors`
 
 ---
 
-## 6. ネイティブ C++17 実装（`cpp/` & `llama.cpp-noesis` 連携）
+## 6. Native C++17 Core (`cpp/` & `llama.cpp-noesis`)
 
-Python 実装と数理・不変条件を完全同期した外部依存ゼロの C++17 コアを [`cpp/include/llama-noesis-halo.h`](cpp/include/llama-noesis-halo.h)・[`cpp/src/llama-noesis-halo.cpp`](cpp/src/llama-noesis-halo.cpp)・[`cpp/tests/test-noesis-halo.cpp`](cpp/tests/test-noesis-halo.cpp) に同梱しており、[`Altena-Works/llama.cpp-noesis`](https://github.com/Altena-Works/llama.cpp-noesis) にも統合されています（Python / PyTorch 推論だけで完結する場合は `llama.cpp-noesis` は不要です）。
+A zero-dependency C++17 core matching the Python implementation's math and hard invariants is included in [`cpp/include/llama-noesis-halo.h`](cpp/include/llama-noesis-halo.h), [`cpp/src/llama-noesis-halo.cpp`](cpp/src/llama-noesis-halo.cpp), and [`cpp/tests/test-noesis-halo.cpp`](cpp/tests/test-noesis-halo.cpp), and is integrated into [`Altena-Works/llama.cpp-noesis`](https://github.com/Altena-Works/llama.cpp-noesis) (not required if you only run Python / PyTorch inference).
 
-- **実装コンポーネント**: `HostPyramidKV`（`R/M/L/D` + Phase-Aligned FP32 RoPE Coarsening + $`+\log m_r`$ マスク注入）、8-Way `BoundedIdentifierDict`、`EpisodeGistBank`、Adaptive Per-Turn TBCR 6 ステップルーター、不可逆 `llama_noesis_halo_revoke()`。
-- **ゼロ依存 SafeTensors O(1) シークローダー**:
-  - `llama_noesis_halo_load_gist_safetensors(ctx, path)` が `model.safetensors` / `model.safetensors.index.json` / `noesis_halo.safetensors` / `noesis_halo_gist.safetensors`（`F32` / `F16` / `BF16`、prefix 有無両対応）を外部ライブラリなしで直接シーク読込します。
-  - 実機計測: `2,946.4 MiB` の実 `Qwen2.5-1.5B` `model.safetensors` から **`1.07 ms`** で読込完了、Python↔C++ 射影最大絶対誤差 **`3.28e-7`**（`Qwen2.5-3B`: `1.36 ms`, `3.13e-7`）。
-  - `-O2 -Wall -Wextra -Werror` で警告ゼロ・全単体テスト PASS（Host 増分 `0 B`、チャンク不変、ゼロ固有名詞エピソード想起、SafeTensors ローダー）。
+- **Components**: `HostPyramidKV` (`R/M/L/D` + Phase-Aligned FP32 RoPE Coarsening + $`+\log m_r`$ mask injection), 8-Way `BoundedIdentifierDict`, `EpisodeGistBank`, 6-step Adaptive Per-Turn TBCR router, and irreversible `llama_noesis_halo_revoke()`.
+- **Zero-Dependency O(1) SafeTensors Seek Loader**:
+  - `llama_noesis_halo_load_gist_safetensors(ctx, path)` reads `model.safetensors`, `model.safetensors.index.json`, `noesis_halo.safetensors`, or `noesis_halo_gist.safetensors` (`F32` / `F16` / `BF16`, prefixed or unprefixed) directly via header seek.
+  - Measured on real `2,946.4 MiB` `Qwen2.5-1.5B` `model.safetensors`: **`1.07 ms`** load time, **`3.28e-7`** max absolute Python↔C++ projection error (`Qwen2.5-3B`: `1.36 ms`, `3.13e-7`).
+  - Compiles cleanly under `-O2 -Wall -Wextra -Werror` with all unit tests passing (`0 B` Host growth, chunk invariance, zero-entity episode recall, SafeTensors parity).
 
 ```bash
 g++ -std=c++17 -O2 -Wall -Wextra -Werror \
@@ -238,24 +242,24 @@ g++ -std=c++17 -O2 -Wall -Wextra -Werror \
 
 ---
 
-## 7. クイックスタート & CLI
+## 7. Quickstart & CLI
 
-### インストール
+### Installation
 ```bash
 git clone https://github.com/Altena-Works/Noesis-Halo.git
 cd Noesis-Halo
 pip install -e .
 ```
-依存: `python>=3.10`, `torch>=2.5`, `transformers>=5.0`, `numpy>=1.24`, `safetensors>=0.4`
+Requirements: `python>=3.10`, `torch>=2.5`, `transformers>=5.0`, `numpy>=1.24`, `safetensors>=0.4`
 
-### CLI コマンド（`noesis-halo` / `o1-retrofit`）
-実装: [`cli.py`](o1_engram_retrofit/cli.py), [`auto.py`](o1_engram_retrofit/auto.py)
+### CLI Commands (`noesis-halo` / `o1-retrofit`)
+Implementation: [`cli.py`](o1_engram_retrofit/cli.py), [`auto.py`](o1_engram_retrofit/auto.py)
 
 ```bash
-# 1. モデル構造の自動検査（重み無改変・--config-only 可）
+# 1. Inspect model architecture automatically (zero weight edits; supports --config-only)
 noesis-halo inspect --model Qwen/Qwen2.5-3B-Instruct --config-only
 
-# 2. ワンショット変換（Strict Total-O(1) + WikiText-2 非汚染 NeuralTopicGistEncoder 学習 + SafeTensors 統合）
+# 2. One-shot retrofit (Strict Total-O(1) + WikiText-2 NeuralTopicGistEncoder + SafeTensors merge)
 noesis-halo auto \
   --model Qwen/Qwen2.5-1.5B \
   --mode strict-o1 \
@@ -263,100 +267,105 @@ noesis-halo auto \
   --recall-slots 512 \
   --gist-safetensors-mode embedded
 
-# 3. 既存の <model>-noesis-halo バンドルへ NeuralTopicGistEncoder を後付け統合
+# 3. Retrofit NeuralTopicGistEncoder into an existing <model>-noesis-halo bundle
 noesis-halo integrate-gist \
   --model-dir models/Qwen2.5-1.5B-noesis-halo \
   --gist-safetensors-mode embedded \
   --upgrade-strict-o1
 
-# 4. O(1) GPU VRAM / 状態不変条件の監査
+# 4. Audit O(1) GPU VRAM and state invariants
 noesis-halo audit --model-dir models/Qwen2.5-1.5B-noesis-halo
 ```
 
-スタンドアロン統合スクリプト（30B INT4 OOC 対応）および単体テスト:
+Standalone integration script (supports 30B INT4 OOC) and unit tests:
 ```bash
 python scripts/test_tbcr_unit.py
 python scripts/integrate_noesis_halo_gist.py --model Qwen/Qwen2.5-1.5B --gist-safetensors-mode embedded
 ```
 
-### Python API からの利用
+### Python API
 ```python
 from o1_engram_retrofit import load_noesis_halo_model
 
-# SafeTensors から NeuralTopicGistEncoder を自動検出し StrictO1Runtime へ接続
+# Auto-detects NeuralTopicGistEncoder from SafeTensors and attaches StrictO1Runtime
 model, tokenizer, profile, runtime = load_noesis_halo_model(
-    "4ltena/Muse-Glimmer-1.5-30B-INT4-noesis-halo-v2",  # またはローカルの <model>-noesis-halo バンドル
+    "4ltena/Muse-Glimmer-1.5-30B-INT4-noesis-halo-v2",  # or a local <model>-noesis-halo bundle
     device="cuda:0",
 )
-# ストリーミング推論（O(1) GPU VRAM / O(1) Host RAM / 0 B Disk）
+# Streaming inference (O(1) GPU VRAM / O(1) Host RAM / 0 B Disk)
 logits = runtime.stream_forward(input_ids, chunk_size=32)
 runtime.reset()
 ```
 
 ---
 
-## 8. リポジトリ構成
+## 8. Repository Layout
 
 ```text
 Noesis-Halo/
+├── README.md                            # English README (this file)
+├── README_ja.md                         # Japanese README
 ├── LICENSE                              # MIT + NO CLAUDE License (MITNC-1.0)
-├── NOTICE                               # サードパーティモデル & エコシステム表記
-├── pyproject.toml                       # Python パッケージ定義 (LicenseRef-MITNC-1.0)
-├── o1_retrofit.py                       # CLI エントリポイントラッパー
+├── NOTICE                               # Third-party model & ecosystem notices
+├── pyproject.toml                       # Python package metadata (LicenseRef-MITNC-1.0)
+├── o1_retrofit.py                       # CLI entrypoint wrapper
 ├── cpp/
-│   ├── include/llama-noesis-halo.h      # 外部依存ゼロ C++17 公開ヘッダ
-│   ├── src/llama-noesis-halo.cpp        # C++17 Total-O(1) コア + SafeTensors O(1) シークローダー
-│   └── tests/test-noesis-halo.cpp       # C++17 不変条件 & SafeTensors 整合テスト
+│   ├── include/llama-noesis-halo.h      # Zero-dependency C++17 public header
+│   ├── src/llama-noesis-halo.cpp        # C++17 Total-O(1) core + SafeTensors O(1) seek loader
+│   └── tests/
+│       ├── test-noesis-halo.cpp         # C++17 invariant & SafeTensors parity tests
+│       └── bench-noesis-halo-latency.cpp # C++17 4K->1M latency microbenchmark
 ├── docs/
-│   ├── technical_report.md              # 技術レポート（全検証詳細 & 二層 Q&A, JA）
-│   ├── strict_o1_total_memory_spec.md   # Strict Total-O(1) 詳細設計仕様書
-│   └── assets/                          # アーキテクチャ図・検証サマリー図 (SVG + 2x PNG)
+│   ├── technical_report.md              # Technical report (full results & Q&A, JA)
+│   ├── strict_o1_total_memory_spec.md   # Strict Total-O(1) specification
+│   └── assets/                          # Architecture, executive summary & benchmark figures (SVG + 2x PNG)
 ├── o1_engram_retrofit/
 │   ├── cli.py                           # Unified CLI (`inspect`, `auto`, `integrate-gist`, `audit`)
-│   ├── auto.py                          # ワンショット変換 (`auto_retrofit_strict_o1` / `auto_retrofit`)
-│   ├── bundle.py                        # `<model>-noesis-halo` 入出力・SafeTensors 統合・`StrictO1Runtime`
-│   ├── discovery.py                     # 任意 HF モデル構造の自動発見（SWA/NoPE/Softcap/GQA）
+│   ├── auto.py                          # One-shot retrofit (`auto_retrofit_strict_o1` / `auto_retrofit`)
+│   ├── bundle.py                        # `<model>-noesis-halo` I/O, SafeTensors merge & `StrictO1Runtime`
+│   ├── discovery.py                     # Automatic HF architecture discovery (SWA/NoPE/Softcap/GQA)
 │   ├── profile.py / calibration.py / guards.py
-│   ├── quantized_ooc.py / ooc_streaming.py  # 30B INT4 1層ずつ OOC ストリーミング & 70%層特徴抽出
-│   ├── hybrid_ooc.py / runtime.py       # 0-bit BF16 Hybrid OOC ローダー & 統合ランタイム
+│   ├── quantized_ooc.py / ooc_streaming.py  # 30B INT4 layer-wise OOC streaming & 70%-depth feature capture
+│   ├── hybrid_ooc.py / runtime.py       # 0-bit BF16 Hybrid OOC loader & unified runtime
 │   ├── cache/
 │   │   ├── pyramid_kv.py                # Tier-1 HostPyramidKV (R/M/L/D, Phase-Aligned RoPE, KIVI INT8)
-│   │   ├── bounded_dict.py              # Tier-2 8-Way 6+1 Typed BoundedIdentifierDict + 2-bit 信念状態
+│   │   ├── bounded_dict.py              # Tier-2 8-Way 6+1 Typed BoundedIdentifierDict + 2-bit belief states
 │   │   ├── episode_gist.py              # Tier-2.5 EpisodeGistBank + NeuralTopicGistEncoder + SafeTensors API
 │   │   ├── tbcr_o1_controller.py        # Tier-0/3 StrictO1PyramidLayer + TBCRStrictO1Controller
-│   │   ├── thinking_guard.py            # Harmony Thinking-Model ターン内隔離 & ターン末パージ
-│   │   ├── tiered_kv.py                 # 対照群: O(T) Host RAM 比較ベースライン
+│   │   ├── thinking_guard.py            # Harmony Thinking-Model intra-turn isolation & end-of-turn purge
+│   │   ├── tiered_kv.py                 # Reference O(T) Host RAM baseline
 │   │   └── sink_window.py / masks.py / positions.py / streaming.py
 │   ├── training/
-│   │   ├── gist_trainer.py              # WikiText-2 + 非Claude一般テキスト NeuralTopicGistEncoder 学習器
-│   │   └── trainer.py / losses.py / teacher_cache.py  # オプション Sidecar 学習器
+│   │   ├── gist_trainer.py              # General-text (WikiText-2) NeuralTopicGistEncoder trainer
+│   │   └── trainer.py / losses.py / teacher_cache.py  # Optional Sidecar trainer
 │   ├── engram/
-│   │   ├── online_evicted.py            # 厳密有界 Suffix Engram (`max_cands` キャップ付)
+│   │   ├── online_evicted.py            # Strictly bounded Suffix Engram (capped `max_cands`)
 │   │   └── scoped_key.py / sparse_kkt.py / revision.py / storage.py / tokenizer_bridge.py
-│   ├── sidecar/                         # オプション残差 Sidecar モジュール
-│   └── evaluation/                      # PPL / Recall / VRAM 監査ユーティリティ
+│   ├── sidecar/                         # Optional residual Sidecar modules
+│   └── evaluation/                      # PPL / Recall / VRAM audit utilities
 └── scripts/
-    ├── test_tbcr_unit.py                # Strict Total-O(1) v2 コア単体テスト (15/15 PASS)
-    ├── eval_chat_lane_multisuite.py     # 対称 Chat Template マルチスイート評価
-    ├── eval_ood_64k_recall_and_adv.py   # 64K OOD 想起・敵対的棄権評価
-    ├── eval_v2_progressive_scaling.py   # 6+1 汎用辞書 0.5B→4B 6 モデル段階スケーリング評価
-    ├── integrate_noesis_halo_gist.py    # 学習・SafeTensors 統合・ラウンドトリップ検証 CLI
-    ├── train_and_eval_tbcr_gist.py      # 層分離マルチスイート評価（Dev / Blind Holdout / LME-S / LoCoMo）
-    ├── verify_gate5_strict_o1.py        # Gate 5-0 / 5-1 / 5-2 検証ランナー
-    ├── verify_gate5_dialogue_100mib.py  # >100 MiB 連続対話耐久監査 (G5-D)
-    ├── verify_gate5_3_muse_glimmer_30b.py # 30B INT4 実重み検証 & OOC Gist 統合
-    ├── verify_llm_jp_42_8b_thinking_v2.py # 8B Thinking モデル (Harmony ThinkingGuard) 検証
-    ├── plot_architecture_v2.py          # 純粋アーキテクチャ図生成
-    ├── plot_muse_glimmer_30b_benchmark.py # 30B INT4 v2 ベンチマーク比較図生成 (EN)
-    ├── plot_v2_vs_v1_baseline.py        # Baseline / v1 / v2 総合比較図生成 (EN)
-    └── plot_v2_progressive_scaling.py   # 0.5B→4B 6 モデルスケーリング図生成 (EN)
+    ├── test_tbcr_unit.py                # Strict Total-O(1) v2 core unit tests (15/15 PASS)
+    ├── eval_chat_lane_multisuite.py     # Symmetric Chat Template multi-suite evaluation
+    ├── eval_ood_64k_recall_and_adv.py   # 64K OOD recall & adversarial abstention audit
+    ├── eval_v2_progressive_scaling.py   # 6+1 typed dictionary 0.5B–4B 6-model scaling audit
+    ├── integrate_noesis_halo_gist.py    # Gist training, SafeTensors merge & round-trip verification CLI
+    ├── train_and_eval_tbcr_gist.py      # Layer-isolated multi-suite eval (Dev / Holdout / LongMemEval-S / LoCoMo)
+    ├── verify_gate5_strict_o1.py        # 1M invariants, WikiText-2 PPL & long-context recall runner
+    ├── verify_gate5_dialogue_100mib.py  # 42.2K 6-turn continuous dialogue & long temporal QA audit
+    ├── verify_gate5_3_muse_glimmer_30b.py # 30B INT4 real-weights audit & OOC Gist integration
+    ├── verify_llm_jp_42_8b_thinking_v2.py # 8B Thinking model (Harmony ThinkingGuard) verification
+    ├── plot_summary_overview_v2.py      # Single-page executive summary figure generator
+    ├── plot_architecture_v2.py          # Architecture diagram generator
+    ├── plot_muse_glimmer_30b_benchmark.py # 30B INT4 v2 benchmark comparison figure generator
+    ├── plot_v2_vs_v1_baseline.py        # Baseline / v1 / v2 comprehensive comparison figure generator
+    └── plot_v2_progressive_scaling.py   # 0.5B–4B 6-model scaling figure generator
 ```
 
 ---
 
-## 9. 検証結果サマリー（通常 LLM / v1 / v2 比較）
+## 9. Verification Summary (Standard LLM / v1 / v2)
 
-以下はすべて単一の 16 GB GPU（RTX 5070 Ti）上で計測した、**Noesis-Halo v2**（単一ロック設定 `W=1024, S=4, K=512`・棄権ゲート常時 ON）と **通常 LLM（`Full-KV` O(T) / `Sliding Window K=0`）および v1** の直接比較結果です。
+All evaluations below were measured on a single 16 GB GPU (RTX 5070 Ti), directly comparing **Noesis-Halo v2** (single locked configuration `W=1024, S=4, K=512`, abstention gate always ON) against **standard LLMs (`Full-KV` O(T) / `Sliding Window K=0`) and v1**.
 
 ![Noesis-Halo Baseline / v1 / v2 Comprehensive Comparison](docs/assets/comparison_baseline_v1_v2.png)
 
@@ -364,30 +373,30 @@ Noesis-Halo/
 
 ![Muse-Glimmer-1.5-30B-INT4 Standard vs. Noesis-Halo v2 Benchmark](docs/assets/benchmark_muse_glimmer_30b_comparison.png)
 
-### 確定済み検証結果（Noesis-Halo v2）
+### Verified Results (Noesis-Halo v2)
 
-| 検証項目 | 判定 | 主な実測値（v2 vs v1 / Baseline） |
+| Verification Suite | Verdict | Key Measured Results (v2 vs. v1 / Baseline) |
 | :--- | :---: | :--- |
-| **1M メモリ・数理不変条件** | **ALL PASS** | `4K → 1M` GPU/Host/Disk 増分 **`0 B`**、64K→1M RSS 差 **`+0.65 MiB`**、遅延比 `1M/64K = 1.040×` (`1M/512K = 1.111×`)、$`+\log m_r`$ Attention 誤差 `1.43e-6`（Softcap `1.55e-6`）、`C=1/16/32` ビット一致、RoPE 位相整合 `1.000 vs 0.845`、短文・ゼロ先読み・バックボーン `0-bit` 不変、Revoked 漏洩 `0%` |
-| **WikiText-2 PPL & 強制 4× 圧縮耐性** | **3B PASS / 順序逆転解消** | `Qwen2.5-3B`（GPU `61.9M`/Host `704.2M`）: `T=2048` **`-0.081%`**, `T=4096` **`+0.045%`** (`v1 +0.050%`), 強制 4× 圧縮 **`+0.611%`** `< Naive +0.636%` << `Sliding Window +3.449%`（誤差 `-82.3%`）。`Qwen2.5-1.5B`（GPU `48.0M`/Host `548.0M`）: `T=2048` **`-0.013%`**, `T=4096` `+0.113%` (`late +0.053%`), 強制 4× 圧縮 **`+0.450%`** `< Naive +0.460%` << `Sliding Window +3.117%`（誤差 `-85.6%`・v1 の逆転を解消） |
-| **64K 長文想起 & 敵対的棄権（`Qwen2.5-3B-Instruct`）** | **10/11 100%** | `Recall@512` **`100%`**, `自然文 64K 想起` **`100%`** (`v1 80%`), `自然文暗黙リビジョン` **`100%`** (`v1 50%`, 旧値漏洩 `0%`), **`自然文敵対棄権ゲート 100%`** (`v1 0%`, `+100pt`), `自然文敵対非漏洩 100%` (`v1 0%`), `コード敵対棄権 100%`, `コード 64K Gen 80%` (`v1 60%`) |
-| **0.5B→4B 6 モデル段階スケーリング（16K + 100 頁洪水）** | **47/48 (97.9%) > Full-KV** | `Qwen2.5-0.5B / Qwen3.5-0.8B / Qwen2.5-1.5B / LFM3-1.7B / Qwen2.5-3B-Instruct / Qwen3.5-4B`: **v2 `47/48 (97.9%)`**（5/6 モデルで `100%` 達成、敵対ゲート棄権 **`12/12 = 100%`**）に対し `Full-KV O(T)` は `39/48 (81.2%)`（敵対漏洩 `9/12`）、`Sliding Window` は正例 `16.7%` |
-| **42.2K 連続 6 ターン対話 & 時系列 QA（`Qwen2.5-3B-Instruct`）** | **ALL PASS** | **42.2K 連続 6 ターン対話**: Full-KV `1,482.8 MiB` を GPU **`61.9 MiB`（`23.9×` 圧縮, `Δ=0 B`）** で **`6/6 PASS`**（`v1 5/6` から T1 過棄権解消）。**長文時系列 QA（`>100 MiB, n=16`）**: **`12.50%`**（`v1 6.25%` / `Sliding Window 6.25%` の **2×**, 誤棄権 `0`） |
-| **長文対話 QA ベンチマーク（`Qwen2.5-3B-Instruct`）** | **全面改善** | **LongMemEval (Dev)**: `81.25%` Bidir / `78.12%` Strict（`> Full-KV 78.12% / 75.00%`）；**LongMemEval (Holdout)**: **`90.62%` (`29/32`)**（`v1 87.5%` から `+3.1pt`, `Sliding Window 25.0%`）；**LongMemEval-S**: **`50.0%` (`F1 0.4268`)**（`> Full-KV 16.67% / F1 0.2209`）；**LoCoMo**: **`18.0%`**（`v1 12.0%` から `+6.0pt`, `F1 0.2476 > Full-KV 0.2256`）。全 LongMemEval 誤棄権 `0/64` |
-| **`Muse-Glimmer-1.5-30B-INT4` v2 全検証** | **ALL PASS** | 全不変条件 PASS（`0-bit` 短文・ゼロ先読み・3 INT4 シャード SHA-256 一致、ピーク VRAM `12.53 GiB`、GPU/Host 増分 `0 B`）。WikiText-2 PPL: `T=2048` **`-0.011%`**（`Chunk=8`）/ **`+0.003%`**（`Chunk=4`）, `T=4096` **`+0.028%`**（`Top-1 98.71%`）, 強制 4× 圧縮 **`+0.483%`** vs `Sliding Window +2.332%`（誤差 `-79%`）。**64K 精密想起（Topic Gist ON, `8.21 MiB` 統合済）全項目 `14/14 PASS`**（`213.7 tok/s`, GPU `101.2M` / Host `301.5M`, `Δ=0 B`） |
-| **CPU 単体テスト & C++17 一致** | **15/15 PASS** | `scripts/test_tbcr_unit.py` 全 15 スイート PASS（6+1 Soft Floor・反事実スワップ・非重複粗視化含む）。C++17 SafeTensors 読込 `1.07 / 1.36 ms`、Py↔C++ 誤差 `3.28e-7 / 3.13e-7` |
+| **1M Memory & Math Invariants** | **ALL PASS** | `4K → 1M` GPU/Host/Disk growth **`0 B`**, 64K→1M RSS delta **`+0.65 MiB`**, routing latency ratio `1M/64K = 1.040×` (`1M/512K = 1.111×`), $`+\log m_r`$ attention error `1.43e-6` (Softcap `1.55e-6`), `C=1/16/32` bit-exact, RoPE phase alignment `1.000 vs 0.845`, short-context / zero-lookahead / backbone `0-bit` unchanged, Revoked leak `0%` |
+| **WikiText-2 PPL & Forced 4× Compression** | **3B PASS / Order Restored** | `Qwen2.5-3B` (GPU `61.9M` / Host `704.2M`): `T=2048` **`-0.081%`**, `T=4096` **`+0.045%`** (`v1 +0.050%`), Forced 4× **`+0.611%`** `< Naive +0.636%` << `Sliding Window +3.449%` (`-82.3%` error). `Qwen2.5-1.5B` (GPU `48.0M` / Host `548.0M`): `T=2048` **`-0.013%`**, `T=4096` `+0.113%` (`late +0.053%`), Forced 4× **`+0.450%`** `< Naive +0.460%` << `Sliding Window +3.117%` (`-85.6%` error; resolves v1 inversion) |
+| **64K Long-Context Recall & Abstention (`Qwen2.5-3B-Instruct`)** | **10/11 at 100%** | `Recall@512` **`100%`**, `NL Prose 64K Recall` **`100%`** (`Full-KV 40%`, `v1 80%`), `NL Implicit Revision` **`100%`** (`Full-KV 0%`, `v1 50%`, stale leak `0%`), **`NL Adversarial Abstain 100%`** (`Full-KV 100%`, `v1 0%`), `NL Adversarial No-Leak 100%` (`Full-KV 75%`, `v1 25%`), `Code Adversarial Abstain 100%` (`Full-KV 100%`), `Code 64K Gen 80%` (`Full-KV 60%`, `v1 60%`) — at `61.9 MiB` GPU KV (`37.2×` smaller than `Full-KV 2,304 MiB`) |
+| **0.5B–4B 6-Model Progressive Scaling (16K + 100-Page Flood)** | **47/48 (97.9%) > Full-KV** | Across `Qwen2.5-0.5B / Qwen3.5-0.8B / Qwen2.5-1.5B / LFM3-1.7B / Qwen2.5-3B-Instruct / Qwen3.5-4B`: **v2 `47/48 (97.9%)`** (`100%` on 5/6 models, adversarial safety **`12/12 = 100%`**) vs. `Full-KV O(T)` `39/48 (81.2%)` (`9/12` adversarial leaks) and `Sliding Window` `16.7%` positive recall |
+| **42.2K 6-Turn Continuous Dialogue & Temporal QA (`Qwen2.5-3B-Instruct`)** | **ALL PASS** | **42.2K 6-Turn Dialogue**: **`6/6 PASS`** at **`61.9 MiB`** GPU KV (`23.9×` smaller than Full-KV `1,482.8 MiB`, `Δ=0 B`; resolves v1 Turn-1 over-abstention `5/6 → 6/6`). **Long Temporal QA (`>100 MiB, n=16`)**: **`12.50%`** (**2×** v1 `6.25%` / Sliding Window `6.25%`, `0` false abstentions) |
+| **Long-Dialogue QA Benchmarks (`Qwen2.5-3B-Instruct`)** | **Broad Gains** | **LongMemEval (Dev)**: `81.25%` Bidir / `78.12%` Strict (`> Full-KV 78.12% / 75.00%`); **LongMemEval (Holdout)**: **`90.62%` (`29/32`)** (`+3.1 pp` vs. v1 `87.5%`, Sliding Window `25.0%`); **LongMemEval-S**: **`50.0%` (`F1 0.4268`)** (`> Full-KV 16.67% bidir / 0.0% strict, F1 0.2209`); **LoCoMo**: **`18.0%`** (`+6.0 pp` vs. v1 `12.0%`, `F1 0.2476 > Full-KV 0.2256`). Zero false abstentions across all `64` LongMemEval queries |
+| **`Muse-Glimmer-1.5-30B-INT4` v2 Full Verification** | **ALL PASS** | All hard invariants PASS (`0-bit` short-context, zero-lookahead, 3 INT4 shards SHA-256 exact, peak VRAM `12.53 GiB`, GPU/Host growth `0 B`). WikiText-2 PPL: `T=2048` **`-0.011%`** (`Chunk=8`) / **`+0.003%`** (`Chunk=4`), `T=4096` **`+0.028%`** (`Top-1 98.71%`), Forced 4× **`+0.483%`** vs. `Sliding Window +2.332%` (`-79%` error). **64K Streaming Recall (Topic Gist ON, `8.21 MiB` integrated): `14/14 (100%) PASS`** (`213.7 tok/s`, GPU `101.2M` / Host `301.5M`, `Δ=0 B`) |
+| **CPU Unit Tests & C++17 Parity** | **15/15 PASS** | `scripts/test_tbcr_unit.py` 15/15 suites PASS (including 6+1 Soft Floor, counterfactual swap, non-overlapping coarsening). C++17 SafeTensors load `1.07 / 1.36 ms`, Py↔C++ max abs error `3.28e-7 / 3.13e-7` |
 
-### 残る既知の境界領域（Open Boundaries）
-- **多セッション集計・時系列推論（LoCoMo `18.0%` vs `Full-KV 24.0%`, 長文時系列 QA `12.5%`）**: v1 から大きく改善し LoCoMo F1 (`0.2476`) では Full-KV (`0.2256`) を上回りましたが、複数セッションに跨がる厳密一致集計には依然余地があります。
-- **`Qwen2.5-1.5B` `T=4096` PPL（`+0.113%`, `late +0.053%`）および `64K コード生成`（`80%`, `Recall@512 = 100%`）**: 検索段階は 100% 到達しており、3B モデルの長文生成耐性に起因する軽微なギャップのみが残っています。
+### Open Boundaries
+- **Multi-session aggregation & temporal reasoning (`LoCoMo 18.0%` vs. `Full-KV 24.0%`, long temporal QA `12.5%`)**: Substantially improved over v1—surpassing Full-KV on LoCoMo F1 (`0.2476` vs. `0.2256`)—while exact-match multi-session aggregation still has headroom.
+- **`Qwen2.5-1.5B` `T=4096` PPL (`+0.113%`, `late +0.053%`) and `64K Code Recall (Gen)` (`80%`, `Recall@512 = 100%`)**: Retrieval already reaches 100%; the remaining minor gap reflects the 3B/1.5B base models' own long-context generation robustness.
 
 ---
 
-## 10. 理論的限界と既知の制約
+## 10. Theoretical Limits & Known Constraints
 
-1. **情報理論的容量上限（鳩の巣原理）**: 厳密 Total-O(1) のため、1 ストリーム内に `N_D = 256` 件を大きく超える独立ランダム識別子が同時投入されると、優先度の低い旧識別子は `Tier-D` から淘汰されます（`Tier-L` 逐語アンカーが第二防衛線となり、想起不能時は Dual Abstention Gate が捏造を抑制します）。
-2. **遠距離背景の細部文体曖昧化**: `Tier-M`（`4×`）および `Tier-L`（`16×`）の背景スロットは位相整合プロトタイプへ統合されるため、背景箇所の一字一句の再現性は生 KV より緩やかに低下します（Phase-Aligned RoPE + $`\log m_r`$ により大意と Attention 分母バランスを保存します）。
-3. **`NeuralTopicGistEncoder` のバックボーン依存性**: 各バックボーン固有の 70% 深度隠れ空間に紐づくため、別モデルへ直接流用はできません（ただし一般テキスト WikiText-2 からの閉形式白色化＋軽量残差学習は数秒で完結します）。
+1. **Information-Theoretic Capacity Bound (Pigeonhole Principle)**: Because memory is strictly Total-O(1), injecting far more than `N_D = 256` independent random identifiers within a single stream will eventually evict lower-priority entries from `Tier-D` (`Tier-L` verbatim anchors serve as a second line of defense, and the Dual Abstention Gate prevents fabrication when recall is unavailable).
+2. **Distant Background Surface-Form Blurring**: Background slots in `Tier-M` (`4×`) and `Tier-L` (`16×`) are merged into phase-aligned prototypes, gradually softening verbatim phrasing for non-salient background text while preserving semantics and attention denominator balance via Phase-Aligned RoPE + $`\log m_r`$.
+3. **Backbone Specificity of `NeuralTopicGistEncoder`**: The optional gist projection is tied to each backbone's 70%-depth hidden space and cannot be transplanted across different models directly (however, closed-form whitening + lightweight residual training on general WikiText-2 text takes only a few seconds).
 
 ---
 
@@ -410,4 +419,4 @@ Noesis-Halo/
 
 - Copyright (c) 2026 Altena Works. Full verbatim terms in [`LICENSE`](LICENSE); third-party model and ecosystem notices in [`NOTICE`](NOTICE).
 - Commercial use, modification, redistribution, and sublicensing are permitted free of charge for all non-Excluded parties; all rights (including text-and-data-mining rights under EU Directive 2019/790 Art. 4(3) and equivalent laws worldwide) are reserved against Excluded Parties as defined in Section 2 of [`LICENSE`](LICENSE).
-- Retrofitted third-party pretrained checkpoints (such as [`4ltena/Muse-Glimmer-1.5-30B-INT4-noesis-halo`](https://huggingface.co/4ltena/Muse-Glimmer-1.5-30B-INT4-noesis-halo)) preserve all upstream backbone licenses intact.
+- Retrofitted third-party pretrained checkpoints (such as [`4ltena/Muse-Glimmer-1.5-30B-INT4-noesis-halo-v2`](https://huggingface.co/4ltena/Muse-Glimmer-1.5-30B-INT4-noesis-halo-v2)) preserve all upstream backbone licenses intact.

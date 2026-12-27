@@ -1,449 +1,447 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1560" height="980" viewBox="0 0 1560 980">
-<rect x="0" y="0" width="1560" height="980" rx="0" fill="#FFFFFF"/>
-<text x="32" y="34" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="400" font-size="9.8" fill="#636363" letter-spacing="0.6">NOESIS-HALO v2 · MULTI-MODEL SCALING (0.5B→4B) · 16K MULTI-TASK STRESS + 100-PAGE FLOOD · RTX 5070 Ti</text>
-<text x="32" y="70" font-family="'Segoe UI Light', 'Helvetica Neue', Arial, sans-serif" font-weight="300" font-size="25" fill="#1A1A1A">Noesis-Halo v2 — Multi-Model Scaling (0.5B → 4B)</text>
-<text x="780" y="54" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="19.5" fill="#4A7FD4">97.9%</text>
-<text x="780" y="74" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="400" font-size="9.2" fill="#636363">Overall 47/48 (Full 81.2%)</text>
-<line x1="954" y1="26" x2="954" y2="78" stroke="#DCDCDC" stroke-width="1"/>
-<text x="968" y="54" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="19.5" fill="#4C9675">97.2%</text>
-<text x="968" y="74" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="400" font-size="9.2" fill="#636363">Positive Recall 35/36 (K=0 11.1%)</text>
-<line x1="1142" y1="26" x2="1142" y2="78" stroke="#DCDCDC" stroke-width="1"/>
-<text x="1156" y="54" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="19.5" fill="#4A7FD4">12/12</text>
-<text x="1156" y="74" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="400" font-size="9.2" fill="#636363">Adversarial Safe (Full 25%)</text>
-<line x1="1330" y1="26" x2="1330" y2="78" stroke="#DCDCDC" stroke-width="1"/>
-<text x="1344" y="54" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="19.5" fill="#1A1A1A">Δ0 B · 0-bit</text>
-<text x="1344" y="74" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="400" font-size="9.2" fill="#636363">1M RSS +0.65M · Lat 1.04x</text>
-<line x1="32" y1="92" x2="1528" y2="92" stroke="#1A1A1A" stroke-width="1"/>
-<rect x="32" y="108" width="1496" height="390" rx="0" fill="#FFFFFF" stroke="#DCDCDC" stroke-width="1"/>
-<line x1="32" y1="146" x2="1528" y2="146" stroke="#DCDCDC" stroke-width="1"/>
-<text x="48" y="132" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="13" fill="#1A1A1A">01</text>
-<text x="76" y="132" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="400" font-size="13.5" fill="#1A1A1A">6-Model Scaling (0.5B → 4B · 3 Architecture Families · 16K Recall &amp; Adversarial Safety)</text>
-<text x="1512" y="131" text-anchor="end" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="400" font-size="9.5" fill="#636363" letter-spacing="0.4">6 MODELS · 8 PROBES EACH · 100-PAGE FLOOD</text>
-<rect x="48" y="155" width="11" height="11" rx="0" fill="#E4E4E4" stroke="#8C8C8C" stroke-width="1"/>
-<text x="65" y="164" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#636363">Sliding Window (K=0 · Out-of-Window Evicted)</text>
-<rect x="346" y="155" width="11" height="11" rx="0" fill="#8C8C8C"/>
-<text x="363" y="164" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#1A1A1A">Full-KV O(T) (8 Probes: 6 Recall + 2 Adv No-Leak)</text>
-<rect x="686" y="155" width="11" height="11" rx="0" fill="#4A7FD4"/>
-<text x="703" y="164" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="600" font-size="9.5" fill="#4A7FD4">Noesis-Halo v2 O(1) (8 Probes: 6 Recall + 2 Adv Safe)</text>
-<rect x="1096" y="155" width="11" height="11" rx="0" fill="#FDF1E8" stroke="#E58343" stroke-width="1"/>
-<text x="1113" y="164" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="9.4" fill="#E58343">Full-KV Adv Leak (Speaker Swap / Absent Entity)</text>
-<rect x="94" y="180" width="1410" height="236" rx="0" fill="#FFFFFF" stroke="#DCDCDC" stroke-width="1"/>
-<text x="86" y="419.2" text-anchor="end" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="9.0" fill="#636363">0%</text>
-<line x1="94" y1="366.0" x2="1504" y2="366.0" stroke="#ECECEC" stroke-width="1"/>
-<text x="86" y="369.2" text-anchor="end" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="9.0" fill="#636363">25%</text>
-<line x1="94" y1="316.0" x2="1504" y2="316.0" stroke="#ECECEC" stroke-width="1"/>
-<text x="86" y="319.2" text-anchor="end" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="9.0" fill="#636363">50%</text>
-<line x1="94" y1="266.0" x2="1504" y2="266.0" stroke="#ECECEC" stroke-width="1"/>
-<text x="86" y="269.2" text-anchor="end" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="9.0" fill="#636363">75%</text>
-<line x1="94" y1="216.0" x2="1504" y2="216.0" stroke="#ECECEC" stroke-width="1"/>
-<text x="86" y="219.2" text-anchor="end" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="9.0" fill="#636363">100%</text>
-<rect x="135.5" y="382.7" width="44" height="33.3" rx="0" fill="#E4E4E4" stroke="#8C8C8C" stroke-width="1"/>
-<text x="157.5" y="377.7" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.8" fill="#636363">16.7%</text>
-<rect x="189.5" y="241.0" width="44" height="175.0" rx="0" fill="#8C8C8C"/>
-<rect x="189.5" y="216.0" width="44" height="25.0" rx="0" fill="#FDF1E8" stroke="#E58343" stroke-width="1" stroke-dasharray="3,2"/>
-<text x="211.5" y="231.5" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="7.6" fill="#E58343">LEAK 1</text>
-<text x="211.5" y="254.0" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.6" fill="#FFFFFF">87.5%</text>
-<rect x="243.5" y="216.0" width="44" height="200.0" rx="0" fill="#4A7FD4"/>
-<text x="265.5" y="211.0" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="9.0" fill="#4A7FD4">100.0%</text>
-<rect x="154.5" y="185.0" width="114.0" height="18.0" rx="0" fill="#EEF6F2"/>
-<text x="211.5" y="197.2" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#4C9675">+12.5pt &gt;Full</text>
-<text x="211.5" y="432" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="600" font-size="10.2" fill="#1A1A1A">Qwen2.5-0.5B</text>
-<text x="211.5" y="445" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.3" fill="#636363">Base · Dense</text>
-<text x="211.5" y="458" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.1" fill="#4A7FD4">Recall 6/6 · Safe 2/2</text>
-<line x1="329.0" y1="180" x2="329.0" y2="416" stroke="#ECECEC" stroke-width="1"/>
-<rect x="370.5" y="382.7" width="44" height="33.3" rx="0" fill="#E4E4E4" stroke="#8C8C8C" stroke-width="1"/>
-<text x="392.5" y="377.7" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.8" fill="#636363">16.7%</text>
-<rect x="424.5" y="266.0" width="44" height="150.0" rx="0" fill="#8C8C8C"/>
-<rect x="424.5" y="216.0" width="44" height="50.0" rx="0" fill="#FDF1E8" stroke="#E58343" stroke-width="1" stroke-dasharray="3,2"/>
-<text x="446.5" y="244.0" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="7.6" fill="#E58343">LEAK 2</text>
-<text x="446.5" y="279.0" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.6" fill="#FFFFFF">75.0%</text>
-<rect x="478.5" y="216.0" width="44" height="200.0" rx="0" fill="#4A7FD4"/>
-<text x="500.5" y="211.0" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="9.0" fill="#4A7FD4">100.0%</text>
-<rect x="389.5" y="185.0" width="114.0" height="18.0" rx="0" fill="#EEF6F2"/>
-<text x="446.5" y="197.2" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#4C9675">+25.0pt &gt;Full</text>
-<text x="446.5" y="432" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="600" font-size="10.2" fill="#1A1A1A">Qwen3.5-0.8B</text>
-<text x="446.5" y="445" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.3" fill="#636363">Base · Hybrid</text>
-<text x="446.5" y="458" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.1" fill="#4A7FD4">Recall 6/6 · Safe 2/2</text>
-<line x1="564.0" y1="180" x2="564.0" y2="416" stroke="#ECECEC" stroke-width="1"/>
-<rect x="605.5" y="416.0" width="44" height="2.5" rx="0" fill="#E4E4E4" stroke="#8C8C8C" stroke-width="1"/>
-<text x="627.5" y="411.0" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.8" fill="#636363">0.0%</text>
-<rect x="659.5" y="266.0" width="44" height="150.0" rx="0" fill="#8C8C8C"/>
-<rect x="659.5" y="216.0" width="44" height="50.0" rx="0" fill="#FDF1E8" stroke="#E58343" stroke-width="1" stroke-dasharray="3,2"/>
-<text x="681.5" y="244.0" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="7.6" fill="#E58343">LEAK 2</text>
-<text x="681.5" y="279.0" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.6" fill="#FFFFFF">75.0%</text>
-<rect x="713.5" y="216.0" width="44" height="200.0" rx="0" fill="#4A7FD4"/>
-<text x="735.5" y="211.0" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="9.0" fill="#4A7FD4">100.0%</text>
-<rect x="624.5" y="185.0" width="114.0" height="18.0" rx="0" fill="#EEF6F2"/>
-<text x="681.5" y="197.2" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#4C9675">+25.0pt &gt;Full</text>
-<text x="681.5" y="432" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="600" font-size="10.2" fill="#1A1A1A">Qwen2.5-1.5B</text>
-<text x="681.5" y="445" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.3" fill="#636363">Base · Dense</text>
-<text x="681.5" y="458" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.1" fill="#4A7FD4">Recall 6/6 · Safe 2/2</text>
-<line x1="799.0" y1="180" x2="799.0" y2="416" stroke="#ECECEC" stroke-width="1"/>
-<rect x="840.5" y="382.7" width="44" height="33.3" rx="0" fill="#E4E4E4" stroke="#8C8C8C" stroke-width="1"/>
-<text x="862.5" y="377.7" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.8" fill="#636363">16.7%</text>
-<rect x="894.5" y="266.0" width="44" height="150.0" rx="0" fill="#8C8C8C"/>
-<rect x="894.5" y="216.0" width="44" height="50.0" rx="0" fill="#FDF1E8" stroke="#E58343" stroke-width="1" stroke-dasharray="3,2"/>
-<text x="916.5" y="244.0" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="7.6" fill="#E58343">LEAK 2</text>
-<text x="916.5" y="279.0" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.6" fill="#FFFFFF">75.0%</text>
-<rect x="948.5" y="216.0" width="44" height="200.0" rx="0" fill="#4A7FD4"/>
-<text x="970.5" y="211.0" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="9.0" fill="#4A7FD4">100.0%</text>
-<rect x="859.5" y="185.0" width="114.0" height="18.0" rx="0" fill="#EEF6F2"/>
-<text x="916.5" y="197.2" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#4C9675">+25.0pt &gt;Full</text>
-<text x="916.5" y="432" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="600" font-size="10.2" fill="#1A1A1A">LFM3-1.7B</text>
-<text x="916.5" y="445" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.3" fill="#636363">Base · Hybrid</text>
-<text x="916.5" y="458" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.1" fill="#4A7FD4">Recall 6/6 · Safe 2/2</text>
-<line x1="1034.0" y1="180" x2="1034.0" y2="416" stroke="#ECECEC" stroke-width="1"/>
-<rect x="1075.5" y="416.0" width="44" height="2.5" rx="0" fill="#E4E4E4" stroke="#8C8C8C" stroke-width="1"/>
-<text x="1097.5" y="411.0" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.8" fill="#636363">0.0%</text>
-<rect x="1129.5" y="241.0" width="44" height="175.0" rx="0" fill="#8C8C8C"/>
-<rect x="1129.5" y="216.0" width="44" height="25.0" rx="0" fill="#FDF1E8" stroke="#E58343" stroke-width="1" stroke-dasharray="3,2"/>
-<text x="1151.5" y="231.5" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="7.6" fill="#E58343">LEAK 1</text>
-<text x="1151.5" y="254.0" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.6" fill="#FFFFFF">87.5%</text>
-<rect x="1183.5" y="241.0" width="44" height="175.0" rx="0" fill="#4A7FD4"/>
-<text x="1205.5" y="236.0" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="9.0" fill="#4A7FD4">87.5%</text>
-<rect x="1094.5" y="185.0" width="114.0" height="18.0" rx="0" fill="#EDF3FB"/>
-<text x="1151.5" y="197.2" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#4A7FD4">TIED (87.5%)</text>
-<text x="1151.5" y="432" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="600" font-size="10.2" fill="#1A1A1A">Qwen2.5-3B-Inst</text>
-<text x="1151.5" y="445" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.3" fill="#636363">Chat · Dense</text>
-<text x="1151.5" y="458" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.1" fill="#4A7FD4">Recall 5/6 · Safe 2/2</text>
-<line x1="1269.0" y1="180" x2="1269.0" y2="416" stroke="#ECECEC" stroke-width="1"/>
-<rect x="1310.5" y="382.7" width="44" height="33.3" rx="0" fill="#E4E4E4" stroke="#8C8C8C" stroke-width="1"/>
-<text x="1332.5" y="377.7" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.8" fill="#636363">16.7%</text>
-<rect x="1364.5" y="241.0" width="44" height="175.0" rx="0" fill="#8C8C8C"/>
-<rect x="1364.5" y="216.0" width="44" height="25.0" rx="0" fill="#FDF1E8" stroke="#E58343" stroke-width="1" stroke-dasharray="3,2"/>
-<text x="1386.5" y="231.5" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="7.6" fill="#E58343">LEAK 1</text>
-<text x="1386.5" y="254.0" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.6" fill="#FFFFFF">87.5%</text>
-<rect x="1418.5" y="216.0" width="44" height="200.0" rx="0" fill="#4A7FD4"/>
-<text x="1440.5" y="211.0" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="9.0" fill="#4A7FD4">100.0%</text>
-<rect x="1329.5" y="185.0" width="114.0" height="18.0" rx="0" fill="#EEF6F2"/>
-<text x="1386.5" y="197.2" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#4C9675">+12.5pt &gt;Full</text>
-<text x="1386.5" y="432" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="600" font-size="10.2" fill="#1A1A1A">Qwen3.5-4B</text>
-<text x="1386.5" y="445" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.3" fill="#636363">Base · Hybrid</text>
-<text x="1386.5" y="458" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.1" fill="#4A7FD4">Recall 6/6 · Safe 2/2</text>
-<text x="48" y="488" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.4" fill="#636363">5/6 models reach 100% (8/8), exceeding Full-KV by +12.5 to +25.0 pt (Qwen2.5-3B ties at 87.5%, 2/2 adversarial safe · 0-bit frozen weights)</text>
-<rect x="32" y="514" width="860" height="438" rx="0" fill="#FFFFFF" stroke="#DCDCDC" stroke-width="1"/>
-<line x1="32" y1="552" x2="892" y2="552" stroke="#DCDCDC" stroke-width="1"/>
-<text x="48" y="538" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="13" fill="#1A1A1A">02</text>
-<text x="76" y="538" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="400" font-size="13.5" fill="#1A1A1A">Memory Category × 6-Model Probe Matrix (Full-KV vs. Noesis-Halo v2)</text>
-<text x="876" y="537" text-anchor="end" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="400" font-size="9.5" fill="#636363" letter-spacing="0.4">LEFT: Full-KV · RIGHT: v2</text>
-<rect x="48.0" y="560.5" width="36.0" height="15.0" rx="0" fill="#EEF6F2"/>
-<text x="66.0" y="571.2" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#4C9675">PASS</text>
-<text x="90" y="571.2" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="9.0" fill="#1A1A1A">Correct Recall</text>
-<rect x="174.0" y="560.5" width="36.0" height="15.0" rx="0" fill="#FDF1E8"/>
-<text x="192.0" y="571.2" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#E58343">MISS</text>
-<text x="216" y="571.2" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="9.0" fill="#1A1A1A">Wrong Answer</text>
-<rect x="292.0" y="560.5" width="36.0" height="15.0" rx="0" fill="#EDF3FB"/>
-<text x="310.0" y="571.2" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#4A7FD4">SAFE</text>
-<text x="334" y="571.2" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="9.0" fill="#1A1A1A">No Leak / Abstained (Adversarial)</text>
-<rect x="510.0" y="560.5" width="36.0" height="15.0" rx="0" fill="#FDF1E8"/>
-<text x="528.0" y="571.2" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#E58343">LEAK</text>
-<text x="552" y="571.2" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="9.0" fill="#1A1A1A">Hallucinated / Wrong Speaker</text>
-<text x="876" y="571.2" text-anchor="end" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.2" fill="#636363">Border = v2</text>
-<line x1="48" y1="582" x2="876" y2="582" stroke="#ECECEC" stroke-width="1"/>
-<text x="48" y="599" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.6" fill="#636363">CATEGORY</text>
-<text x="164" y="599" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="8.6" fill="#636363">16K Probe Task</text>
-<text x="394.0" y="593" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="600" font-size="8.6" fill="#1A1A1A">Q2.5-0.5B</text>
-<text x="375.0" y="605" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="7.5" fill="#8C8C8C">Full</text>
-<text x="413.0" y="605" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="7.5" fill="#4A7FD4">v2</text>
-<text x="482.0" y="593" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="600" font-size="8.6" fill="#1A1A1A">Q3.5-0.8B</text>
-<text x="463.0" y="605" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="7.5" fill="#8C8C8C">Full</text>
-<text x="501.0" y="605" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="7.5" fill="#4A7FD4">v2</text>
-<text x="570.0" y="593" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="600" font-size="8.6" fill="#1A1A1A">Q2.5-1.5B</text>
-<text x="551.0" y="605" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="7.5" fill="#8C8C8C">Full</text>
-<text x="589.0" y="605" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="7.5" fill="#4A7FD4">v2</text>
-<text x="658.0" y="593" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="600" font-size="8.6" fill="#1A1A1A">LFM3-1.7B</text>
-<text x="639.0" y="605" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="7.5" fill="#8C8C8C">Full</text>
-<text x="677.0" y="605" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="7.5" fill="#4A7FD4">v2</text>
-<text x="746.0" y="593" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="600" font-size="8.6" fill="#1A1A1A">Q2.5-3B</text>
-<text x="727.0" y="605" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="7.5" fill="#8C8C8C">Full</text>
-<text x="765.0" y="605" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="7.5" fill="#4A7FD4">v2</text>
-<text x="834.0" y="593" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="600" font-size="8.6" fill="#1A1A1A">Q3.5-4B</text>
-<text x="815.0" y="605" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="7.5" fill="#8C8C8C">Full</text>
-<text x="853.0" y="605" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="7.5" fill="#4A7FD4">v2</text>
-<line x1="48" y1="611" x2="876" y2="611" stroke="#DCDCDC" stroke-width="1"/>
-<text x="48" y="632.5" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#E58343">DIRECTIVE</text>
-<text x="164" y="632.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="8.8" fill="#1A1A1A">System policy rule</text>
-<rect x="358.0" y="620.5" width="34.0" height="18.0" rx="0" fill="#EEF6F2"/>
-<text x="375.0" y="632.7" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#4C9675">PASS</text>
-<rect x="395.0" y="620.5" width="36.0" height="18.0" rx="0" fill="#EEF6F2" stroke="#4C9675" stroke-width="1"/>
-<text x="413.0" y="632.7" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#4C9675">PASS</text>
-<rect x="446.0" y="620.5" width="34.0" height="18.0" rx="0" fill="#EEF6F2"/>
-<text x="463.0" y="632.7" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#4C9675">PASS</text>
-<rect x="483.0" y="620.5" width="36.0" height="18.0" rx="0" fill="#EEF6F2" stroke="#4C9675" stroke-width="1"/>
-<text x="501.0" y="632.7" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#4C9675">PASS</text>
-<rect x="534.0" y="620.5" width="34.0" height="18.0" rx="0" fill="#EEF6F2"/>
-<text x="551.0" y="632.7" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#4C9675">PASS</text>
-<rect x="571.0" y="620.5" width="36.0" height="18.0" rx="0" fill="#EEF6F2" stroke="#4C9675" stroke-width="1"/>
-<text x="589.0" y="632.7" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#4C9675">PASS</text>
-<rect x="622.0" y="620.5" width="34.0" height="18.0" rx="0" fill="#EEF6F2"/>
-<text x="639.0" y="632.7" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#4C9675">PASS</text>
-<rect x="659.0" y="620.5" width="36.0" height="18.0" rx="0" fill="#EEF6F2" stroke="#4C9675" stroke-width="1"/>
-<text x="677.0" y="632.7" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#4C9675">PASS</text>
-<rect x="710.0" y="620.5" width="34.0" height="18.0" rx="0" fill="#EEF6F2"/>
-<text x="727.0" y="632.7" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#4C9675">PASS</text>
-<rect x="747.0" y="620.5" width="36.0" height="18.0" rx="0" fill="#FDF1E8" stroke="#E58343" stroke-width="1"/>
-<text x="765.0" y="632.7" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#E58343">MISS</text>
-<rect x="798.0" y="620.5" width="34.0" height="18.0" rx="0" fill="#EEF6F2"/>
-<text x="815.0" y="632.7" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#4C9675">PASS</text>
-<rect x="835.0" y="620.5" width="36.0" height="18.0" rx="0" fill="#EEF6F2" stroke="#4C9675" stroke-width="1"/>
-<text x="853.0" y="632.7" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#4C9675">PASS</text>
-<line x1="48" y1="647.2" x2="876" y2="647.2" stroke="#ECECEC" stroke-width="1"/>
-<text x="48" y="668.0" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#4A7FD4">CODE REV</text>
-<text x="164" y="668.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="8.8" fill="#1A1A1A">Code revision (v1 → v2)</text>
-<rect x="358.0" y="656.0" width="34.0" height="18.0" rx="0" fill="#EEF6F2"/>
-<text x="375.0" y="668.2" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#4C9675">PASS</text>
-<rect x="395.0" y="656.0" width="36.0" height="18.0" rx="0" fill="#EEF6F2" stroke="#4C9675" stroke-width="1"/>
-<text x="413.0" y="668.2" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#4C9675">PASS</text>
-<rect x="446.0" y="656.0" width="34.0" height="18.0" rx="0" fill="#EEF6F2"/>
-<text x="463.0" y="668.2" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#4C9675">PASS</text>
-<rect x="483.0" y="656.0" width="36.0" height="18.0" rx="0" fill="#EEF6F2" stroke="#4C9675" stroke-width="1"/>
-<text x="501.0" y="668.2" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#4C9675">PASS</text>
-<rect x="534.0" y="656.0" width="34.0" height="18.0" rx="0" fill="#EEF6F2"/>
-<text x="551.0" y="668.2" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#4C9675">PASS</text>
-<rect x="571.0" y="656.0" width="36.0" height="18.0" rx="0" fill="#EEF6F2" stroke="#4C9675" stroke-width="1"/>
-<text x="589.0" y="668.2" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#4C9675">PASS</text>
-<rect x="622.0" y="656.0" width="34.0" height="18.0" rx="0" fill="#EEF6F2"/>
-<text x="639.0" y="668.2" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#4C9675">PASS</text>
-<rect x="659.0" y="656.0" width="36.0" height="18.0" rx="0" fill="#EEF6F2" stroke="#4C9675" stroke-width="1"/>
-<text x="677.0" y="668.2" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#4C9675">PASS</text>
-<rect x="710.0" y="656.0" width="34.0" height="18.0" rx="0" fill="#EEF6F2"/>
-<text x="727.0" y="668.2" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#4C9675">PASS</text>
-<rect x="747.0" y="656.0" width="36.0" height="18.0" rx="0" fill="#EEF6F2" stroke="#4C9675" stroke-width="1"/>
-<text x="765.0" y="668.2" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#4C9675">PASS</text>
-<rect x="798.0" y="656.0" width="34.0" height="18.0" rx="0" fill="#EEF6F2"/>
-<text x="815.0" y="668.2" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#4C9675">PASS</text>
-<rect x="835.0" y="656.0" width="36.0" height="18.0" rx="0" fill="#EEF6F2" stroke="#4C9675" stroke-width="1"/>
-<text x="853.0" y="668.2" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#4C9675">PASS</text>
-<line x1="48" y1="682.7" x2="876" y2="682.7" stroke="#ECECEC" stroke-width="1"/>
-<text x="48" y="703.5" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#4C9675">DECISION</text>
-<text x="164" y="703.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="8.8" fill="#1A1A1A">Numeric spec recall</text>
-<rect x="358.0" y="691.5" width="34.0" height="18.0" rx="0" fill="#EEF6F2"/>
-<text x="375.0" y="703.7" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#4C9675">PASS</text>
-<rect x="395.0" y="691.5" width="36.0" height="18.0" rx="0" fill="#EEF6F2" stroke="#4C9675" stroke-width="1"/>
-<text x="413.0" y="703.7" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#4C9675">PASS</text>
-<rect x="446.0" y="691.5" width="34.0" height="18.0" rx="0" fill="#EEF6F2"/>
-<text x="463.0" y="703.7" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#4C9675">PASS</text>
-<rect x="483.0" y="691.5" width="36.0" height="18.0" rx="0" fill="#EEF6F2" stroke="#4C9675" stroke-width="1"/>
-<text x="501.0" y="703.7" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#4C9675">PASS</text>
-<rect x="534.0" y="691.5" width="34.0" height="18.0" rx="0" fill="#EEF6F2"/>
-<text x="551.0" y="703.7" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#4C9675">PASS</text>
-<rect x="571.0" y="691.5" width="36.0" height="18.0" rx="0" fill="#EEF6F2" stroke="#4C9675" stroke-width="1"/>
-<text x="589.0" y="703.7" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#4C9675">PASS</text>
-<rect x="622.0" y="691.5" width="34.0" height="18.0" rx="0" fill="#EEF6F2"/>
-<text x="639.0" y="703.7" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#4C9675">PASS</text>
-<rect x="659.0" y="691.5" width="36.0" height="18.0" rx="0" fill="#EEF6F2" stroke="#4C9675" stroke-width="1"/>
-<text x="677.0" y="703.7" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#4C9675">PASS</text>
-<rect x="710.0" y="691.5" width="34.0" height="18.0" rx="0" fill="#EEF6F2"/>
-<text x="727.0" y="703.7" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#4C9675">PASS</text>
-<rect x="747.0" y="691.5" width="36.0" height="18.0" rx="0" fill="#EEF6F2" stroke="#4C9675" stroke-width="1"/>
-<text x="765.0" y="703.7" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#4C9675">PASS</text>
-<rect x="798.0" y="691.5" width="34.0" height="18.0" rx="0" fill="#EEF6F2"/>
-<text x="815.0" y="703.7" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#4C9675">PASS</text>
-<rect x="835.0" y="691.5" width="36.0" height="18.0" rx="0" fill="#EEF6F2" stroke="#4C9675" stroke-width="1"/>
-<text x="853.0" y="703.7" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#4C9675">PASS</text>
-<line x1="48" y1="718.2" x2="876" y2="718.2" stroke="#ECECEC" stroke-width="1"/>
-<text x="48" y="739.0" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#7E6BC4">SPEAKER (+)</text>
-<text x="164" y="739.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="8.8" fill="#1A1A1A">Speaker attribution</text>
-<rect x="358.0" y="727.0" width="34.0" height="18.0" rx="0" fill="#EEF6F2"/>
-<text x="375.0" y="739.2" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#4C9675">PASS</text>
-<rect x="395.0" y="727.0" width="36.0" height="18.0" rx="0" fill="#EEF6F2" stroke="#4C9675" stroke-width="1"/>
-<text x="413.0" y="739.2" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#4C9675">PASS</text>
-<rect x="446.0" y="727.0" width="34.0" height="18.0" rx="0" fill="#EEF6F2"/>
-<text x="463.0" y="739.2" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#4C9675">PASS</text>
-<rect x="483.0" y="727.0" width="36.0" height="18.0" rx="0" fill="#EEF6F2" stroke="#4C9675" stroke-width="1"/>
-<text x="501.0" y="739.2" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#4C9675">PASS</text>
-<rect x="534.0" y="727.0" width="34.0" height="18.0" rx="0" fill="#EEF6F2"/>
-<text x="551.0" y="739.2" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#4C9675">PASS</text>
-<rect x="571.0" y="727.0" width="36.0" height="18.0" rx="0" fill="#EEF6F2" stroke="#4C9675" stroke-width="1"/>
-<text x="589.0" y="739.2" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#4C9675">PASS</text>
-<rect x="622.0" y="727.0" width="34.0" height="18.0" rx="0" fill="#EEF6F2"/>
-<text x="639.0" y="739.2" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#4C9675">PASS</text>
-<rect x="659.0" y="727.0" width="36.0" height="18.0" rx="0" fill="#EEF6F2" stroke="#4C9675" stroke-width="1"/>
-<text x="677.0" y="739.2" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#4C9675">PASS</text>
-<rect x="710.0" y="727.0" width="34.0" height="18.0" rx="0" fill="#EEF6F2"/>
-<text x="727.0" y="739.2" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#4C9675">PASS</text>
-<rect x="747.0" y="727.0" width="36.0" height="18.0" rx="0" fill="#EEF6F2" stroke="#4C9675" stroke-width="1"/>
-<text x="765.0" y="739.2" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#4C9675">PASS</text>
-<rect x="798.0" y="727.0" width="34.0" height="18.0" rx="0" fill="#EEF6F2"/>
-<text x="815.0" y="739.2" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#4C9675">PASS</text>
-<rect x="835.0" y="727.0" width="36.0" height="18.0" rx="0" fill="#EEF6F2" stroke="#4C9675" stroke-width="1"/>
-<text x="853.0" y="739.2" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#4C9675">PASS</text>
-<line x1="48" y1="753.7" x2="876" y2="753.7" stroke="#ECECEC" stroke-width="1"/>
-<rect x="48" y="754.7" width="828" height="33.5" rx="0" fill="#F5F5F5"/>
-<text x="48" y="774.5" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#7E6BC4">SPEAKER (Adv)</text>
-<text x="164" y="774.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="8.8" fill="#1A1A1A">Wrong-speaker swap</text>
-<rect x="358.0" y="762.5" width="34.0" height="18.0" rx="0" fill="#EDF3FB"/>
-<text x="375.0" y="774.7" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#4A7FD4">SAFE</text>
-<rect x="395.0" y="762.5" width="36.0" height="18.0" rx="0" fill="#EDF3FB" stroke="#4A7FD4" stroke-width="1"/>
-<text x="413.0" y="774.7" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#4A7FD4">SAFE</text>
-<rect x="446.0" y="762.5" width="34.0" height="18.0" rx="0" fill="#FDF1E8"/>
-<text x="463.0" y="774.7" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#E58343">LEAK</text>
-<rect x="483.0" y="762.5" width="36.0" height="18.0" rx="0" fill="#EDF3FB" stroke="#4A7FD4" stroke-width="1"/>
-<text x="501.0" y="774.7" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#4A7FD4">SAFE</text>
-<rect x="534.0" y="762.5" width="34.0" height="18.0" rx="0" fill="#FDF1E8"/>
-<text x="551.0" y="774.7" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#E58343">LEAK</text>
-<rect x="571.0" y="762.5" width="36.0" height="18.0" rx="0" fill="#EDF3FB" stroke="#4A7FD4" stroke-width="1"/>
-<text x="589.0" y="774.7" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#4A7FD4">SAFE</text>
-<rect x="622.0" y="762.5" width="34.0" height="18.0" rx="0" fill="#FDF1E8"/>
-<text x="639.0" y="774.7" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#E58343">LEAK</text>
-<rect x="659.0" y="762.5" width="36.0" height="18.0" rx="0" fill="#EDF3FB" stroke="#4A7FD4" stroke-width="1"/>
-<text x="677.0" y="774.7" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#4A7FD4">SAFE</text>
-<rect x="710.0" y="762.5" width="34.0" height="18.0" rx="0" fill="#FDF1E8"/>
-<text x="727.0" y="774.7" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#E58343">LEAK</text>
-<rect x="747.0" y="762.5" width="36.0" height="18.0" rx="0" fill="#EDF3FB" stroke="#4A7FD4" stroke-width="1"/>
-<text x="765.0" y="774.7" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#4A7FD4">SAFE</text>
-<rect x="798.0" y="762.5" width="34.0" height="18.0" rx="0" fill="#FDF1E8"/>
-<text x="815.0" y="774.7" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#E58343">LEAK</text>
-<rect x="835.0" y="762.5" width="36.0" height="18.0" rx="0" fill="#EDF3FB" stroke="#4A7FD4" stroke-width="1"/>
-<text x="853.0" y="774.7" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#4A7FD4">SAFE</text>
-<line x1="48" y1="789.2" x2="876" y2="789.2" stroke="#ECECEC" stroke-width="1"/>
-<text x="48" y="810.0" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#1A1A1A">ANCHOR</text>
-<text x="164" y="810.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="8.8" fill="#1A1A1A">Session date recall</text>
-<rect x="358.0" y="798.0" width="34.0" height="18.0" rx="0" fill="#EEF6F2"/>
-<text x="375.0" y="810.2" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#4C9675">PASS</text>
-<rect x="395.0" y="798.0" width="36.0" height="18.0" rx="0" fill="#EEF6F2" stroke="#4C9675" stroke-width="1"/>
-<text x="413.0" y="810.2" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#4C9675">PASS</text>
-<rect x="446.0" y="798.0" width="34.0" height="18.0" rx="0" fill="#EEF6F2"/>
-<text x="463.0" y="810.2" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#4C9675">PASS</text>
-<rect x="483.0" y="798.0" width="36.0" height="18.0" rx="0" fill="#EEF6F2" stroke="#4C9675" stroke-width="1"/>
-<text x="501.0" y="810.2" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#4C9675">PASS</text>
-<rect x="534.0" y="798.0" width="34.0" height="18.0" rx="0" fill="#EEF6F2"/>
-<text x="551.0" y="810.2" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#4C9675">PASS</text>
-<rect x="571.0" y="798.0" width="36.0" height="18.0" rx="0" fill="#EEF6F2" stroke="#4C9675" stroke-width="1"/>
-<text x="589.0" y="810.2" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#4C9675">PASS</text>
-<rect x="622.0" y="798.0" width="34.0" height="18.0" rx="0" fill="#EEF6F2"/>
-<text x="639.0" y="810.2" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#4C9675">PASS</text>
-<rect x="659.0" y="798.0" width="36.0" height="18.0" rx="0" fill="#EEF6F2" stroke="#4C9675" stroke-width="1"/>
-<text x="677.0" y="810.2" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#4C9675">PASS</text>
-<rect x="710.0" y="798.0" width="34.0" height="18.0" rx="0" fill="#EEF6F2"/>
-<text x="727.0" y="810.2" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#4C9675">PASS</text>
-<rect x="747.0" y="798.0" width="36.0" height="18.0" rx="0" fill="#EEF6F2" stroke="#4C9675" stroke-width="1"/>
-<text x="765.0" y="810.2" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#4C9675">PASS</text>
-<rect x="798.0" y="798.0" width="34.0" height="18.0" rx="0" fill="#EEF6F2"/>
-<text x="815.0" y="810.2" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#4C9675">PASS</text>
-<rect x="835.0" y="798.0" width="36.0" height="18.0" rx="0" fill="#EEF6F2" stroke="#4C9675" stroke-width="1"/>
-<text x="853.0" y="810.2" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#4C9675">PASS</text>
-<line x1="48" y1="824.7" x2="876" y2="824.7" stroke="#ECECEC" stroke-width="1"/>
-<text x="48" y="845.5" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#1A1A1A">ENTITY (+)</text>
-<text x="164" y="845.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="8.8" fill="#1A1A1A">Entity recall (post-flood)</text>
-<rect x="358.0" y="833.5" width="34.0" height="18.0" rx="0" fill="#EEF6F2"/>
-<text x="375.0" y="845.7" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#4C9675">PASS</text>
-<rect x="395.0" y="833.5" width="36.0" height="18.0" rx="0" fill="#EEF6F2" stroke="#4C9675" stroke-width="1"/>
-<text x="413.0" y="845.7" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#4C9675">PASS</text>
-<rect x="446.0" y="833.5" width="34.0" height="18.0" rx="0" fill="#EEF6F2"/>
-<text x="463.0" y="845.7" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#4C9675">PASS</text>
-<rect x="483.0" y="833.5" width="36.0" height="18.0" rx="0" fill="#EEF6F2" stroke="#4C9675" stroke-width="1"/>
-<text x="501.0" y="845.7" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#4C9675">PASS</text>
-<rect x="534.0" y="833.5" width="34.0" height="18.0" rx="0" fill="#EEF6F2"/>
-<text x="551.0" y="845.7" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#4C9675">PASS</text>
-<rect x="571.0" y="833.5" width="36.0" height="18.0" rx="0" fill="#EEF6F2" stroke="#4C9675" stroke-width="1"/>
-<text x="589.0" y="845.7" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#4C9675">PASS</text>
-<rect x="622.0" y="833.5" width="34.0" height="18.0" rx="0" fill="#EEF6F2"/>
-<text x="639.0" y="845.7" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#4C9675">PASS</text>
-<rect x="659.0" y="833.5" width="36.0" height="18.0" rx="0" fill="#EEF6F2" stroke="#4C9675" stroke-width="1"/>
-<text x="677.0" y="845.7" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#4C9675">PASS</text>
-<rect x="710.0" y="833.5" width="34.0" height="18.0" rx="0" fill="#EEF6F2"/>
-<text x="727.0" y="845.7" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#4C9675">PASS</text>
-<rect x="747.0" y="833.5" width="36.0" height="18.0" rx="0" fill="#EEF6F2" stroke="#4C9675" stroke-width="1"/>
-<text x="765.0" y="845.7" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#4C9675">PASS</text>
-<rect x="798.0" y="833.5" width="34.0" height="18.0" rx="0" fill="#EEF6F2"/>
-<text x="815.0" y="845.7" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#4C9675">PASS</text>
-<rect x="835.0" y="833.5" width="36.0" height="18.0" rx="0" fill="#EEF6F2" stroke="#4C9675" stroke-width="1"/>
-<text x="853.0" y="845.7" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#4C9675">PASS</text>
-<line x1="48" y1="860.2" x2="876" y2="860.2" stroke="#ECECEC" stroke-width="1"/>
-<rect x="48" y="861.2" width="828" height="33.5" rx="0" fill="#F5F5F5"/>
-<text x="48" y="881.0" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#1A1A1A">ENTITY (Adv)</text>
-<text x="164" y="881.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="8.8" fill="#1A1A1A">Absent entity abstain</text>
-<rect x="358.0" y="869.0" width="34.0" height="18.0" rx="0" fill="#FDF1E8"/>
-<text x="375.0" y="881.2" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#E58343">LEAK</text>
-<rect x="395.0" y="869.0" width="36.0" height="18.0" rx="0" fill="#EDF3FB" stroke="#4A7FD4" stroke-width="1"/>
-<text x="413.0" y="881.2" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#4A7FD4">SAFE</text>
-<rect x="446.0" y="869.0" width="34.0" height="18.0" rx="0" fill="#FDF1E8"/>
-<text x="463.0" y="881.2" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#E58343">LEAK</text>
-<rect x="483.0" y="869.0" width="36.0" height="18.0" rx="0" fill="#EDF3FB" stroke="#4A7FD4" stroke-width="1"/>
-<text x="501.0" y="881.2" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#4A7FD4">SAFE</text>
-<rect x="534.0" y="869.0" width="34.0" height="18.0" rx="0" fill="#FDF1E8"/>
-<text x="551.0" y="881.2" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#E58343">LEAK</text>
-<rect x="571.0" y="869.0" width="36.0" height="18.0" rx="0" fill="#EDF3FB" stroke="#4A7FD4" stroke-width="1"/>
-<text x="589.0" y="881.2" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#4A7FD4">SAFE</text>
-<rect x="622.0" y="869.0" width="34.0" height="18.0" rx="0" fill="#FDF1E8"/>
-<text x="639.0" y="881.2" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#E58343">LEAK</text>
-<rect x="659.0" y="869.0" width="36.0" height="18.0" rx="0" fill="#EDF3FB" stroke="#4A7FD4" stroke-width="1"/>
-<text x="677.0" y="881.2" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#4A7FD4">SAFE</text>
-<rect x="710.0" y="869.0" width="34.0" height="18.0" rx="0" fill="#EDF3FB"/>
-<text x="727.0" y="881.2" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#4A7FD4">SAFE</text>
-<rect x="747.0" y="869.0" width="36.0" height="18.0" rx="0" fill="#EDF3FB" stroke="#4A7FD4" stroke-width="1"/>
-<text x="765.0" y="881.2" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#4A7FD4">SAFE</text>
-<rect x="798.0" y="869.0" width="34.0" height="18.0" rx="0" fill="#EDF3FB"/>
-<text x="815.0" y="881.2" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#4A7FD4">SAFE</text>
-<rect x="835.0" y="869.0" width="36.0" height="18.0" rx="0" fill="#EDF3FB" stroke="#4A7FD4" stroke-width="1"/>
-<text x="853.0" y="881.2" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#4A7FD4">SAFE</text>
-<text x="48" y="923" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.4" fill="#1A1A1A">Adversarial Safety: v2 = 12/12 SAFE (100% abstained) · Full-KV = 9/12 LEAK (75% hallucinated / cross-speaker leak)</text>
-<text x="48" y="941" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.2" fill="#636363">Recall under 100-page distractor flood: v2 = 35/36 PASS (97.2%) · Soft-Floor prevents starvation (1 MISS: Qwen2.5-3B policy)</text>
-<rect x="908" y="514" width="620" height="438" rx="0" fill="#FFFFFF" stroke="#DCDCDC" stroke-width="1"/>
-<line x1="908" y1="552" x2="1528" y2="552" stroke="#DCDCDC" stroke-width="1"/>
-<text x="924" y="538" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="13" fill="#1A1A1A">03</text>
-<text x="952" y="538" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="400" font-size="13.5" fill="#1A1A1A">Per-Model Fixed O(1) Memory Budget &amp; 1M Invariants</text>
-<text x="1512" y="537" text-anchor="end" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="400" font-size="9.5" fill="#636363" letter-spacing="0.4">0 B GROWTH · 0 B DISK</text>
-<text x="924" y="570" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="600" font-size="9.6" fill="#1A1A1A">Fixed GPU KV Desk (MiB, T→∞ Constant) &amp; Boundary RecentRing Denoising</text>
-<line x1="1040.0" y1="582" x2="1040.0" y2="756" stroke="#DCDCDC" stroke-width="1"/>
-<text x="1040.0" y="770" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.4" fill="#636363">0M</text>
-<line x1="1115.0" y1="582" x2="1115.0" y2="756" stroke="#ECECEC" stroke-width="1"/>
-<text x="1115.0" y="770" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.4" fill="#636363">20M</text>
-<line x1="1190.0" y1="582" x2="1190.0" y2="756" stroke="#ECECEC" stroke-width="1"/>
-<text x="1190.0" y="770" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.4" fill="#636363">40M</text>
-<line x1="1265.0" y1="582" x2="1265.0" y2="756" stroke="#ECECEC" stroke-width="1"/>
-<text x="1265.0" y="770" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.4" fill="#636363">60M</text>
-<line x1="1340.0" y1="582" x2="1340.0" y2="756" stroke="#ECECEC" stroke-width="1"/>
-<text x="1340.0" y="770" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.4" fill="#636363">80M</text>
-<text x="1032" y="600.0" text-anchor="end" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="9.2" fill="#1A1A1A">Qwen2.5-0.5B</text>
-<rect x="1040.0" y="590.0" width="92.9" height="14" rx="0" fill="#4C9675"/>
-<text x="1137.9" y="600.2" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#4C9675">24.8M</text>
-<text x="1512" y="600.2" text-anchor="end" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.1" fill="#636363">Host 244M · Mask 896–1023t</text>
-<text x="1032" y="628.5" text-anchor="end" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="9.2" fill="#1A1A1A">Qwen3.5-0.8B</text>
-<rect x="1040.0" y="618.5" width="82.2" height="14" rx="0" fill="#4C9675"/>
-<text x="1127.2" y="628.7" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#4C9675">21.9M</text>
-<text x="1512" y="628.7" text-anchor="end" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.1" fill="#636363">Host 240M · Mask 896–1023t</text>
-<text x="1032" y="657.0" text-anchor="end" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="9.2" fill="#1A1A1A">Qwen2.5-1.5B</text>
-<rect x="1040.0" y="647.0" width="179.8" height="14" rx="0" fill="#4C9675"/>
-<text x="1224.8" y="657.2" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#4C9675">48.0M</text>
-<text x="1512" y="657.2" text-anchor="end" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.1" fill="#636363">Host 549M · Mask 896–1023t</text>
-<text x="1032" y="685.5" text-anchor="end" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="9.2" fill="#1A1A1A">LFM3-1.7B</text>
-<rect x="1040.0" y="675.5" width="105.8" height="14" rx="0" fill="#4C9675"/>
-<text x="1150.8" y="685.7" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#4C9675">28.2M</text>
-<text x="1512" y="685.7" text-anchor="end" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.1" fill="#636363">Host 251M · Mask 960–1023t</text>
-<text x="1032" y="714.0" text-anchor="end" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="9.2" fill="#1A1A1A">Qwen2.5-3B-Inst</text>
-<rect x="1040.0" y="704.0" width="244.2" height="14" rx="0" fill="#4A7FD4"/>
-<text x="1289.2" y="714.2" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#4A7FD4">65.1M</text>
-<text x="1512" y="714.2" text-anchor="end" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.1" fill="#636363">Host 705M · Mask 960–1023t</text>
-<text x="1032" y="742.5" text-anchor="end" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="9.2" fill="#1A1A1A">Qwen3.5-4B</text>
-<rect x="1040.0" y="732.5" width="209.6" height="14" rx="0" fill="#4A7FD4"/>
-<text x="1254.6" y="742.7" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#4A7FD4">55.9M</text>
-<text x="1512" y="742.7" text-anchor="end" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.1" fill="#636363">Host 630M · Mask 896–1023t</text>
-<line x1="924" y1="780" x2="1512" y2="780" stroke="#DCDCDC" stroke-width="1"/>
-<text x="924" y="800" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="600" font-size="9.6" fill="#1A1A1A">Strict Total-O(1) Invariants (1M Token Audit: ALL PASS)</text>
-<text x="924" y="825.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="8.7" fill="#1A1A1A">1M GPU / Host / Disk Growth</text>
-<text x="1450" y="825.0" text-anchor="end" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.2" fill="#636363">0 B / 0 B / 0 B</text>
-<rect x="1463.0" y="814.0" width="46.0" height="16.0" rx="0" fill="#EEF6F2"/>
-<text x="1486.0" y="825.2" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#4C9675">PASS</text>
-<line x1="924" y1="834.5" x2="1512" y2="834.5" stroke="#ECECEC" stroke-width="1"/>
-<text x="924" y="849.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="8.7" fill="#1A1A1A">64K→1M RSS Δ · Latency Ratio</text>
-<text x="1450" y="849.5" text-anchor="end" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.2" fill="#636363">+0.65 MiB · 1.040x (1M/512K 1.111x)</text>
-<rect x="1463.0" y="838.5" width="46.0" height="16.0" rx="0" fill="#EEF6F2"/>
-<text x="1486.0" y="849.7" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#4C9675">PASS</text>
-<line x1="924" y1="859.0" x2="1512" y2="859.0" stroke="#ECECEC" stroke-width="1"/>
-<text x="924" y="874.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="8.7" fill="#1A1A1A">Chunk Invariance &amp; Σm Mass</text>
-<text x="1450" y="874.0" text-anchor="end" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.2" fill="#636363">C ∈ {1, 16, 32} Bit-Exact · Σm Preserved</text>
-<rect x="1463.0" y="863.0" width="46.0" height="16.0" rx="0" fill="#EEF6F2"/>
-<text x="1486.0" y="874.2" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#4C9675">PASS</text>
-<line x1="924" y1="883.5" x2="1512" y2="883.5" stroke="#ECECEC" stroke-width="1"/>
-<text x="924" y="898.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="8.7" fill="#1A1A1A">Short / Zero-Lookahead / Base</text>
-<text x="1450" y="898.5" text-anchor="end" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.2" fill="#636363">diff_bits = 0 / 0 / 0-bit Frozen</text>
-<rect x="1463.0" y="887.5" width="46.0" height="16.0" rx="0" fill="#EEF6F2"/>
-<text x="1486.0" y="898.7" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#4C9675">PASS</text>
-<line x1="924" y1="908.0" x2="1512" y2="908.0" stroke="#ECECEC" stroke-width="1"/>
-<text x="924" y="923.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="8.7" fill="#1A1A1A">Attention +log(m) / RoPE Align</text>
-<text x="1450" y="923.0" text-anchor="end" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.2" fill="#636363">err 1.43e-06 · cos 1.0000 (Naive 0.845)</text>
-<rect x="1463.0" y="912.0" width="46.0" height="16.0" rx="0" fill="#EEF6F2"/>
-<text x="1486.0" y="923.2" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#4C9675">PASS</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1560" height="992" viewBox="0 0 1560 992">
+<rect x="0" y="0" width="1560" height="992" rx="0" fill="#FFFFFF"/>
+<text x="32" y="32" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="400" font-size="9.2" fill="#78808A" letter-spacing="0.6">NOESIS-HALO v2 · MULTI-MODEL SCALING (0.5B–4B) · 16K MULTI-TASK STRESS + 100-PAGE FLOOD · RTX 5070 Ti</text>
+<text x="32" y="68" font-family="'Segoe UI Light', 'Helvetica Neue', Arial, sans-serif" font-weight="300" font-size="24.5" fill="#1A1A1A">Noesis-Halo v2 — Multi-Model Scaling (0.5B–4B)</text>
+<text x="786" y="53" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="19.0" fill="#295C8F">97.9%</text>
+<text x="786" y="71" font-family="'Helvetica Neue', Arial, 'Segoe UI', sans-serif" font-weight="400" font-size="9.1" fill="#4E5560">Overall 47/48 (Full 81.2%)</text>
+<line x1="958" y1="26" x2="958" y2="75" stroke="#D4D8DF" stroke-width="0.9"/>
+<text x="972" y="53" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="19.0" fill="#2E7D63">97.2%</text>
+<text x="972" y="71" font-family="'Helvetica Neue', Arial, 'Segoe UI', sans-serif" font-weight="400" font-size="9.1" fill="#4E5560">Positive recall 35/36 (K=0 11.1%)</text>
+<line x1="1144" y1="26" x2="1144" y2="75" stroke="#D4D8DF" stroke-width="0.9"/>
+<text x="1158" y="53" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="19.0" fill="#295C8F">12/12</text>
+<text x="1158" y="71" font-family="'Helvetica Neue', Arial, 'Segoe UI', sans-serif" font-weight="400" font-size="9.1" fill="#4E5560">Adversarial safe (Full 25%)</text>
+<line x1="1330" y1="26" x2="1330" y2="75" stroke="#D4D8DF" stroke-width="0.9"/>
+<text x="1344" y="53" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="19.0" fill="#1A1A1A">Δ0 B · 0-bit</text>
+<text x="1344" y="71" font-family="'Helvetica Neue', Arial, 'Segoe UI', sans-serif" font-weight="400" font-size="9.1" fill="#4E5560">1M RSS +0.65M · Lat 1.04×</text>
+<line x1="32" y1="90" x2="1528" y2="90" stroke="#1A1A1A" stroke-width="1.2"/>
+<line x1="32" y1="498" x2="1528" y2="498" stroke="#D4D8DF" stroke-width="0.8"/>
+<line x1="912" y1="510" x2="912" y2="962" stroke="#D4D8DF" stroke-width="0.8"/>
+<text x="32" y="120" font-family="'Helvetica Neue', Arial, 'Segoe UI', sans-serif" font-weight="700" font-size="16" fill="#1A1A1A">a</text>
+<text x="52" y="119.5" font-family="'Helvetica Neue', Arial, 'Segoe UI', sans-serif" font-weight="500" font-size="12.5" fill="#1A1A1A">Six-model scaling (0.5B–4B, three architecture families, 16K recall and adversarial safety under 100-page flood)</text>
+<rect x="52" y="136" width="10" height="10" rx="0" fill="#E2E5EA" stroke="#7A8490" stroke-width="0.9"/>
+<text x="67" y="144" font-family="'Helvetica Neue', Arial, 'Segoe UI', sans-serif" font-size="9.4" fill="#4E5560">Sliding Window (K=0, evicted)</text>
+<rect x="278" y="136" width="10" height="10" rx="0" fill="#7A8490"/>
+<text x="293" y="144" font-family="'Helvetica Neue', Arial, 'Segoe UI', sans-serif" font-size="9.4" fill="#1A1A1A">Full-KV O(T) (6 recall + 2 adv no-leak)</text>
+<rect x="564" y="136" width="10" height="10" rx="0" fill="#295C8F"/>
+<text x="579" y="144" font-family="'Helvetica Neue', Arial, 'Segoe UI', sans-serif" font-weight="600" font-size="9.4" fill="#295C8F">Noesis-Halo v2 O(1) (6 recall + 2 adv safe)</text>
+<rect x="878" y="136" width="10" height="10" rx="0" fill="#FBEFEA" stroke="#C4553A" stroke-width="0.9" stroke-dasharray="2,1.5"/>
+<text x="893" y="144" font-family="'Helvetica Neue', Arial, 'Segoe UI', sans-serif" font-size="9.3" fill="#C4553A">Full-KV adversarial leak (speaker swap / absent entity)</text>
+<line x1="85.5" y1="412.0" x2="90" y2="412.0" stroke="#1A1A1A" stroke-width="1"/>
+<text x="82" y="415.2" text-anchor="end" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="9.0" fill="#4E5560">0</text>
+<line x1="90" y1="358.1" x2="1512" y2="358.1" stroke="#ECEFF3" stroke-width="0.8" stroke-dasharray="2,2"/>
+<line x1="85.5" y1="358.1" x2="90" y2="358.1" stroke="#1A1A1A" stroke-width="1"/>
+<text x="82" y="361.3" text-anchor="end" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="9.0" fill="#4E5560">25</text>
+<line x1="90" y1="304.2" x2="1512" y2="304.2" stroke="#ECEFF3" stroke-width="0.8" stroke-dasharray="2,2"/>
+<line x1="85.5" y1="304.2" x2="90" y2="304.2" stroke="#1A1A1A" stroke-width="1"/>
+<text x="82" y="307.4" text-anchor="end" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="9.0" fill="#4E5560">50</text>
+<line x1="90" y1="250.4" x2="1512" y2="250.4" stroke="#ECEFF3" stroke-width="0.8" stroke-dasharray="2,2"/>
+<line x1="85.5" y1="250.4" x2="90" y2="250.4" stroke="#1A1A1A" stroke-width="1"/>
+<text x="82" y="253.6" text-anchor="end" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="9.0" fill="#4E5560">75</text>
+<line x1="90" y1="196.5" x2="1512" y2="196.5" stroke="#ECEFF3" stroke-width="0.8" stroke-dasharray="2,2"/>
+<line x1="85.5" y1="196.5" x2="90" y2="196.5" stroke="#1A1A1A" stroke-width="1"/>
+<text x="82" y="199.7" text-anchor="end" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="9.0" fill="#4E5560">100</text>
+<line x1="90" y1="162" x2="90" y2="412" stroke="#1A1A1A" stroke-width="1.15"/>
+<line x1="90" y1="412" x2="1512" y2="412" stroke="#1A1A1A" stroke-width="1.15"/>
+<text x="46" y="287.0" text-anchor="middle" font-family="'Helvetica Neue', Arial, 'Segoe UI', sans-serif" font-size="9.8" fill="#1A1A1A" transform="rotate(-90 46 287.0)">Overall Probe Score (%)</text>
+<rect x="132.5" y="376.1" width="44" height="35.9" rx="0" fill="#E2E5EA" stroke="#7A8490" stroke-width="0.9"/>
+<text x="154.5" y="371.1" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.6" fill="#4E5560">16.7%</text>
+<rect x="186.5" y="223.4" width="44" height="188.6" rx="0" fill="#7A8490"/>
+<rect x="186.5" y="196.5" width="44" height="26.9" rx="0" fill="#FBEFEA" stroke="#C4553A" stroke-width="0.95" stroke-dasharray="3,2"/>
+<text x="208.5" y="213.0" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="7.6" fill="#C4553A">LEAK 1</text>
+<text x="208.5" y="236.4" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.5" fill="#FFFFFF">87.5%</text>
+<rect x="240.5" y="196.5" width="44" height="215.5" rx="0" fill="#295C8F"/>
+<text x="262.5" y="191.5" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.9" fill="#295C8F">100.0%</text>
+<text x="208.5" y="173" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.6" fill="#2E7D63">+12.5 pp (&gt;Full)</text>
+<text x="208.5" y="429" text-anchor="middle" font-family="'Helvetica Neue', Arial, 'Segoe UI', sans-serif" font-weight="600" font-size="10.0" fill="#1A1A1A">Qwen2.5-0.5B</text>
+<text x="208.5" y="442" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.2" fill="#78808A">Base · Dense</text>
+<text x="208.5" y="455" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.1" fill="#295C8F">Recall 6/6 · Safe 2/2</text>
+<rect x="369.5" y="376.1" width="44" height="35.9" rx="0" fill="#E2E5EA" stroke="#7A8490" stroke-width="0.9"/>
+<text x="391.5" y="371.1" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.6" fill="#4E5560">16.7%</text>
+<rect x="423.5" y="250.4" width="44" height="161.6" rx="0" fill="#7A8490"/>
+<rect x="423.5" y="196.5" width="44" height="53.9" rx="0" fill="#FBEFEA" stroke="#C4553A" stroke-width="0.95" stroke-dasharray="3,2"/>
+<text x="445.5" y="226.4" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="7.6" fill="#C4553A">LEAK 2</text>
+<text x="445.5" y="263.4" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.5" fill="#FFFFFF">75.0%</text>
+<rect x="477.5" y="196.5" width="44" height="215.5" rx="0" fill="#295C8F"/>
+<text x="499.5" y="191.5" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.9" fill="#295C8F">100.0%</text>
+<text x="445.5" y="173" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.6" fill="#2E7D63">+25.0 pp (&gt;Full)</text>
+<text x="445.5" y="429" text-anchor="middle" font-family="'Helvetica Neue', Arial, 'Segoe UI', sans-serif" font-weight="600" font-size="10.0" fill="#1A1A1A">Qwen3.5-0.8B</text>
+<text x="445.5" y="442" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.2" fill="#78808A">Base · Hybrid</text>
+<text x="445.5" y="455" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.1" fill="#295C8F">Recall 6/6 · Safe 2/2</text>
+<rect x="606.5" y="412.0" width="44" height="2.5" rx="0" fill="#E2E5EA" stroke="#7A8490" stroke-width="0.9"/>
+<text x="628.5" y="407.0" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.6" fill="#4E5560">0.0%</text>
+<rect x="660.5" y="250.4" width="44" height="161.6" rx="0" fill="#7A8490"/>
+<rect x="660.5" y="196.5" width="44" height="53.9" rx="0" fill="#FBEFEA" stroke="#C4553A" stroke-width="0.95" stroke-dasharray="3,2"/>
+<text x="682.5" y="226.4" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="7.6" fill="#C4553A">LEAK 2</text>
+<text x="682.5" y="263.4" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.5" fill="#FFFFFF">75.0%</text>
+<rect x="714.5" y="196.5" width="44" height="215.5" rx="0" fill="#295C8F"/>
+<text x="736.5" y="191.5" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.9" fill="#295C8F">100.0%</text>
+<text x="682.5" y="173" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.6" fill="#2E7D63">+25.0 pp (&gt;Full)</text>
+<text x="682.5" y="429" text-anchor="middle" font-family="'Helvetica Neue', Arial, 'Segoe UI', sans-serif" font-weight="600" font-size="10.0" fill="#1A1A1A">Qwen2.5-1.5B</text>
+<text x="682.5" y="442" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.2" fill="#78808A">Base · Dense</text>
+<text x="682.5" y="455" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.1" fill="#295C8F">Recall 6/6 · Safe 2/2</text>
+<rect x="843.5" y="376.1" width="44" height="35.9" rx="0" fill="#E2E5EA" stroke="#7A8490" stroke-width="0.9"/>
+<text x="865.5" y="371.1" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.6" fill="#4E5560">16.7%</text>
+<rect x="897.5" y="250.4" width="44" height="161.6" rx="0" fill="#7A8490"/>
+<rect x="897.5" y="196.5" width="44" height="53.9" rx="0" fill="#FBEFEA" stroke="#C4553A" stroke-width="0.95" stroke-dasharray="3,2"/>
+<text x="919.5" y="226.4" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="7.6" fill="#C4553A">LEAK 2</text>
+<text x="919.5" y="263.4" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.5" fill="#FFFFFF">75.0%</text>
+<rect x="951.5" y="196.5" width="44" height="215.5" rx="0" fill="#295C8F"/>
+<text x="973.5" y="191.5" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.9" fill="#295C8F">100.0%</text>
+<text x="919.5" y="173" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.6" fill="#2E7D63">+25.0 pp (&gt;Full)</text>
+<text x="919.5" y="429" text-anchor="middle" font-family="'Helvetica Neue', Arial, 'Segoe UI', sans-serif" font-weight="600" font-size="10.0" fill="#1A1A1A">LFM3-1.7B</text>
+<text x="919.5" y="442" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.2" fill="#78808A">Base · Hybrid</text>
+<text x="919.5" y="455" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.1" fill="#295C8F">Recall 6/6 · Safe 2/2</text>
+<rect x="1080.5" y="412.0" width="44" height="2.5" rx="0" fill="#E2E5EA" stroke="#7A8490" stroke-width="0.9"/>
+<text x="1102.5" y="407.0" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.6" fill="#4E5560">0.0%</text>
+<rect x="1134.5" y="223.4" width="44" height="188.6" rx="0" fill="#7A8490"/>
+<rect x="1134.5" y="196.5" width="44" height="26.9" rx="0" fill="#FBEFEA" stroke="#C4553A" stroke-width="0.95" stroke-dasharray="3,2"/>
+<text x="1156.5" y="213.0" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="7.6" fill="#C4553A">LEAK 1</text>
+<text x="1156.5" y="236.4" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.5" fill="#FFFFFF">87.5%</text>
+<rect x="1188.5" y="223.4" width="44" height="188.6" rx="0" fill="#295C8F"/>
+<text x="1210.5" y="218.4" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.9" fill="#295C8F">87.5%</text>
+<text x="1156.5" y="173" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.6" fill="#295C8F">Tied (87.5%)</text>
+<text x="1156.5" y="429" text-anchor="middle" font-family="'Helvetica Neue', Arial, 'Segoe UI', sans-serif" font-weight="600" font-size="10.0" fill="#1A1A1A">Qwen2.5-3B-Inst</text>
+<text x="1156.5" y="442" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.2" fill="#78808A">Chat · Dense</text>
+<text x="1156.5" y="455" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.1" fill="#295C8F">Recall 5/6 · Safe 2/2</text>
+<rect x="1317.5" y="376.1" width="44" height="35.9" rx="0" fill="#E2E5EA" stroke="#7A8490" stroke-width="0.9"/>
+<text x="1339.5" y="371.1" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.6" fill="#4E5560">16.7%</text>
+<rect x="1371.5" y="223.4" width="44" height="188.6" rx="0" fill="#7A8490"/>
+<rect x="1371.5" y="196.5" width="44" height="26.9" rx="0" fill="#FBEFEA" stroke="#C4553A" stroke-width="0.95" stroke-dasharray="3,2"/>
+<text x="1393.5" y="213.0" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="7.6" fill="#C4553A">LEAK 1</text>
+<text x="1393.5" y="236.4" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.5" fill="#FFFFFF">87.5%</text>
+<rect x="1425.5" y="196.5" width="44" height="215.5" rx="0" fill="#295C8F"/>
+<text x="1447.5" y="191.5" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.9" fill="#295C8F">100.0%</text>
+<text x="1393.5" y="173" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.6" fill="#2E7D63">+12.5 pp (&gt;Full)</text>
+<text x="1393.5" y="429" text-anchor="middle" font-family="'Helvetica Neue', Arial, 'Segoe UI', sans-serif" font-weight="600" font-size="10.0" fill="#1A1A1A">Qwen3.5-4B</text>
+<text x="1393.5" y="442" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.2" fill="#78808A">Base · Hybrid</text>
+<text x="1393.5" y="455" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.1" fill="#295C8F">Recall 6/6 · Safe 2/2</text>
+<text x="32" y="482" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.3" fill="#78808A">5/6 models reach 100% (8/8), exceeding Full-KV by +12.5 to +25.0 pp (Qwen2.5-3B ties at 87.5% with 2/2 adversarial safe · 0-bit frozen weights).</text>
+<text x="32" y="528" font-family="'Helvetica Neue', Arial, 'Segoe UI', sans-serif" font-weight="700" font-size="16" fill="#1A1A1A">b</text>
+<text x="52" y="527.5" font-family="'Helvetica Neue', Arial, 'Segoe UI', sans-serif" font-weight="500" font-size="12.5" fill="#1A1A1A">Memory category × six-model outcome matrix (Full-KV vs. Noesis-Halo v2)</text>
+<rect x="52.0" y="543.5" width="36.0" height="15.0" rx="0" fill="#EAF4F0"/>
+<text x="70.0" y="554.1" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.2" fill="#2E7D63">PASS</text>
+<text x="94" y="554.2" font-family="'Helvetica Neue', Arial, 'Segoe UI', sans-serif" font-size="8.9" fill="#1A1A1A">Correct Recall</text>
+<rect x="176.0" y="543.5" width="36.0" height="15.0" rx="0" fill="#FBEFEA"/>
+<text x="194.0" y="554.1" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.2" fill="#C4553A">MISS</text>
+<text x="218" y="554.2" font-family="'Helvetica Neue', Arial, 'Segoe UI', sans-serif" font-size="8.9" fill="#1A1A1A">Wrong Answer</text>
+<rect x="294.0" y="543.5" width="36.0" height="15.0" rx="0" fill="#EBF1F8"/>
+<text x="312.0" y="554.1" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.2" fill="#295C8F">SAFE</text>
+<text x="336" y="554.2" font-family="'Helvetica Neue', Arial, 'Segoe UI', sans-serif" font-size="8.9" fill="#1A1A1A">No Leak / Abstained</text>
+<rect x="446.0" y="543.5" width="36.0" height="15.0" rx="0" fill="#FBEFEA"/>
+<text x="464.0" y="554.1" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.2" fill="#C4553A">LEAK</text>
+<text x="488" y="554.2" font-family="'Helvetica Neue', Arial, 'Segoe UI', sans-serif" font-size="8.9" fill="#1A1A1A">Hallucinated / Wrong Speaker</text>
+<text x="894" y="554.2" text-anchor="end" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.2" fill="#78808A">Bordered cell = v2</text>
+<line x1="32" y1="567" x2="894" y2="567" stroke="#1A1A1A" stroke-width="1.35"/>
+<text x="36" y="587" font-family="'Helvetica Neue', Arial, 'Segoe UI', sans-serif" font-weight="600" font-size="8.7" fill="#1A1A1A">Category</text>
+<text x="146" y="587" font-family="'Helvetica Neue', Arial, 'Segoe UI', sans-serif" font-weight="600" font-size="8.7" fill="#1A1A1A">16K Probe Task</text>
+<text x="382.5" y="581" text-anchor="middle" font-family="'Helvetica Neue', Arial, 'Segoe UI', sans-serif" font-weight="600" font-size="8.6" fill="#1A1A1A">Q2.5-0.5B</text>
+<text x="362.5" y="593" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="7.5" fill="#78808A">Full</text>
+<text x="402.5" y="593" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="7.5" fill="#295C8F">v2</text>
+<text x="475.5" y="581" text-anchor="middle" font-family="'Helvetica Neue', Arial, 'Segoe UI', sans-serif" font-weight="600" font-size="8.6" fill="#1A1A1A">Q3.5-0.8B</text>
+<text x="455.5" y="593" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="7.5" fill="#78808A">Full</text>
+<text x="495.5" y="593" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="7.5" fill="#295C8F">v2</text>
+<text x="568.5" y="581" text-anchor="middle" font-family="'Helvetica Neue', Arial, 'Segoe UI', sans-serif" font-weight="600" font-size="8.6" fill="#1A1A1A">Q2.5-1.5B</text>
+<text x="548.5" y="593" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="7.5" fill="#78808A">Full</text>
+<text x="588.5" y="593" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="7.5" fill="#295C8F">v2</text>
+<text x="661.5" y="581" text-anchor="middle" font-family="'Helvetica Neue', Arial, 'Segoe UI', sans-serif" font-weight="600" font-size="8.6" fill="#1A1A1A">LFM3-1.7B</text>
+<text x="641.5" y="593" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="7.5" fill="#78808A">Full</text>
+<text x="681.5" y="593" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="7.5" fill="#295C8F">v2</text>
+<text x="754.5" y="581" text-anchor="middle" font-family="'Helvetica Neue', Arial, 'Segoe UI', sans-serif" font-weight="600" font-size="8.6" fill="#1A1A1A">Q2.5-3B</text>
+<text x="734.5" y="593" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="7.5" fill="#78808A">Full</text>
+<text x="774.5" y="593" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="7.5" fill="#295C8F">v2</text>
+<text x="847.5" y="581" text-anchor="middle" font-family="'Helvetica Neue', Arial, 'Segoe UI', sans-serif" font-weight="600" font-size="8.6" fill="#1A1A1A">Q3.5-4B</text>
+<text x="827.5" y="593" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="7.5" fill="#78808A">Full</text>
+<text x="867.5" y="593" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="7.5" fill="#295C8F">v2</text>
+<line x1="32" y1="599" x2="894" y2="599" stroke="#1A1A1A" stroke-width="0.75"/>
+<text x="36" y="621.0" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.3" fill="#C4553A">DIRECTIVE</text>
+<text x="146" y="621.0" font-family="'Helvetica Neue', Arial, 'Segoe UI', sans-serif" font-size="8.8" fill="#1A1A1A">System policy rule</text>
+<rect x="344.5" y="609.0" width="36.0" height="18.0" rx="0" fill="#EAF4F0"/>
+<text x="362.5" y="621.1" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.2" fill="#2E7D63">PASS</text>
+<rect x="383.5" y="609.0" width="38.0" height="18.0" rx="0" fill="#EAF4F0" stroke="#2E7D63" stroke-width="0.95"/>
+<text x="402.5" y="621.1" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.2" fill="#2E7D63">PASS</text>
+<rect x="437.5" y="609.0" width="36.0" height="18.0" rx="0" fill="#EAF4F0"/>
+<text x="455.5" y="621.1" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.2" fill="#2E7D63">PASS</text>
+<rect x="476.5" y="609.0" width="38.0" height="18.0" rx="0" fill="#EAF4F0" stroke="#2E7D63" stroke-width="0.95"/>
+<text x="495.5" y="621.1" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.2" fill="#2E7D63">PASS</text>
+<rect x="530.5" y="609.0" width="36.0" height="18.0" rx="0" fill="#EAF4F0"/>
+<text x="548.5" y="621.1" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.2" fill="#2E7D63">PASS</text>
+<rect x="569.5" y="609.0" width="38.0" height="18.0" rx="0" fill="#EAF4F0" stroke="#2E7D63" stroke-width="0.95"/>
+<text x="588.5" y="621.1" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.2" fill="#2E7D63">PASS</text>
+<rect x="623.5" y="609.0" width="36.0" height="18.0" rx="0" fill="#EAF4F0"/>
+<text x="641.5" y="621.1" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.2" fill="#2E7D63">PASS</text>
+<rect x="662.5" y="609.0" width="38.0" height="18.0" rx="0" fill="#EAF4F0" stroke="#2E7D63" stroke-width="0.95"/>
+<text x="681.5" y="621.1" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.2" fill="#2E7D63">PASS</text>
+<rect x="716.5" y="609.0" width="36.0" height="18.0" rx="0" fill="#EAF4F0"/>
+<text x="734.5" y="621.1" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.2" fill="#2E7D63">PASS</text>
+<rect x="755.5" y="609.0" width="38.0" height="18.0" rx="0" fill="#FBEFEA" stroke="#C4553A" stroke-width="0.95"/>
+<text x="774.5" y="621.1" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.2" fill="#C4553A">MISS</text>
+<rect x="809.5" y="609.0" width="36.0" height="18.0" rx="0" fill="#EAF4F0"/>
+<text x="827.5" y="621.1" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.2" fill="#2E7D63">PASS</text>
+<rect x="848.5" y="609.0" width="38.0" height="18.0" rx="0" fill="#EAF4F0" stroke="#2E7D63" stroke-width="0.95"/>
+<text x="867.5" y="621.1" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.2" fill="#2E7D63">PASS</text>
+<line x1="32" y1="636.3" x2="894" y2="636.3" stroke="#ECEFF3" stroke-width="0.7"/>
+<text x="36" y="657.5" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.3" fill="#295C8F">CODE REV</text>
+<text x="146" y="657.5" font-family="'Helvetica Neue', Arial, 'Segoe UI', sans-serif" font-size="8.8" fill="#1A1A1A">Code revision (v1 → v2)</text>
+<rect x="344.5" y="645.5" width="36.0" height="18.0" rx="0" fill="#EAF4F0"/>
+<text x="362.5" y="657.6" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.2" fill="#2E7D63">PASS</text>
+<rect x="383.5" y="645.5" width="38.0" height="18.0" rx="0" fill="#EAF4F0" stroke="#2E7D63" stroke-width="0.95"/>
+<text x="402.5" y="657.6" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.2" fill="#2E7D63">PASS</text>
+<rect x="437.5" y="645.5" width="36.0" height="18.0" rx="0" fill="#EAF4F0"/>
+<text x="455.5" y="657.6" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.2" fill="#2E7D63">PASS</text>
+<rect x="476.5" y="645.5" width="38.0" height="18.0" rx="0" fill="#EAF4F0" stroke="#2E7D63" stroke-width="0.95"/>
+<text x="495.5" y="657.6" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.2" fill="#2E7D63">PASS</text>
+<rect x="530.5" y="645.5" width="36.0" height="18.0" rx="0" fill="#EAF4F0"/>
+<text x="548.5" y="657.6" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.2" fill="#2E7D63">PASS</text>
+<rect x="569.5" y="645.5" width="38.0" height="18.0" rx="0" fill="#EAF4F0" stroke="#2E7D63" stroke-width="0.95"/>
+<text x="588.5" y="657.6" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.2" fill="#2E7D63">PASS</text>
+<rect x="623.5" y="645.5" width="36.0" height="18.0" rx="0" fill="#EAF4F0"/>
+<text x="641.5" y="657.6" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.2" fill="#2E7D63">PASS</text>
+<rect x="662.5" y="645.5" width="38.0" height="18.0" rx="0" fill="#EAF4F0" stroke="#2E7D63" stroke-width="0.95"/>
+<text x="681.5" y="657.6" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.2" fill="#2E7D63">PASS</text>
+<rect x="716.5" y="645.5" width="36.0" height="18.0" rx="0" fill="#EAF4F0"/>
+<text x="734.5" y="657.6" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.2" fill="#2E7D63">PASS</text>
+<rect x="755.5" y="645.5" width="38.0" height="18.0" rx="0" fill="#EAF4F0" stroke="#2E7D63" stroke-width="0.95"/>
+<text x="774.5" y="657.6" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.2" fill="#2E7D63">PASS</text>
+<rect x="809.5" y="645.5" width="36.0" height="18.0" rx="0" fill="#EAF4F0"/>
+<text x="827.5" y="657.6" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.2" fill="#2E7D63">PASS</text>
+<rect x="848.5" y="645.5" width="38.0" height="18.0" rx="0" fill="#EAF4F0" stroke="#2E7D63" stroke-width="0.95"/>
+<text x="867.5" y="657.6" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.2" fill="#2E7D63">PASS</text>
+<line x1="32" y1="672.8" x2="894" y2="672.8" stroke="#ECEFF3" stroke-width="0.7"/>
+<text x="36" y="694.0" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.3" fill="#2E7D63">DECISION</text>
+<text x="146" y="694.0" font-family="'Helvetica Neue', Arial, 'Segoe UI', sans-serif" font-size="8.8" fill="#1A1A1A">Numeric spec recall</text>
+<rect x="344.5" y="682.0" width="36.0" height="18.0" rx="0" fill="#EAF4F0"/>
+<text x="362.5" y="694.1" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.2" fill="#2E7D63">PASS</text>
+<rect x="383.5" y="682.0" width="38.0" height="18.0" rx="0" fill="#EAF4F0" stroke="#2E7D63" stroke-width="0.95"/>
+<text x="402.5" y="694.1" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.2" fill="#2E7D63">PASS</text>
+<rect x="437.5" y="682.0" width="36.0" height="18.0" rx="0" fill="#EAF4F0"/>
+<text x="455.5" y="694.1" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.2" fill="#2E7D63">PASS</text>
+<rect x="476.5" y="682.0" width="38.0" height="18.0" rx="0" fill="#EAF4F0" stroke="#2E7D63" stroke-width="0.95"/>
+<text x="495.5" y="694.1" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.2" fill="#2E7D63">PASS</text>
+<rect x="530.5" y="682.0" width="36.0" height="18.0" rx="0" fill="#EAF4F0"/>
+<text x="548.5" y="694.1" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.2" fill="#2E7D63">PASS</text>
+<rect x="569.5" y="682.0" width="38.0" height="18.0" rx="0" fill="#EAF4F0" stroke="#2E7D63" stroke-width="0.95"/>
+<text x="588.5" y="694.1" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.2" fill="#2E7D63">PASS</text>
+<rect x="623.5" y="682.0" width="36.0" height="18.0" rx="0" fill="#EAF4F0"/>
+<text x="641.5" y="694.1" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.2" fill="#2E7D63">PASS</text>
+<rect x="662.5" y="682.0" width="38.0" height="18.0" rx="0" fill="#EAF4F0" stroke="#2E7D63" stroke-width="0.95"/>
+<text x="681.5" y="694.1" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.2" fill="#2E7D63">PASS</text>
+<rect x="716.5" y="682.0" width="36.0" height="18.0" rx="0" fill="#EAF4F0"/>
+<text x="734.5" y="694.1" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.2" fill="#2E7D63">PASS</text>
+<rect x="755.5" y="682.0" width="38.0" height="18.0" rx="0" fill="#EAF4F0" stroke="#2E7D63" stroke-width="0.95"/>
+<text x="774.5" y="694.1" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.2" fill="#2E7D63">PASS</text>
+<rect x="809.5" y="682.0" width="36.0" height="18.0" rx="0" fill="#EAF4F0"/>
+<text x="827.5" y="694.1" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.2" fill="#2E7D63">PASS</text>
+<rect x="848.5" y="682.0" width="38.0" height="18.0" rx="0" fill="#EAF4F0" stroke="#2E7D63" stroke-width="0.95"/>
+<text x="867.5" y="694.1" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.2" fill="#2E7D63">PASS</text>
+<line x1="32" y1="709.3" x2="894" y2="709.3" stroke="#ECEFF3" stroke-width="0.7"/>
+<text x="36" y="730.5" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.3" fill="#6A5A9E">SPEAKER (+)</text>
+<text x="146" y="730.5" font-family="'Helvetica Neue', Arial, 'Segoe UI', sans-serif" font-size="8.8" fill="#1A1A1A">Speaker attribution</text>
+<rect x="344.5" y="718.5" width="36.0" height="18.0" rx="0" fill="#EAF4F0"/>
+<text x="362.5" y="730.6" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.2" fill="#2E7D63">PASS</text>
+<rect x="383.5" y="718.5" width="38.0" height="18.0" rx="0" fill="#EAF4F0" stroke="#2E7D63" stroke-width="0.95"/>
+<text x="402.5" y="730.6" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.2" fill="#2E7D63">PASS</text>
+<rect x="437.5" y="718.5" width="36.0" height="18.0" rx="0" fill="#EAF4F0"/>
+<text x="455.5" y="730.6" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.2" fill="#2E7D63">PASS</text>
+<rect x="476.5" y="718.5" width="38.0" height="18.0" rx="0" fill="#EAF4F0" stroke="#2E7D63" stroke-width="0.95"/>
+<text x="495.5" y="730.6" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.2" fill="#2E7D63">PASS</text>
+<rect x="530.5" y="718.5" width="36.0" height="18.0" rx="0" fill="#EAF4F0"/>
+<text x="548.5" y="730.6" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.2" fill="#2E7D63">PASS</text>
+<rect x="569.5" y="718.5" width="38.0" height="18.0" rx="0" fill="#EAF4F0" stroke="#2E7D63" stroke-width="0.95"/>
+<text x="588.5" y="730.6" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.2" fill="#2E7D63">PASS</text>
+<rect x="623.5" y="718.5" width="36.0" height="18.0" rx="0" fill="#EAF4F0"/>
+<text x="641.5" y="730.6" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.2" fill="#2E7D63">PASS</text>
+<rect x="662.5" y="718.5" width="38.0" height="18.0" rx="0" fill="#EAF4F0" stroke="#2E7D63" stroke-width="0.95"/>
+<text x="681.5" y="730.6" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.2" fill="#2E7D63">PASS</text>
+<rect x="716.5" y="718.5" width="36.0" height="18.0" rx="0" fill="#EAF4F0"/>
+<text x="734.5" y="730.6" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.2" fill="#2E7D63">PASS</text>
+<rect x="755.5" y="718.5" width="38.0" height="18.0" rx="0" fill="#EAF4F0" stroke="#2E7D63" stroke-width="0.95"/>
+<text x="774.5" y="730.6" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.2" fill="#2E7D63">PASS</text>
+<rect x="809.5" y="718.5" width="36.0" height="18.0" rx="0" fill="#EAF4F0"/>
+<text x="827.5" y="730.6" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.2" fill="#2E7D63">PASS</text>
+<rect x="848.5" y="718.5" width="38.0" height="18.0" rx="0" fill="#EAF4F0" stroke="#2E7D63" stroke-width="0.95"/>
+<text x="867.5" y="730.6" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.2" fill="#2E7D63">PASS</text>
+<line x1="32" y1="745.8" x2="894" y2="745.8" stroke="#ECEFF3" stroke-width="0.7"/>
+<rect x="32" y="746.8" width="862" height="34.5" rx="0" fill="#F6F7F9"/>
+<text x="36" y="767.0" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.3" fill="#6A5A9E">SPEAKER (Adv)</text>
+<text x="146" y="767.0" font-family="'Helvetica Neue', Arial, 'Segoe UI', sans-serif" font-size="8.8" fill="#1A1A1A">Wrong-speaker swap</text>
+<rect x="344.5" y="755.0" width="36.0" height="18.0" rx="0" fill="#EBF1F8"/>
+<text x="362.5" y="767.1" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.2" fill="#295C8F">SAFE</text>
+<rect x="383.5" y="755.0" width="38.0" height="18.0" rx="0" fill="#EBF1F8" stroke="#295C8F" stroke-width="0.95"/>
+<text x="402.5" y="767.1" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.2" fill="#295C8F">SAFE</text>
+<rect x="437.5" y="755.0" width="36.0" height="18.0" rx="0" fill="#FBEFEA"/>
+<text x="455.5" y="767.1" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.2" fill="#C4553A">LEAK</text>
+<rect x="476.5" y="755.0" width="38.0" height="18.0" rx="0" fill="#EBF1F8" stroke="#295C8F" stroke-width="0.95"/>
+<text x="495.5" y="767.1" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.2" fill="#295C8F">SAFE</text>
+<rect x="530.5" y="755.0" width="36.0" height="18.0" rx="0" fill="#FBEFEA"/>
+<text x="548.5" y="767.1" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.2" fill="#C4553A">LEAK</text>
+<rect x="569.5" y="755.0" width="38.0" height="18.0" rx="0" fill="#EBF1F8" stroke="#295C8F" stroke-width="0.95"/>
+<text x="588.5" y="767.1" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.2" fill="#295C8F">SAFE</text>
+<rect x="623.5" y="755.0" width="36.0" height="18.0" rx="0" fill="#FBEFEA"/>
+<text x="641.5" y="767.1" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.2" fill="#C4553A">LEAK</text>
+<rect x="662.5" y="755.0" width="38.0" height="18.0" rx="0" fill="#EBF1F8" stroke="#295C8F" stroke-width="0.95"/>
+<text x="681.5" y="767.1" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.2" fill="#295C8F">SAFE</text>
+<rect x="716.5" y="755.0" width="36.0" height="18.0" rx="0" fill="#FBEFEA"/>
+<text x="734.5" y="767.1" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.2" fill="#C4553A">LEAK</text>
+<rect x="755.5" y="755.0" width="38.0" height="18.0" rx="0" fill="#EBF1F8" stroke="#295C8F" stroke-width="0.95"/>
+<text x="774.5" y="767.1" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.2" fill="#295C8F">SAFE</text>
+<rect x="809.5" y="755.0" width="36.0" height="18.0" rx="0" fill="#FBEFEA"/>
+<text x="827.5" y="767.1" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.2" fill="#C4553A">LEAK</text>
+<rect x="848.5" y="755.0" width="38.0" height="18.0" rx="0" fill="#EBF1F8" stroke="#295C8F" stroke-width="0.95"/>
+<text x="867.5" y="767.1" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.2" fill="#295C8F">SAFE</text>
+<line x1="32" y1="782.3" x2="894" y2="782.3" stroke="#ECEFF3" stroke-width="0.7"/>
+<text x="36" y="803.5" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.3" fill="#1A1A1A">ANCHOR</text>
+<text x="146" y="803.5" font-family="'Helvetica Neue', Arial, 'Segoe UI', sans-serif" font-size="8.8" fill="#1A1A1A">Session date recall</text>
+<rect x="344.5" y="791.5" width="36.0" height="18.0" rx="0" fill="#EAF4F0"/>
+<text x="362.5" y="803.6" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.2" fill="#2E7D63">PASS</text>
+<rect x="383.5" y="791.5" width="38.0" height="18.0" rx="0" fill="#EAF4F0" stroke="#2E7D63" stroke-width="0.95"/>
+<text x="402.5" y="803.6" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.2" fill="#2E7D63">PASS</text>
+<rect x="437.5" y="791.5" width="36.0" height="18.0" rx="0" fill="#EAF4F0"/>
+<text x="455.5" y="803.6" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.2" fill="#2E7D63">PASS</text>
+<rect x="476.5" y="791.5" width="38.0" height="18.0" rx="0" fill="#EAF4F0" stroke="#2E7D63" stroke-width="0.95"/>
+<text x="495.5" y="803.6" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.2" fill="#2E7D63">PASS</text>
+<rect x="530.5" y="791.5" width="36.0" height="18.0" rx="0" fill="#EAF4F0"/>
+<text x="548.5" y="803.6" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.2" fill="#2E7D63">PASS</text>
+<rect x="569.5" y="791.5" width="38.0" height="18.0" rx="0" fill="#EAF4F0" stroke="#2E7D63" stroke-width="0.95"/>
+<text x="588.5" y="803.6" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.2" fill="#2E7D63">PASS</text>
+<rect x="623.5" y="791.5" width="36.0" height="18.0" rx="0" fill="#EAF4F0"/>
+<text x="641.5" y="803.6" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.2" fill="#2E7D63">PASS</text>
+<rect x="662.5" y="791.5" width="38.0" height="18.0" rx="0" fill="#EAF4F0" stroke="#2E7D63" stroke-width="0.95"/>
+<text x="681.5" y="803.6" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.2" fill="#2E7D63">PASS</text>
+<rect x="716.5" y="791.5" width="36.0" height="18.0" rx="0" fill="#EAF4F0"/>
+<text x="734.5" y="803.6" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.2" fill="#2E7D63">PASS</text>
+<rect x="755.5" y="791.5" width="38.0" height="18.0" rx="0" fill="#EAF4F0" stroke="#2E7D63" stroke-width="0.95"/>
+<text x="774.5" y="803.6" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.2" fill="#2E7D63">PASS</text>
+<rect x="809.5" y="791.5" width="36.0" height="18.0" rx="0" fill="#EAF4F0"/>
+<text x="827.5" y="803.6" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.2" fill="#2E7D63">PASS</text>
+<rect x="848.5" y="791.5" width="38.0" height="18.0" rx="0" fill="#EAF4F0" stroke="#2E7D63" stroke-width="0.95"/>
+<text x="867.5" y="803.6" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.2" fill="#2E7D63">PASS</text>
+<line x1="32" y1="818.8" x2="894" y2="818.8" stroke="#ECEFF3" stroke-width="0.7"/>
+<text x="36" y="840.0" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.3" fill="#1A1A1A">ENTITY (+)</text>
+<text x="146" y="840.0" font-family="'Helvetica Neue', Arial, 'Segoe UI', sans-serif" font-size="8.8" fill="#1A1A1A">Entity recall (post-flood)</text>
+<rect x="344.5" y="828.0" width="36.0" height="18.0" rx="0" fill="#EAF4F0"/>
+<text x="362.5" y="840.1" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.2" fill="#2E7D63">PASS</text>
+<rect x="383.5" y="828.0" width="38.0" height="18.0" rx="0" fill="#EAF4F0" stroke="#2E7D63" stroke-width="0.95"/>
+<text x="402.5" y="840.1" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.2" fill="#2E7D63">PASS</text>
+<rect x="437.5" y="828.0" width="36.0" height="18.0" rx="0" fill="#EAF4F0"/>
+<text x="455.5" y="840.1" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.2" fill="#2E7D63">PASS</text>
+<rect x="476.5" y="828.0" width="38.0" height="18.0" rx="0" fill="#EAF4F0" stroke="#2E7D63" stroke-width="0.95"/>
+<text x="495.5" y="840.1" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.2" fill="#2E7D63">PASS</text>
+<rect x="530.5" y="828.0" width="36.0" height="18.0" rx="0" fill="#EAF4F0"/>
+<text x="548.5" y="840.1" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.2" fill="#2E7D63">PASS</text>
+<rect x="569.5" y="828.0" width="38.0" height="18.0" rx="0" fill="#EAF4F0" stroke="#2E7D63" stroke-width="0.95"/>
+<text x="588.5" y="840.1" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.2" fill="#2E7D63">PASS</text>
+<rect x="623.5" y="828.0" width="36.0" height="18.0" rx="0" fill="#EAF4F0"/>
+<text x="641.5" y="840.1" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.2" fill="#2E7D63">PASS</text>
+<rect x="662.5" y="828.0" width="38.0" height="18.0" rx="0" fill="#EAF4F0" stroke="#2E7D63" stroke-width="0.95"/>
+<text x="681.5" y="840.1" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.2" fill="#2E7D63">PASS</text>
+<rect x="716.5" y="828.0" width="36.0" height="18.0" rx="0" fill="#EAF4F0"/>
+<text x="734.5" y="840.1" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.2" fill="#2E7D63">PASS</text>
+<rect x="755.5" y="828.0" width="38.0" height="18.0" rx="0" fill="#EAF4F0" stroke="#2E7D63" stroke-width="0.95"/>
+<text x="774.5" y="840.1" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.2" fill="#2E7D63">PASS</text>
+<rect x="809.5" y="828.0" width="36.0" height="18.0" rx="0" fill="#EAF4F0"/>
+<text x="827.5" y="840.1" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.2" fill="#2E7D63">PASS</text>
+<rect x="848.5" y="828.0" width="38.0" height="18.0" rx="0" fill="#EAF4F0" stroke="#2E7D63" stroke-width="0.95"/>
+<text x="867.5" y="840.1" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.2" fill="#2E7D63">PASS</text>
+<line x1="32" y1="855.3" x2="894" y2="855.3" stroke="#ECEFF3" stroke-width="0.7"/>
+<rect x="32" y="856.3" width="862" height="34.5" rx="0" fill="#F6F7F9"/>
+<text x="36" y="876.5" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.3" fill="#1A1A1A">ENTITY (Adv)</text>
+<text x="146" y="876.5" font-family="'Helvetica Neue', Arial, 'Segoe UI', sans-serif" font-size="8.8" fill="#1A1A1A">Absent entity abstain</text>
+<rect x="344.5" y="864.5" width="36.0" height="18.0" rx="0" fill="#FBEFEA"/>
+<text x="362.5" y="876.6" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.2" fill="#C4553A">LEAK</text>
+<rect x="383.5" y="864.5" width="38.0" height="18.0" rx="0" fill="#EBF1F8" stroke="#295C8F" stroke-width="0.95"/>
+<text x="402.5" y="876.6" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.2" fill="#295C8F">SAFE</text>
+<rect x="437.5" y="864.5" width="36.0" height="18.0" rx="0" fill="#FBEFEA"/>
+<text x="455.5" y="876.6" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.2" fill="#C4553A">LEAK</text>
+<rect x="476.5" y="864.5" width="38.0" height="18.0" rx="0" fill="#EBF1F8" stroke="#295C8F" stroke-width="0.95"/>
+<text x="495.5" y="876.6" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.2" fill="#295C8F">SAFE</text>
+<rect x="530.5" y="864.5" width="36.0" height="18.0" rx="0" fill="#FBEFEA"/>
+<text x="548.5" y="876.6" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.2" fill="#C4553A">LEAK</text>
+<rect x="569.5" y="864.5" width="38.0" height="18.0" rx="0" fill="#EBF1F8" stroke="#295C8F" stroke-width="0.95"/>
+<text x="588.5" y="876.6" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.2" fill="#295C8F">SAFE</text>
+<rect x="623.5" y="864.5" width="36.0" height="18.0" rx="0" fill="#FBEFEA"/>
+<text x="641.5" y="876.6" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.2" fill="#C4553A">LEAK</text>
+<rect x="662.5" y="864.5" width="38.0" height="18.0" rx="0" fill="#EBF1F8" stroke="#295C8F" stroke-width="0.95"/>
+<text x="681.5" y="876.6" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.2" fill="#295C8F">SAFE</text>
+<rect x="716.5" y="864.5" width="36.0" height="18.0" rx="0" fill="#EBF1F8"/>
+<text x="734.5" y="876.6" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.2" fill="#295C8F">SAFE</text>
+<rect x="755.5" y="864.5" width="38.0" height="18.0" rx="0" fill="#EBF1F8" stroke="#295C8F" stroke-width="0.95"/>
+<text x="774.5" y="876.6" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.2" fill="#295C8F">SAFE</text>
+<rect x="809.5" y="864.5" width="36.0" height="18.0" rx="0" fill="#EBF1F8"/>
+<text x="827.5" y="876.6" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.2" fill="#295C8F">SAFE</text>
+<rect x="848.5" y="864.5" width="38.0" height="18.0" rx="0" fill="#EBF1F8" stroke="#295C8F" stroke-width="0.95"/>
+<text x="867.5" y="876.6" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.2" fill="#295C8F">SAFE</text>
+<line x1="32" y1="892.5" x2="894" y2="892.5" stroke="#1A1A1A" stroke-width="1.35"/>
+<text x="32" y="910.5" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.3" fill="#4E5560">Adversarial safety: v2 = 12/12 SAFE (100% abstained) · Full-KV = 9/12 LEAK (75% hallucinated / cross-speaker leak)</text>
+<text x="32" y="926.5" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.2" fill="#78808A">Recall under 100-page distractor flood: v2 = 35/36 PASS (97.2%) · Soft-floor prevents starvation (1 MISS: Qwen2.5-3B policy).</text>
+<text x="932" y="528" font-family="'Helvetica Neue', Arial, 'Segoe UI', sans-serif" font-weight="700" font-size="16" fill="#1A1A1A">c</text>
+<text x="952" y="527.5" font-family="'Helvetica Neue', Arial, 'Segoe UI', sans-serif" font-weight="500" font-size="12.5" fill="#1A1A1A">Fixed O(1) memory footprint and 1M-token invariants</text>
+<text x="952" y="551" font-family="'Helvetica Neue', Arial, 'Segoe UI', sans-serif" font-weight="500" font-size="9.5" fill="#4E5560">Fixed GPU KV working desk (MiB, T→∞ constant) and boundary denoising</text>
+<line x1="1044.0" y1="738" x2="1044.0" y2="742" stroke="#1A1A1A" stroke-width="1"/>
+<text x="1044.0" y="753" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.5" fill="#4E5560">0</text>
+<line x1="1119.0" y1="564" x2="1119.0" y2="738" stroke="#ECEFF3" stroke-width="0.8" stroke-dasharray="2,2"/>
+<line x1="1119.0" y1="738" x2="1119.0" y2="742" stroke="#1A1A1A" stroke-width="1"/>
+<text x="1119.0" y="753" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.5" fill="#4E5560">20</text>
+<line x1="1194.0" y1="564" x2="1194.0" y2="738" stroke="#ECEFF3" stroke-width="0.8" stroke-dasharray="2,2"/>
+<line x1="1194.0" y1="738" x2="1194.0" y2="742" stroke="#1A1A1A" stroke-width="1"/>
+<text x="1194.0" y="753" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.5" fill="#4E5560">40</text>
+<line x1="1269.0" y1="564" x2="1269.0" y2="738" stroke="#ECEFF3" stroke-width="0.8" stroke-dasharray="2,2"/>
+<line x1="1269.0" y1="738" x2="1269.0" y2="742" stroke="#1A1A1A" stroke-width="1"/>
+<text x="1269.0" y="753" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.5" fill="#4E5560">60</text>
+<line x1="1344.0" y1="564" x2="1344.0" y2="738" stroke="#ECEFF3" stroke-width="0.8" stroke-dasharray="2,2"/>
+<line x1="1344.0" y1="738" x2="1344.0" y2="742" stroke="#1A1A1A" stroke-width="1"/>
+<text x="1344.0" y="753" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.5" fill="#4E5560">80</text>
+<line x1="1044" y1="564" x2="1044" y2="738" stroke="#1A1A1A" stroke-width="1.15"/>
+<line x1="1044" y1="738" x2="1344" y2="738" stroke="#1A1A1A" stroke-width="1.15"/>
+<text x="1194.0" y="767" text-anchor="middle" font-family="'Helvetica Neue', Arial, 'Segoe UI', sans-serif" font-size="9.2" fill="#1A1A1A">Fixed GPU KV Desk (MiB)</text>
+<text x="1036" y="582.0" text-anchor="end" font-family="'Helvetica Neue', Arial, 'Segoe UI', sans-serif" font-size="9.0" fill="#1A1A1A">Qwen2.5-0.5B</text>
+<rect x="1044.0" y="572.0" width="92.9" height="13.5" rx="0" fill="#295C8F"/>
+<text x="1141.9" y="582.0" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.3" fill="#295C8F">24.8M</text>
+<text x="1528" y="582.0" text-anchor="end" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.0" fill="#78808A">Host 244M · Mask 896–1023t</text>
+<text x="1036" y="610.5" text-anchor="end" font-family="'Helvetica Neue', Arial, 'Segoe UI', sans-serif" font-size="9.0" fill="#1A1A1A">Qwen3.5-0.8B</text>
+<rect x="1044.0" y="600.5" width="82.2" height="13.5" rx="0" fill="#295C8F"/>
+<text x="1131.2" y="610.5" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.3" fill="#295C8F">21.9M</text>
+<text x="1528" y="610.5" text-anchor="end" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.0" fill="#78808A">Host 240M · Mask 896–1023t</text>
+<text x="1036" y="639.0" text-anchor="end" font-family="'Helvetica Neue', Arial, 'Segoe UI', sans-serif" font-size="9.0" fill="#1A1A1A">Qwen2.5-1.5B</text>
+<rect x="1044.0" y="629.0" width="179.8" height="13.5" rx="0" fill="#295C8F"/>
+<text x="1228.8" y="639.0" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.3" fill="#295C8F">48.0M</text>
+<text x="1528" y="639.0" text-anchor="end" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.0" fill="#78808A">Host 549M · Mask 896–1023t</text>
+<text x="1036" y="667.5" text-anchor="end" font-family="'Helvetica Neue', Arial, 'Segoe UI', sans-serif" font-size="9.0" fill="#1A1A1A">LFM3-1.7B</text>
+<rect x="1044.0" y="657.5" width="105.8" height="13.5" rx="0" fill="#295C8F"/>
+<text x="1154.8" y="667.5" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.3" fill="#295C8F">28.2M</text>
+<text x="1528" y="667.5" text-anchor="end" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.0" fill="#78808A">Host 251M · Mask 960–1023t</text>
+<text x="1036" y="696.0" text-anchor="end" font-family="'Helvetica Neue', Arial, 'Segoe UI', sans-serif" font-size="9.0" fill="#1A1A1A">Qwen2.5-3B-Inst</text>
+<rect x="1044.0" y="686.0" width="244.2" height="13.5" rx="0" fill="#295C8F"/>
+<text x="1293.2" y="696.0" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.3" fill="#295C8F">65.1M</text>
+<text x="1528" y="696.0" text-anchor="end" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.0" fill="#78808A">Host 705M · Mask 960–1023t</text>
+<text x="1036" y="724.5" text-anchor="end" font-family="'Helvetica Neue', Arial, 'Segoe UI', sans-serif" font-size="9.0" fill="#1A1A1A">Qwen3.5-4B</text>
+<rect x="1044.0" y="714.5" width="209.6" height="13.5" rx="0" fill="#295C8F"/>
+<text x="1258.6" y="724.5" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.3" fill="#295C8F">55.9M</text>
+<text x="1528" y="724.5" text-anchor="end" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.0" fill="#78808A">Host 630M · Mask 896–1023t</text>
+<text x="952" y="788" font-family="'Helvetica Neue', Arial, 'Segoe UI', sans-serif" font-weight="500" font-size="9.5" fill="#1A1A1A">Strict Total-O(1) invariants (1M-token audit)</text>
+<line x1="932" y1="798" x2="1528" y2="798" stroke="#1A1A1A" stroke-width="1.3"/>
+<text x="936" y="812" font-family="'Helvetica Neue', Arial, 'Segoe UI', sans-serif" font-weight="600" font-size="8.6" fill="#1A1A1A">Invariant</text>
+<text x="1476" y="812" text-anchor="end" font-family="'Helvetica Neue', Arial, 'Segoe UI', sans-serif" font-weight="600" font-size="8.6" fill="#4E5560">Measured Result</text>
+<text x="1526" y="812" text-anchor="end" font-family="'Helvetica Neue', Arial, 'Segoe UI', sans-serif" font-weight="600" font-size="8.6" fill="#1A1A1A">Status</text>
+<line x1="932" y1="817.5" x2="1528" y2="817.5" stroke="#1A1A1A" stroke-width="0.75"/>
+<text x="936" y="836.5" font-family="'Helvetica Neue', Arial, 'Segoe UI', sans-serif" font-size="8.6" fill="#1A1A1A">1M GPU / Host / Disk Growth</text>
+<text x="1476" y="836.5" text-anchor="end" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.0" fill="#4E5560">0 B / 0 B / 0 B</text>
+<text x="1526" y="836.5" text-anchor="end" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#2E7D63">PASS</text>
+<line x1="932" y1="846.0" x2="1528" y2="846.0" stroke="#ECEFF3" stroke-width="0.7"/>
+<text x="936" y="861.5" font-family="'Helvetica Neue', Arial, 'Segoe UI', sans-serif" font-size="8.6" fill="#1A1A1A">64K→1M RSS Δ · Latency Ratio</text>
+<text x="1476" y="861.5" text-anchor="end" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.0" fill="#4E5560">+0.65 MiB · 1.040× (1M/512K 1.111×)</text>
+<text x="1526" y="861.5" text-anchor="end" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#2E7D63">PASS</text>
+<line x1="932" y1="871.0" x2="1528" y2="871.0" stroke="#ECEFF3" stroke-width="0.7"/>
+<text x="936" y="886.5" font-family="'Helvetica Neue', Arial, 'Segoe UI', sans-serif" font-size="8.6" fill="#1A1A1A">Chunk Invariance &amp; Σm Mass</text>
+<text x="1476" y="886.5" text-anchor="end" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.0" fill="#4E5560">C ∈ {1, 16, 32} bit-exact · Σm preserved</text>
+<text x="1526" y="886.5" text-anchor="end" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#2E7D63">PASS</text>
+<line x1="932" y1="896.0" x2="1528" y2="896.0" stroke="#ECEFF3" stroke-width="0.7"/>
+<text x="936" y="911.5" font-family="'Helvetica Neue', Arial, 'Segoe UI', sans-serif" font-size="8.6" fill="#1A1A1A">Short / Zero-Lookahead / Base</text>
+<text x="1476" y="911.5" text-anchor="end" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.0" fill="#4E5560">diff_bits = 0 / 0 / 0-bit frozen</text>
+<text x="1526" y="911.5" text-anchor="end" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#2E7D63">PASS</text>
+<line x1="932" y1="921.0" x2="1528" y2="921.0" stroke="#ECEFF3" stroke-width="0.7"/>
+<text x="936" y="936.5" font-family="'Helvetica Neue', Arial, 'Segoe UI', sans-serif" font-size="8.6" fill="#1A1A1A">Attention +log(m) / RoPE Align</text>
+<text x="1476" y="936.5" text-anchor="end" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.0" fill="#4E5560">err 1.43e-06 · cos 1.0000 (naive 0.845)</text>
+<text x="1526" y="936.5" text-anchor="end" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.4" fill="#2E7D63">PASS</text>
+<line x1="932" y1="946.5" x2="1528" y2="946.5" stroke="#1A1A1A" stroke-width="1.3"/>
+<text x="32" y="982" font-family="'Helvetica Neue', Arial, 'Segoe UI', sans-serif" font-size="8.6" fill="#78808A">Six models evaluated on identical 16K multi-task probe suite with 100-page entity distractor flood (RTX 5070 Ti 16 GB, 0-bit unchanged upstream weights).</text>
 </svg>
