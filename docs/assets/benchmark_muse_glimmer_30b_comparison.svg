@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1480" height="840" viewBox="0 0 1480 840">
 <rect x="0" y="0" width="1480" height="840" rx="0" fill="#FFFFFF"/>
-<text x="32" y="36" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="400" font-size="9.8" fill="#636363" letter-spacing="0.7">MUSE-GLIMMER-1.5-30B-INT4 · STANDARD BASE VS. NOESIS-HALO v2 (O1-STD) · RTX 5070 Ti (16 GB)</text>
+<text x="32" y="36" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="400" font-size="9.8" fill="#636363" letter-spacing="0.7">MUSE-GLIMMER-1.5-30B-INT4 · STANDARD BASE VS. NOESIS-HALO v2 · RTX 5070 Ti (16 GB)</text>
 <text x="32" y="72" font-family="'Segoe UI Light', 'Helvetica Neue', Arial, sans-serif" font-weight="300" font-size="26" fill="#1A1A1A">Muse-Glimmer-1.5-30B-INT4 — Standard vs. Noesis-Halo v2 Benchmark</text>
 <text x="836" y="57" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="20.5" fill="#4A7FD4">132x</text>
 <text x="836" y="75" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="400" font-size="9.8" fill="#636363">1M Global KV Compression</text>
@@ -83,7 +83,7 @@
 <line x1="692.0" y1="354.1" x2="700.0" y2="354.1" stroke="#4A7FD4" stroke-width="1.2"/>
 <rect x="562.0" y="266.5" width="124" height="22" rx="0" fill="#EDF3FB" stroke="#4A7FD4" stroke-width="0.9"/>
 <text x="624.0" y="281.0" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="9.2" font-weight="600" fill="#4A7FD4">132x Smaller @ 1M</text>
-<text x="50" y="448" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.8" fill="#636363">Peak 16 GB VRAM: 12.53 GiB (Hybrid OOC, 34/52 GPU-staged) · OOC NeuralTopicGistEncoder: 8.21 MiB · Disk Spill: 0 B</text>
+<text x="50" y="448" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.8" fill="#636363">Peak 16 GB VRAM: 12.53 GiB (Hybrid Offload, 34/52 GPU-staged) · Topic Gist Encoder: 8.21 MiB · Disk Spill: 0 B</text>
 <rect x="750" y="112" width="698" height="348" rx="0" fill="#FFFFFF" stroke="#DCDCDC" stroke-width="1"/>
 <line x1="750" y1="150" x2="1448" y2="150" stroke="#DCDCDC" stroke-width="1"/>
 <text x="766" y="136" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="13" fill="#1A1A1A">02</text>
@@ -92,12 +92,12 @@
 <rect x="766" y="160" width="9" height="9" rx="0" fill="#1A1A1A"/>
 <text x="780" y="168" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="9.4" fill="#636363">0% = Standard Full-KV</text>
 <rect x="918" y="160" width="9" height="9" rx="0" fill="#4C9675"/>
-<text x="932" y="168" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="9.4" fill="#636363">Noesis-Halo v2 O1-Std (±0.10%)</text>
-<rect x="1132" y="160" width="9" height="9" rx="0" fill="#4A7FD4"/>
-<text x="1146" y="168" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="9.4" fill="#636363">v2 Forced Tier-M</text>
-<rect x="1266" y="160" width="9" height="9" rx="0" fill="#E58343"/>
-<text x="1280" y="168" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="9.4" fill="#636363">Standard Bounded K=0</text>
-<text x="766" y="190" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="9.4" fill="#1A1A1A">(a) Standard Full-KV Parity (Noesis-Halo v2 O1-Std, K=512)</text>
+<text x="932" y="168" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="9.4" fill="#636363">Noesis-Halo v2 (±0.10%)</text>
+<rect x="1094" y="160" width="9" height="9" rx="0" fill="#4A7FD4"/>
+<text x="1108" y="168" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="9.4" fill="#636363">v2 Forced 4× Comp.</text>
+<rect x="1244" y="160" width="9" height="9" rx="0" fill="#E58343"/>
+<text x="1258" y="168" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="9.4" fill="#636363">Sliding Window (K=0)</text>
+<text x="766" y="190" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="9.4" fill="#1A1A1A">(a) Standard Full-KV Parity (Noesis-Halo v2, K=512)</text>
 <text x="1360" y="190" text-anchor="end" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.8" fill="#636363">PPL (Std → v2)</text>
 <text x="1432" y="190" text-anchor="end" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.8" fill="#636363">Top-1</text>
 <line x1="956.0" y1="200" x2="956.0" y2="300" stroke="#ECECEC" stroke-width="1"/>
@@ -108,25 +108,25 @@
 <text x="1116.0" y="312" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.4" fill="#636363">+0.05%</text>
 <line x1="1196.0" y1="200" x2="1196.0" y2="300" stroke="#4C9675" stroke-width="1.2" stroke-dasharray="3,2"/>
 <text x="1196.0" y="312" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.4" fill="#4C9675">+0.10%</text>
-<text x="766" y="221.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="500" font-size="9.8" fill="#1A1A1A">T=2048 · O1-Std (C=8)</text>
+<text x="766" y="221.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="500" font-size="9.8" fill="#1A1A1A">T=2048 (Chunk=8)</text>
 <rect x="1018.2" y="211.0" width="17.8" height="12" rx="0" fill="#4C9675"/>
 <text x="1042.0" y="220.5" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="9.1" fill="#4C9675" paint-order="stroke" stroke="#FFFFFF" stroke-width="3">-0.011%</text>
 <text x="1360" y="220.5" text-anchor="end" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.8" fill="#636363">7.318 → 7.317</text>
 <text x="1432" y="220.5" text-anchor="end" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.9" fill="#1A1A1A">99.24%</text>
 <line x1="766" y1="233.3" x2="1432" y2="233.3" stroke="#ECECEC" stroke-width="1"/>
-<text x="766" y="254.3" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="500" font-size="9.8" fill="#1A1A1A">T=2048 · O1-Std (C=4)</text>
+<text x="766" y="254.3" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="500" font-size="9.8" fill="#1A1A1A">T=2048 (Chunk=4)</text>
 <rect x="1036.0" y="244.3" width="5.1" height="12" rx="0" fill="#4C9675"/>
 <text x="1047.1" y="253.8" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="9.1" fill="#4C9675" paint-order="stroke" stroke="#FFFFFF" stroke-width="3">+0.003%</text>
 <text x="1360" y="253.8" text-anchor="end" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.8" fill="#636363">7.318 → 7.318</text>
 <text x="1432" y="253.8" text-anchor="end" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.9" fill="#1A1A1A">99.12%</text>
 <line x1="766" y1="266.7" x2="1432" y2="266.7" stroke="#ECECEC" stroke-width="1"/>
-<text x="766" y="287.7" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="500" font-size="9.8" fill="#1A1A1A">T=4096 · O1-Std (C=4)</text>
+<text x="766" y="287.7" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="500" font-size="9.8" fill="#1A1A1A">T=4096 (Chunk=4)</text>
 <rect x="1036.0" y="277.7" width="45.0" height="12" rx="0" fill="#4C9675"/>
 <text x="1087.0" y="287.2" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="9.1" fill="#4C9675" paint-order="stroke" stroke="#FFFFFF" stroke-width="3">+0.028%</text>
 <text x="1360" y="287.2" text-anchor="end" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.8" fill="#636363">6.901 → 6.903</text>
 <text x="1432" y="287.2" text-anchor="end" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.9" fill="#1A1A1A">98.71%</text>
 <line x1="766" y1="322" x2="1432" y2="322" stroke="#DCDCDC" stroke-width="1"/>
-<text x="766" y="340" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="9.4" fill="#1A1A1A">(b) Fixed-Window Eviction Stress (T=4096: Standard K=0 vs. Noesis-Halo v2)</text>
+<text x="766" y="340" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="9.4" fill="#1A1A1A">(b) Fixed-Window Eviction Stress (T=4096: Sliding Window vs. v2)</text>
 <text x="1360" y="340" text-anchor="end" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.8" fill="#636363">KL Div</text>
 <text x="1432" y="340" text-anchor="end" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.8" fill="#636363">Top-1</text>
 <line x1="940.0" y1="348" x2="940.0" y2="418" stroke="#636363" stroke-width="1"/>
@@ -135,25 +135,25 @@
 <text x="1041.1" y="430" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.5" fill="#636363">+1%</text>
 <line x1="1142.1" y1="348" x2="1142.1" y2="418" stroke="#ECECEC" stroke-width="1"/>
 <text x="1142.1" y="430" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.5" fill="#636363">+2%</text>
-<text x="766" y="370.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="400" font-size="9.5" fill="#1A1A1A">Standard Bounded (K=0)</text>
+<text x="766" y="370.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="400" font-size="9.5" fill="#1A1A1A">Sliding Window (K=0)</text>
 <rect x="940.0" y="359.0" width="235.6" height="13" rx="0" fill="#E58343"/>
 <text x="1181.6" y="369.5" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="9.1" fill="#E58343">+2.332%</text>
 <text x="1360" y="369.5" text-anchor="end" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.8" fill="#636363">0.02229</text>
 <text x="1432" y="369.5" text-anchor="end" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.9" fill="#1A1A1A">95.07%</text>
 <line x1="766" y1="383.0" x2="1432" y2="383.0" stroke="#ECECEC" stroke-width="1"/>
-<text x="766" y="405.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="600" font-size="9.5" fill="#1A1A1A">Noesis-Halo v2 Tier-M (NR=32)</text>
+<text x="766" y="405.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="600" font-size="9.5" fill="#1A1A1A">Noesis-Halo v2 (4× Comp.)</text>
 <rect x="940.0" y="394.0" width="48.8" height="13" rx="0" fill="#4A7FD4"/>
 <text x="994.8" y="404.5" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="9.1" fill="#4A7FD4">+0.483%</text>
 <text x="1360" y="404.5" text-anchor="end" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.8" fill="#636363">0.00334</text>
 <text x="1432" y="404.5" text-anchor="end" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.9" fill="#1A1A1A">98.09%</text>
-<text x="766" y="448" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.8" fill="#636363">Forced Tier-M Coarsening cuts ΔPPL error by -79% vs. Standard Bounded K=0 (KL: 0.02229 → 0.00334)</text>
+<text x="766" y="448" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.8" fill="#636363">Forced 4× Compression cuts ΔPPL error by -79% vs. Sliding Window K=0 (KL: 0.02229 → 0.00334)</text>
 <rect x="32" y="478" width="698" height="326" rx="0" fill="#FFFFFF" stroke="#DCDCDC" stroke-width="1"/>
 <line x1="32" y1="516" x2="730" y2="516" stroke="#DCDCDC" stroke-width="1"/>
 <text x="48" y="502" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="13" fill="#1A1A1A">03</text>
-<text x="76" y="502" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="400" font-size="13.5" fill="#1A1A1A">64K Zero-Template Streaming Recall (65,536 Tokens · NeuralGist ON)</text>
+<text x="76" y="502" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="400" font-size="13.5" fill="#1A1A1A">64K Zero-Template Streaming Recall (65,536 Tokens · Topic Gist ON)</text>
 <text x="714" y="501" text-anchor="end" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="400" font-size="9.8" fill="#636363" letter-spacing="0.4">213.7 TOK/S · 14/14 PASS</text>
 <rect x="50" y="526" width="9" height="9" rx="0" fill="#E58343"/>
-<text x="64" y="534" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#636363">Standard Bounded (W=1024, K=0: evicted = 0%)</text>
+<text x="64" y="534" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#636363">Sliding Window (W=1024, K=0: evicted = 0%)</text>
 <rect x="364" y="526" width="9" height="9" rx="0" fill="#4A7FD4"/>
 <text x="378" y="534" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#4A7FD4">Noesis-Halo v2 (101.2M GPU, 301.5M Host)</text>
 <line x1="276.0" y1="552" x2="276.0" y2="744" stroke="#636363" stroke-width="1"/>
@@ -166,23 +166,23 @@
 <text x="516.0" y="757" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.6" fill="#636363">75%</text>
 <line x1="596.0" y1="552" x2="596.0" y2="744" stroke="#ECECEC" stroke-width="1"/>
 <text x="596.0" y="757" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.6" fill="#636363">100%</text>
-<text x="50" y="568.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="600" font-size="9.8" fill="#1A1A1A">S-NIAH (2%–92% depth)</text>
-<text x="50" y="582.0" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.4" fill="#636363">All 5 vault codes exact</text>
+<text x="50" y="568.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="600" font-size="9.8" fill="#1A1A1A">Needle-in-a-Haystack (2%–92%)</text>
+<text x="50" y="582.0" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.4" fill="#636363">All 5 target codes exact</text>
 <rect x="276.0" y="559.5" width="3.5" height="9.0" rx="0" fill="#E58343"/>
 <text x="284.0" y="567.0" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.3" fill="#E58343">0% (evicted)</text>
 <rect x="276.0" y="572.0" width="320.0" height="11.5" rx="0" fill="#4A7FD4"/>
 <rect x="612.0" y="561.5" width="92.0" height="20.0" rx="0" fill="#EEF6F2"/>
 <text x="658.0" y="575.0" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="9.2" fill="#4C9675">5 / 5 (100%)</text>
 <line x1="48" y1="590.4" x2="714" y2="590.4" stroke="#ECECEC" stroke-width="1"/>
-<text x="50" y="606.4" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="600" font-size="9.8" fill="#1A1A1A">Multi-Needle (3 concurrent)</text>
-<text x="50" y="620.4" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.4" fill="#636363">3/3 beacons recovered</text>
+<text x="50" y="606.4" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="600" font-size="9.8" fill="#1A1A1A">Multi-Needle Recall (3 targets)</text>
+<text x="50" y="620.4" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.4" fill="#636363">3/3 targets recovered</text>
 <rect x="276.0" y="597.9" width="3.5" height="9.0" rx="0" fill="#E58343"/>
 <text x="284.0" y="605.4" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.3" fill="#E58343">0% (evicted)</text>
 <rect x="276.0" y="610.4" width="320.0" height="11.5" rx="0" fill="#4A7FD4"/>
 <rect x="612.0" y="599.9" width="92.0" height="20.0" rx="0" fill="#EEF6F2"/>
 <text x="658.0" y="613.4" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="9.2" fill="#4C9675">3 / 3 (100%)</text>
 <line x1="48" y1="628.8" x2="714" y2="628.8" stroke="#ECECEC" stroke-width="1"/>
-<text x="50" y="644.8" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="600" font-size="9.8" fill="#1A1A1A">Active Revision (update)</text>
+<text x="50" y="644.8" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="600" font-size="9.8" fill="#1A1A1A">Fact Update / Revision</text>
 <text x="50" y="658.8" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.4" fill="#636363">0 stale leak</text>
 <rect x="276.0" y="636.3" width="3.5" height="9.0" rx="0" fill="#E58343"/>
 <text x="284.0" y="643.8" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.3" fill="#E58343">0% (evicted)</text>
@@ -191,7 +191,7 @@
 <text x="658.0" y="651.8" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="9.2" fill="#4C9675">1 / 1 (100%)</text>
 <line x1="48" y1="667.2" x2="714" y2="667.2" stroke="#ECECEC" stroke-width="1"/>
 <text x="50" y="683.2" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="600" font-size="9.8" fill="#1A1A1A">Paraphrased Semantic QA</text>
-<text x="50" y="697.2" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.4" fill="#636363">Cerulite-9 exact</text>
+<text x="50" y="697.2" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.4" fill="#636363">Exact semantic entity match</text>
 <rect x="276.0" y="674.7" width="3.5" height="9.0" rx="0" fill="#E58343"/>
 <text x="284.0" y="682.2" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.3" fill="#E58343">0% (evicted)</text>
 <rect x="276.0" y="687.2" width="320.0" height="11.5" rx="0" fill="#4A7FD4"/>
@@ -209,8 +209,8 @@
 <rect x="750" y="478" width="698" height="326" rx="0" fill="#FFFFFF" stroke="#DCDCDC" stroke-width="1"/>
 <line x1="750" y1="516" x2="1448" y2="516" stroke="#DCDCDC" stroke-width="1"/>
 <text x="766" y="502" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="13" fill="#1A1A1A">04</text>
-<text x="794" y="502" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="400" font-size="13.5" fill="#1A1A1A">Hard Invariants, 0-Bit Backbone &amp; OOC Gist Audit (v2)</text>
-<text x="1432" y="501" text-anchor="end" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="400" font-size="9.8" fill="#636363" letter-spacing="0.4">G5-3 VERIFIED · ALL PASS</text>
+<text x="794" y="502" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="400" font-size="13.5" fill="#1A1A1A">Hard Invariants, 0-Bit Backbone &amp; Topic Gist Audit (v2)</text>
+<text x="1432" y="501" text-anchor="end" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="400" font-size="9.8" fill="#636363" letter-spacing="0.4">30B VERIFIED · ALL PASS</text>
 <text x="766" y="536" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="9.1" fill="#636363">INVARIANT / VERIFICATION CHECK</text>
 <text x="1142" y="536" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="9.1" fill="#636363">MEASURED RESULT</text>
 <text x="1396" y="536" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="9.1" fill="#636363">STATUS</text>
@@ -245,9 +245,9 @@
 <rect x="1364.0" y="712.8" width="64.0" height="18.5" rx="0" fill="#EEF6F2"/>
 <text x="1396.0" y="725.5" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="9.2" fill="#4C9675">PASS</text>
 <line x1="766" y1="739.5" x2="1432" y2="739.5" stroke="#ECECEC" stroke-width="1"/>
-<text x="766" y="758.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="500" font-size="9.6" fill="#1A1A1A">OOC NeuralTopicGistEncoder (8.21 MiB)</text>
-<text x="1142" y="758.0" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.7" fill="#636363">Wiki 16.1→17.9% · OF 7.1→8.9%</text>
+<text x="766" y="758.0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="500" font-size="9.6" fill="#1A1A1A">Topic Gist Encoder (8.21 MiB)</text>
+<text x="1142" y="758.0" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.7" fill="#636363">Wiki 16.1→17.9% · Text 7.1→8.9%</text>
 <rect x="1364.0" y="745.2" width="64.0" height="18.5" rx="0" fill="#EEF6F2"/>
 <text x="1396.0" y="758.0" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="9.2" fill="#4C9675">PASS</text>
-<text x="32" y="828" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.6" fill="#8C8C8C">Source: gate5_3_muse_glimmer_30b.json (Noesis-Halo v2 G5-3 ALL PASS on single RTX 5070 Ti 16 GB; 0-bit backbone SHA-256 verified).</text>
+<text x="32" y="828" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.6" fill="#8C8C8C">Measured on single RTX 5070 Ti 16 GB · Noesis-Halo v2 30B verification ALL PASS · Backbone weights 0-bit unchanged (SHA-256 verified).</text>
 </svg>

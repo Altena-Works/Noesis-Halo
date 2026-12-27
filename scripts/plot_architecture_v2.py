@@ -123,7 +123,7 @@ def build_svg() -> str:
     # Header + Pure Typographic Structural Invariant Strip (no benchmark numbers)
     s.append(
         f'<text x="32" y="36" font-family="{FONT_MONO}" font-size="9.8" fill="{INK_SEC}" letter-spacing="0.7">'
-        f'ARCHITECTURE · NOESIS-HALO v2 · STRICT TOTAL-O(1) + 6+1 TYPED DICTIONARY · MITNC-1.0</text>'
+        f'ARCHITECTURE · NOESIS-HALO v2 · STRICT TOTAL-O(1) + 6+1 TYPED MEMORY · MITNC-1.0</text>'
     )
     s.append(
         f'<text x="32" y="72" font-family="{FONT_TITLE}" font-weight="300" font-size="26.5" fill="{INK}">'
@@ -180,7 +180,7 @@ def build_svg() -> str:
 
     gx, gy, gw, gh = 716, 166, 792, 124
     s.append(f'<rect x="{gx}" y="{gy}" width="{gw}" height="{gh}" rx="0" fill="{BLUE_BG}" stroke="{BLUE}" stroke-width="1.2"/>')
-    s.append(f'<text x="{gx + 14}" y="{gy + 21}" font-family="{FONT_SANS}" font-weight="600" font-size="11.3" fill="{INK}">Tier-0: StrictO1PyramidLayer (Fixed GPU Working Desk · Global Layers Only)</text>')
+    s.append(f'<text x="{gx + 14}" y="{gy + 21}" font-family="{FONT_SANS}" font-weight="600" font-size="11.3" fill="{INK}">Tier-0: Fixed GPU Working Desk (Global Attention Layers Only)</text>')
     s.append(
         f'<text x="{gx + gw - 12}" y="{gy + 20}" text-anchor="end" font-family="{FONT_MONO}" font-size="9.0" font-weight="600" fill="{BLUE}">'
         f'Fixed Slots: S_eff+K+W (<=1,664) / Global Layer</text>'
@@ -195,7 +195,7 @@ def build_svg() -> str:
     # Recall Window
     s.append(f'<rect x="{gx + 170}" y="{sy}" width="246" height="44" rx="0" fill="{BG}" stroke="{BLUE}" stroke-width="1.2"/>')
     s.append(f'<text x="{gx + 293}" y="{sy + 18}" text-anchor="middle" font-family="{FONT_MONO}" font-weight="600" font-size="9.8" fill="{BLUE}">Recall Window (K = 512)</text>')
-    s.append(f'<text x="{gx + 293}" y="{sy + 33}" text-anchor="middle" font-family="{FONT_MONO}" font-size="8.6" fill="{INK_SEC}">FP32 RoPE + +log(m_r) Mask</text>')
+    s.append(f'<text x="{gx + 293}" y="{sy + 33}" text-anchor="middle" font-family="{FONT_MONO}" font-size="8.6" fill="{INK_SEC}">FP32 RoPE · +log(m_r) Mask</text>')
 
     # Recent Ring + QA Boundary Denoise Mask
     s.append(f'<rect x="{gx + 422}" y="{sy}" width="356" height="44" rx="0" fill="{BG}" stroke="{BORDER_DARK}" stroke-width="1"/>')
@@ -205,7 +205,7 @@ def build_svg() -> str:
     s.append(f'<rect x="{gx + 14}" y="{gy + 88}" width="{gw - 28}" height="24" rx="0" fill="{BG}" stroke="{BORDER}" stroke-width="1"/>')
     s.append(
         f'<text x="{gx + 24}" y="{gy + 103.5}" font-family="{FONT_MONO}" font-size="8.9" fill="{INK_SEC}">'
-        f'Shared Scratch Mask [1, Hq, C_max, kv_max] · Post-Softcap +log(m_r) + RecentRing Denoise · Zero-Lookahead CSR</text>'
+        f'Shared Scratch Mask [1, Hq, C_max, kv_max] · Post-Softcap +log(m_r) + Boundary Denoise · Zero-Lookahead</text>'
     )
 
     s.append(f'<line x1="284" y1="228" x2="334" y2="228" stroke="{INK_SEC}" stroke-width="1.3" marker-end="url(#arr-ink)"/>')
@@ -215,19 +215,19 @@ def build_svg() -> str:
     # (b) FIXED-SIZE HOST RAM MEMORY SUBSYSTEMS (TIER-1 / TIER-2 / TIER-2.5)
     # =========================================================================
     host_tag = "PRE-ALLOCATED CONTIGUOUS ARRAYS · 0 B GROWTH · 0 B DISK"
-    s.extend(enclosure(32, 358, 1496, 294, "(b)", "Host RAM Memory Bank — Layer A/B/C 6+1 Typed Architecture", host_tag, 412))
+    s.extend(enclosure(32, 358, 1496, 294, "(b)", "Host RAM Memory Bank — 6+1 Typed Hierarchical Architecture", host_tag, 404))
 
-    # --- Tier-1: HostPyramidKV ---
+    # --- Tier-1: Hierarchical KV Bank ---
     t1x, t1y, t1w, t1h = 52, 386, 566, 248
     s.append(f'<rect x="{t1x}" y="{t1y}" width="{t1w}" height="{t1h}" rx="0" fill="{BG}" stroke="{SAGE}" stroke-width="1.1"/>')
     s.append(f'<rect x="{t1x}" y="{t1y}" width="3.5" height="{t1h}" rx="0" fill="{SAGE}"/>')
-    s.append(f'<text x="{t1x + 14}" y="{t1y + 20}" font-family="{FONT_SANS}" font-weight="600" font-size="11.3" fill="{INK}">Tier-1: HostPyramidKV (N_tot = 2,048 blk × P=16)</text>')
+    s.append(f'<text x="{t1x + 14}" y="{t1y + 20}" font-family="{FONT_SANS}" font-weight="600" font-size="11.3" fill="{INK}">Tier-1: Hierarchical KV Bank (N_tot = 2,048 blk × P=16)</text>')
     s.append(f'<text x="{t1x + t1w - 10}" y="{t1y + 19}" text-anchor="end" font-family="{FONT_MONO}" font-size="8.6" fill="{SAGE}">Asym INT8 K/V · Host +0 B</text>')
 
     tiers = [
-        ("Tier-R (1×)", "256 blk · Raw FIFO Evictions (m = 1)", "4K tok", SURFACE, BORDER_DARK),
-        ("Tier-M (4×)", "512 blk · Phase-Aligned FP32 RoPE Ward Coarsen", "32K tok", SAGE_BG, SAGE),
-        ("Tier-L (16×)", "1,024 blk · Macro Prototypes + Symm Redundancy", "262K+ tok", SAGE_BG, SAGE),
+        ("Raw (1×)", "256 blk · Uncompressed FIFO Evictions (m = 1)", "4K tok", SURFACE, BORDER_DARK),
+        ("Mid-Term (4×)", "512 blk · Phase-Aligned FP32 RoPE Coarsening", "32K tok", SAGE_BG, SAGE),
+        ("Long-Term (16×)", "1,024 blk · Macro Prototypes + Redundancy", "262K+ tok", SAGE_BG, SAGE),
     ]
     for i, (tn, desc, span, tf, ts) in enumerate(tiers):
         ry = t1y + 30 + i * 31.5
@@ -240,7 +240,7 @@ def build_svg() -> str:
     dy = t1y + 126
     dw = t1w - 28
     s.append(f'<rect x="{t1x + 14}" y="{dy}" width="{dw}" height="68" rx="0" fill="{BLUE_BG}" stroke="{BLUE}" stroke-width="1.1"/>')
-    s.append(f'<text x="{t1x + 22}" y="{dy + 15}" font-family="{FONT_MONO}" font-weight="600" font-size="9.2" fill="{INK}">Layer C · Tier-D (256 blk, 1× Pin): 6+1 Soft Floor + Elastic Spillover</text>')
+    s.append(f'<text x="{t1x + 22}" y="{dy + 15}" font-family="{FONT_MONO}" font-weight="600" font-size="9.2" fill="{INK}">Pinned Verbatim Bank (256 blk, 1×): 6+1 Soft Floor + Elastic Spillover</text>')
     s.append(f'<text x="{t1x + 14 + dw - 8}" y="{dy + 15}" text-anchor="end" font-family="{FONT_MONO}" font-weight="600" font-size="8.6" fill="{BLUE}">T → ∞</text>')
 
     # Proportional 7-segment Soft Floor bar (sum = 256)
@@ -269,14 +269,14 @@ def build_svg() -> str:
     # Layer A: Per-Block Inherited Context Header strip
     ay = t1y + 201
     s.append(f'<rect x="{t1x + 14}" y="{ay}" width="{dw}" height="36" rx="0" fill="{SURFACE}" stroke="{BORDER_DARK}" stroke-width="0.9"/>')
-    s.append(f'<text x="{t1x + 22}" y="{ay + 14}" font-family="{FONT_MONO}" font-weight="600" font-size="8.8" fill="{INK}">Layer A · Per-Block Inherited Context Header (~16 KB fixed, seals at 16-tok boundary)</text>')
-    s.append(f'<text x="{t1x + 22}" y="{ay + 28}" font-family="{FONT_MONO}" font-size="8.4" fill="{INK_SEC}">block_speaker_id[N] · block_scope_id[N] · block_anchor_id[N] · block_dict_mask[N] (6-bit)</text>')
+    s.append(f'<text x="{t1x + 22}" y="{ay + 14}" font-family="{FONT_MONO}" font-weight="600" font-size="8.8" fill="{INK}">Per-Block Context Header (~16 KB fixed, sealed every 16 tokens)</text>')
+    s.append(f'<text x="{t1x + 22}" y="{ay + 28}" font-family="{FONT_MONO}" font-size="8.4" fill="{INK_SEC}">speaker_id[N] · scope_id[N] · anchor_id[N] · type_mask[N] (6-bit)</text>')
 
-    # --- Tier-2: BoundedIdentifierDict (Layer B) ---
+    # --- Tier-2: Bounded Identifier Index ---
     t2x, t2y, t2w, t2h = 638, 386, 466, 248
     s.append(f'<rect x="{t2x}" y="{t2y}" width="{t2w}" height="{t2h}" rx="0" fill="{BG}" stroke="{BORDER_DARK}" stroke-width="1.1"/>')
     s.append(f'<rect x="{t2x}" y="{t2y}" width="3.5" height="{t2h}" rx="0" fill="{ORANGE}"/>')
-    s.append(f'<text x="{t2x + 14}" y="{t2y + 20}" font-family="{FONT_SANS}" font-weight="600" font-size="11.3" fill="{INK}">Tier-2: BoundedIdentifierDict (Layer B)</text>')
+    s.append(f'<text x="{t2x + 14}" y="{t2y + 20}" font-family="{FONT_SANS}" font-weight="600" font-size="11.3" fill="{INK}">Tier-2: Bounded Identifier Index</text>')
     bw_t2 = 86
     s.append(f'<rect x="{t2x + t2w - bw_t2 - 8}" y="{t2y + 7}" width="{bw_t2}" height="17" rx="0" fill="{ORANGE_BG}" stroke="{ORANGE}" stroke-width="0.8"/>')
     s.append(f'<text x="{t2x + t2w - bw_t2/2 - 8}" y="{t2y + 18.5}" text-anchor="middle" font-family="{FONT_MONO}" font-size="8.2" font-weight="600" fill="{ORANGE}">PURE RAM O(1)</text>')
@@ -316,17 +316,17 @@ def build_svg() -> str:
     s.append(f'<text x="{t2x + 14}" y="{t2y + 212}" font-family="{FONT_MONO}" font-size="8.6" fill="{INK_SEC}">O(1) Generation Check (zero GC): post_gen != block_gen[b] -&gt; stale</text>')
     s.append(f'<text x="{t2x + 14}" y="{t2y + 228}" font-family="{FONT_MONO}" font-size="8.6" fill="{INK_SEC}">2-bit Belief State: Active (01) / Superseded (10) / Revoked (11, -∞)</text>')
 
-    # --- Tier-2.5: EpisodeGistBank ---
+    # --- Tier-2.5: Episode Topic Bank ---
     s.extend(box(
         1124, 386, 384, 248,
-        "Tier-2.5: EpisodeGistBank",
+        "Tier-2.5: Episode Topic Bank",
         [
             "Fixed N_ep = 256 Causal Episodes",
             "  Online Topic-Boundary Segmentation",
             "  Centroid + Head/Tail + dir=(t - h)",
             "  16 Mechanical Stems + 4 Date Anchors",
             "",
-            "Optional SafeTensors Topic Projector:",
+            "Optional SafeTensors Topic Encoder:",
             "  70%-depth h_t -> Whitened Unit Sphere",
             "  Namespace: noesis_halo_gist.*",
             "  Auto zero-param fallback when absent",
@@ -334,24 +334,24 @@ def build_svg() -> str:
             "Strictly O(1) RAM & Chunk-Invariant",
             "  0-bit backbone · 0 B disk spill",
         ],
-        fill=VIOLET_BG, stroke=VIOLET, accent=VIOLET, badge="EPISODE CH-D", line_h=16.5,
+        fill=VIOLET_BG, stroke=VIOLET, accent=VIOLET, badge="TOPIC BANK", line_h=16.5,
     ))
 
     # =========================================================================
     # (c) TIER-3 CONTROLLER & (d) PORTABLE BUNDLE / C++17 RUNTIME
     # =========================================================================
-    s.extend(enclosure(32, 696, 1028, 254, "(c)", "Tier-3: TBCRStrictO1Controller", "W=1024 · S_eff<=128 · K=512 · SINGLE-CONFIG", 242))
+    s.extend(enclosure(32, 696, 1028, 254, "(c)", "Tier-3: Memory & Recall Controller", "W=1024 · S_eff<=128 · K=512 · SINGLE-CONFIG", 248))
 
     s.extend(box(
         52, 728, 300, 204,
-        "Path 1: Continuous Stream (CSR)",
+        "Path 1: Continuous Stream Recall",
         [
             "Zero-Lookahead Staircase Mask",
             "  0-bit future-perturbation exact",
             "Z_local-Calibrated GQA Voting",
             "  + 0.85^age recency decay",
             "  + attn.scaling / softcap parity",
-            "2-Stage Quest Upper-Bound Select",
+            "2-Stage Attn Upper-Bound Select",
             "  No re-encoding, O(1) scan cap",
             "",
             "Short T <= W: 0-bit native bypass",
@@ -362,15 +362,15 @@ def build_svg() -> str:
 
     s.extend(box(
         372, 728, 668, 204,
-        "Path 2: Turn-Boundary Adaptive TBCR (6-Step Typed Pipeline)",
+        "Path 2: Turn-Boundary Adaptive Recall (6-Step Typed Pipeline)",
         [
-            "1. 4-Ch RRF (Lex/SemCtx+GS/Quest/Ep) + Typed Channels (Dir/Spk/Scope/Anc)",
-            "2. Speaker-Masked Event Query (q_ev) + Candidate-Pool IDF + Echo Filter",
-            "3. Dedup (D>R>M>L) + Cont-Page Supersession + 2-bit Belief (Revoked = -∞)",
-            "4. Triple Abstention Gate (ALWAYS-ON): Rel Floor + Code/NL + Speaker Swap",
-            "   -> speaker_counterfactual_swap blocks cross-speaker misattribution",
+            "1. 4-Ch RRF (Lex/Sem/Attn-Bound/Topic) + Typed Channels (Dir/Spk/Scope/Anc)",
+            "2. Speaker-Masked Event Query + Candidate-Pool IDF + Echo Filter",
+            "3. Dedup (Pin>1×>4×>16×) + Supersession + 2-bit Belief (Revoked = -∞)",
+            "4. Triple Abstention Gate (Always-On): Rel Floor + Code/NL + Speaker Swap",
+            "   -> Counterfactual speaker swap blocks cross-speaker misattribution",
             "5. Adaptive Peaked/Flat-Hybrid + Submodular Uncovered MMR + Anchor Headers",
-            "6. QA Boundary RecentRing Denoise Mask + Contiguous-Run FP32 RoPE Rephase",
+            "6. QA Boundary Denoise Mask + Contiguous-Run FP32 RoPE Rephasing",
             "   -> Loads Selected KV to Recall[512] & Masks Unrelated RecentRing (0 B)",
             "   Per-Turn EMA Continuity + Implicit & Explicit Revision Handling",
         ],
@@ -390,11 +390,11 @@ def build_svg() -> str:
     ))
     s.extend(box(
         1102, 836, 406, 96,
-        "llama.cpp-noesis C++17 Core",
+        "Native C++17 Core (llama.cpp)",
         [
-            "Zero-dependency C++17 HostPyramid + TBCR",
+            "Zero-dependency C++17 Hierarchical KV + Recall",
             "O(1) SafeTensors header seek-loader",
-            "30B INT4 Hybrid Out-of-Core (OOC) compatible",
+            "30B INT4 Hybrid Offloaded (Out-of-Core) ready",
         ],
         fill=SURFACE, stroke=BORDER_DARK, accent=SAGE, line_h=16.5,
     ))
@@ -410,7 +410,7 @@ def build_svg() -> str:
     # Tier-0 RecentRing -> Tier-1 HostPyramidKV eviction
     s.append(f'<path d="M 1260 290 L 1260 336 L 460 336 L 460 386" fill="none" stroke="{SAGE}" stroke-width="1.5" marker-end="url(#arr-sage)"/>')
     s.append(f'<rect x="612" y="326" width="224" height="18" rx="0" fill="{BG}"/>')
-    s.append(f'<text x="724" y="338.5" text-anchor="middle" font-family="{FONT_MONO}" font-size="8.8" font-weight="600" fill="{SAGE}">Evict 16-tok sealed page (Layer A seal)</text>')
+    s.append(f'<text x="724" y="338.5" text-anchor="middle" font-family="{FONT_MONO}" font-size="8.8" font-weight="600" fill="{SAGE}">Evict 16-tok sealed page (+ header)</text>')
 
     # Backbone 70%-depth hidden -> Tier-2.5 EpisodeGistBank
     s.append(f'<path d="M 500 290 L 500 348 L 1240 348 L 1240 386" fill="none" stroke="{VIOLET}" stroke-width="1.3" stroke-dasharray="4,2" marker-end="url(#arr-violet)"/>')
@@ -420,23 +420,23 @@ def build_svg() -> str:
     # Bidirectional Tier-1 <-> Tier-2
     s.append(f'<line x1="618" y1="510" x2="638" y2="510" stroke="{INK_SEC}" stroke-width="1.3" marker-start="url(#arr-ink)" marker-end="url(#arr-ink)"/>')
 
-    # Tier-1 -> Tier-3 CSR & TBCR
-    s.append(f'<path d="M 290 634 L 290 712 L 202 712 L 202 728" fill="none" stroke="{SAGE}" stroke-width="1.4" marker-end="url(#arr-sage)"/>')
+    # Tier-1 -> Tier-3 Continuous Stream & Turn-Boundary Recall (clear of "(c)" heading)
+    s.append(f'<path d="M 326 634 L 326 714 L 202 714 L 202 728" fill="none" stroke="{SAGE}" stroke-width="1.4" marker-end="url(#arr-sage)"/>')
     s.append(f'<path d="M 480 634 L 480 728" fill="none" stroke="{INK_SEC}" stroke-width="1.3" marker-end="url(#arr-ink)"/>')
 
-    # Tier-2 -> Tier-3 TBCR (routed cleanly left of Tier-3 right-aligned tag)
+    # Tier-2 -> Tier-3 Recall
     s.append(f'<path d="M 700 634 L 700 728" fill="none" stroke="{ORANGE}" stroke-width="1.3" marker-end="url(#arr-orange)"/>')
 
-    # Tier-2.5 -> Tier-3 TBCR (routed cleanly left of Tier-3 right-aligned tag)
-    s.append(f'<path d="M 1220 634 L 1220 674 L 760 674 L 760 728" fill="none" stroke="{VIOLET}" stroke-width="1.4" marker-end="url(#arr-violet)"/>')
+    # Tier-2.5 -> Tier-3 Recall (separate horizontal lane y=664)
+    s.append(f'<path d="M 1220 634 L 1220 664 L 760 664 L 760 728" fill="none" stroke="{VIOLET}" stroke-width="1.4" marker-end="url(#arr-violet)"/>')
 
     # Tier-2.5 <-> Bundle
     s.append(f'<path d="M 1340 634 L 1340 728" fill="none" stroke="{VIOLET}" stroke-width="1.3" stroke-dasharray="3,2" marker-start="url(#arr-violet)" marker-end="url(#arr-violet)"/>')
 
-    # Tier-3 TBCR -> Tier-0 Recall[512] + RecentRing Denoise feedback bus
-    s.append(f'<path d="M 620 728 L 620 674 L 14 674 L 14 112 L 1009 112 L 1009 166" fill="none" stroke="{BLUE}" stroke-width="1.6" marker-end="url(#arr-blue)"/>')
+    # Tier-3 Recall -> Tier-0 Recall[512] + Denoise feedback bus (separate lane y=680)
+    s.append(f'<path d="M 620 728 L 620 680 L 14 680 L 14 112 L 1009 112 L 1009 166" fill="none" stroke="{BLUE}" stroke-width="1.6" marker-end="url(#arr-blue)"/>')
     s.append(f'<rect x="330" y="103" width="440" height="18" rx="0" fill="{BG}"/>')
-    s.append(f'<text x="550" y="115.5" text-anchor="middle" font-family="{FONT_MONO}" font-size="8.9" font-weight="600" fill="{BLUE}">Selected KV + FP32 RoPE + +log(m_r) → Recall[512] &amp; Denoise Mask</text>')
+    s.append(f'<text x="550" y="115.5" text-anchor="middle" font-family="{FONT_MONO}" font-size="8.9" font-weight="600" fill="{BLUE}">Selected KV · FP32 RoPE · +log(m_r) → Recall[512] &amp; Denoise Mask</text>')
 
     s.append("</svg>")
     return "\n".join(s)

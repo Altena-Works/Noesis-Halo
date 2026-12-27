@@ -88,7 +88,7 @@ def short_model_name(full: str) -> tuple[str, str]:
         "Qwen/Qwen3.5-0.8B": ("Qwen3.5-0.8B", "Base · Hybrid"),
         "Qwen/Qwen2.5-1.5B": ("Qwen2.5-1.5B", "Base · Dense"),
         "LiquidAI/LFM3-1.7B": ("LFM3-1.7B", "Base · Hybrid"),
-        "Qwen/Qwen2.5-3B-Instruct": ("Qwen2.5-3B-Inst", "Chat · SysPin 47"),
+        "Qwen/Qwen2.5-3B-Instruct": ("Qwen2.5-3B-Inst", "Chat · Dense"),
         "Qwen/Qwen3.5-4B": ("Qwen3.5-4B", "Base · Hybrid"),
     }
     return mapping.get(full, (full.split("/")[-1], ""))
@@ -133,11 +133,11 @@ def build_svg(prog: dict, g50: dict) -> str:
     s.append(
         f'<text x="32" y="34" font-family="{FONT_MONO}" font-weight="400" font-size="9.8" '
         f'fill="{INK_SEC}" letter-spacing="0.6">'
-        f'NOESIS-HALO v2 · 6+1 TYPED DICTIONARY PROGRESSIVE SCALING (0.5B→4B) · 16K CONV+DEV + 100-CODE FLOOD · RTX 5070 Ti</text>'
+        f'NOESIS-HALO v2 · MULTI-MODEL SCALING (0.5B→4B) · 16K MULTI-TASK STRESS + 100-PAGE FLOOD · RTX 5070 Ti</text>'
     )
     s.append(
-        f'<text x="32" y="70" font-family="{FONT_TITLE}" font-weight="300" font-size="24" fill="{INK}">'
-        f'Noesis-Halo v2 — 0.5B→4B Scaling (6+1 Typed Dict)</text>'
+        f'<text x="32" y="70" font-family="{FONT_TITLE}" font-weight="300" font-size="25" fill="{INK}">'
+        f'Noesis-Halo v2 — Multi-Model Scaling (0.5B → 4B)</text>'
     )
 
     kpis = [
@@ -164,23 +164,23 @@ def build_svg(prog: dict, g50: dict) -> str:
         panel_frame(
             p1x, p1y, p1w, p1h,
             "01",
-            "6-Model Progressive Scaling (0.5B → 4B · 3 Architecture Families · 16K Combined Accuracy & No-Leak)",
-            "6 MODELS · 8 PROBES EACH · 100-CODE FLOOD",
+            "6-Model Scaling (0.5B → 4B · 3 Architecture Families · 16K Recall & Adversarial Safety)",
+            "6 MODELS · 8 PROBES EACH · 100-PAGE FLOOD",
         )
     )
 
     ly1 = p1y + 56
     s.append(f'<rect x="{p1x + 16}" y="{ly1 - 9}" width="11" height="11" rx="0" fill="{K0_FILL}" stroke="{K0_STROKE}" stroke-width="1"/>')
-    s.append(f'<text x="{p1x + 33}" y="{ly1}" font-family="{FONT_SANS}" font-size="9.5" fill="{INK_SEC}">Bounded K=0 (6 Pos · Out-of-Window Evicted)</text>')
+    s.append(f'<text x="{p1x + 33}" y="{ly1}" font-family="{FONT_SANS}" font-size="9.5" fill="{INK_SEC}">Sliding Window (K=0 · Out-of-Window Evicted)</text>')
 
-    s.append(f'<rect x="{p1x + 304}" y="{ly1 - 9}" width="11" height="11" rx="0" fill="{FC_FILL}"/>')
-    s.append(f'<text x="{p1x + 321}" y="{ly1}" font-family="{FONT_SANS}" font-size="9.5" fill="{INK}">FullContext O(T) (8 Probes: 6 Pos + 2 Adv No-Leak)</text>')
+    s.append(f'<rect x="{p1x + 314}" y="{ly1 - 9}" width="11" height="11" rx="0" fill="{FC_FILL}"/>')
+    s.append(f'<text x="{p1x + 331}" y="{ly1}" font-family="{FONT_SANS}" font-size="9.5" fill="{INK}">Full-KV O(T) (8 Probes: 6 Recall + 2 Adv No-Leak)</text>')
 
-    s.append(f'<rect x="{p1x + 658}" y="{ly1 - 9}" width="11" height="11" rx="0" fill="{BLUE}"/>')
-    s.append(f'<text x="{p1x + 675}" y="{ly1}" font-family="{FONT_SANS}" font-weight="600" font-size="9.5" fill="{BLUE}">Noesis-Halo v2 O(1) (8 Probes: 6 Pos + 2 Gate Abstain)</text>')
+    s.append(f'<rect x="{p1x + 654}" y="{ly1 - 9}" width="11" height="11" rx="0" fill="{BLUE}"/>')
+    s.append(f'<text x="{p1x + 671}" y="{ly1}" font-family="{FONT_SANS}" font-weight="600" font-size="9.5" fill="{BLUE}">Noesis-Halo v2 O(1) (8 Probes: 6 Recall + 2 Gate Abstain)</text>')
 
-    s.append(f'<rect x="{p1x + 1054}" y="{ly1 - 9}" width="11" height="11" rx="0" fill="{ORANGE_BG}" stroke="{ORANGE}" stroke-width="1"/>')
-    s.append(f'<text x="{p1x + 1071}" y="{ly1}" font-family="{FONT_SANS}" font-size="9.4" fill="{ORANGE}">FullContext Adv Leak (Speaker Swap / Absent ID)</text>')
+    s.append(f'<rect x="{p1x + 1064}" y="{ly1 - 9}" width="11" height="11" rx="0" fill="{ORANGE_BG}" stroke="{ORANGE}" stroke-width="1"/>')
+    s.append(f'<text x="{p1x + 1081}" y="{ly1}" font-family="{FONT_SANS}" font-size="9.4" fill="{ORANGE}">Full-KV Adv Leak (Speaker Swap / Absent Entity)</text>')
 
     c1_x0 = p1x + 62
     c1_x1 = p1x + p1w - 24
@@ -259,46 +259,46 @@ def build_svg(prog: dict, g50: dict) -> str:
 
     s.append(
         f'<text x="{p1x + 16}" y="{p1y + p1h - 10}" font-family="{FONT_MONO}" font-size="8.4" fill="{INK_SEC}">'
-        f'5/6 models reach 100% (8/8), exceeding FullContext by +12.5 to +25.0 pt (3B-Inst ties at 87.5%, 2/2 adv gate win · 0-bit frozen weights)</text>'
+        f'5/6 models reach 100% (8/8), exceeding Full-KV by +12.5 to +25.0 pt (Qwen2.5-3B ties at 87.5%, 2/2 adv gate win · 0-bit frozen weights)</text>'
     )
 
     # =========================================================================
-    # PANEL 02 (BOTTOM LEFT): 6+1 TYPED CLASS x 6-MODEL OUTCOME MATRIX
+    # PANEL 02 (BOTTOM LEFT): MEMORY CATEGORY x 6-MODEL OUTCOME MATRIX
     # =========================================================================
     p2x, p2y, p2w, p2h = 32, 514, 860, 438
     s.extend(
         panel_frame(
             p2x, p2y, p2w, p2h,
             "02",
-            "6+1 Typed Dictionary Class × 6-Model Probe Matrix (v2 vs. FullContext)",
+            "Memory Category × 6-Model Probe Matrix (Full-KV vs. Noesis-Halo v2)",
             "LEFT: Full-KV · RIGHT: v2",
         )
     )
 
     probes = [
-        ("directive_policy", "0: DIRECTIVE", "db_query.py policy rule", False),
-        ("code_revision", "2: CODE REV", "retry_policy rev 7→12", False),
-        ("decision_num_spec", "4: DECISION", "45sec / 512MiB numeric", False),
-        ("speaker_pos", "1: SPEAKER (+)", "Kenji 18ms attribution", False),
-        ("speaker_adv_swap", "1: SPEAKER (Adv)", "Sora swap counterfactual", True),
-        ("anchor_temporal", "5: ANCHOR", "Session 1 temporal date", False),
-        ("entity_pos", "3: ENTITY (+)", "HSM-9412-Q7 (post-flood)", False),
-        ("entity_adv_absent", "3: ENTITY (Adv)", "Absent Rack-99 abstain", True),
+        ("directive_policy", "DIRECTIVE", "System policy rule", False),
+        ("code_revision", "CODE REV", "Code revision (v1 → v2)", False),
+        ("decision_num_spec", "DECISION", "Numeric spec recall", False),
+        ("speaker_pos", "SPEAKER (+)", "Speaker attribution", False),
+        ("speaker_adv_swap", "SPEAKER (Adv)", "Wrong-speaker swap", True),
+        ("anchor_temporal", "ANCHOR", "Session date recall", False),
+        ("entity_pos", "ENTITY (+)", "Entity recall (post-flood)", False),
+        ("entity_adv_absent", "ENTITY (Adv)", "Absent entity abstain", True),
     ]
 
     hy2 = p2y + 58
     col_cls = p2x + 16
-    col_desc = p2x + 136
+    col_desc = p2x + 132
     col_m0 = p2x + 318
     col_mw = 88
 
-    s.append(f'<text x="{col_cls}" y="{hy2}" font-family="{FONT_MONO}" font-weight="600" font-size="8.6" fill="{INK_SEC}">DICT CLASS</text>')
+    s.append(f'<text x="{col_cls}" y="{hy2}" font-family="{FONT_MONO}" font-weight="600" font-size="8.6" fill="{INK_SEC}">CATEGORY</text>')
     s.append(f'<text x="{col_desc}" y="{hy2}" font-family="{FONT_SANS}" font-size="8.6" fill="{INK_SEC}">16K Probe Task</text>')
-    short_hdrs = ["0.5B", "Q3.5-0.8B", "1.5B", "LFM3-1.7B", "3B-Inst", "Q3.5-4B"]
+    short_hdrs = ["Q2.5-0.5B", "Q3.5-0.8B", "Q2.5-1.5B", "LFM3-1.7B", "Q2.5-3B", "Q3.5-4B"]
     for mi, sh in enumerate(short_hdrs):
         mx = col_m0 + mi * col_mw + col_mw / 2
-        s.append(f'<text x="{mx:.1f}" y="{hy2 - 6}" text-anchor="middle" font-family="{FONT_SANS}" font-weight="600" font-size="8.8" fill="{INK}">{esc(sh)}</text>')
-        s.append(f'<text x="{mx - 19:.1f}" y="{hy2 + 6}" text-anchor="middle" font-family="{FONT_MONO}" font-size="7.5" fill="{INK_MUTED}">FC</text>')
+        s.append(f'<text x="{mx:.1f}" y="{hy2 - 6}" text-anchor="middle" font-family="{FONT_SANS}" font-weight="600" font-size="8.6" fill="{INK}">{esc(sh)}</text>')
+        s.append(f'<text x="{mx - 19:.1f}" y="{hy2 + 6}" text-anchor="middle" font-family="{FONT_MONO}" font-size="7.5" fill="{INK_MUTED}">Full</text>')
         s.append(f'<text x="{mx + 19:.1f}" y="{hy2 + 6}" text-anchor="middle" font-family="{FONT_MONO}" font-weight="600" font-size="7.5" fill="{BLUE}">v2</text>')
 
     s.append(f'<line x1="{p2x + 16}" y1="{hy2 + 12}" x2="{p2x + p2w - 16}" y2="{hy2 + 12}" stroke="{BORDER}" stroke-width="1"/>')
@@ -337,22 +337,22 @@ def build_svg(prog: dict, g50: dict) -> str:
 
     s.append(
         f'<text x="{p2x + 16}" y="{p2y + p2h - 29}" font-family="{FONT_MONO}" font-size="8.4" fill="{INK}">'
-        f'GATE = Dual/Speaker Counterfactual Abstention (12/12 = 100%) · LEAK = FullContext Hallucination/Cross-Speaker Leak (9/12 = 75%)</text>'
+        f'GATE = Counterfactual Abstention (12/12 = 100%) · LEAK = Full-KV Hallucination / Cross-Speaker Leak (9/12 = 75%)</text>'
     )
     s.append(
         f'<text x="{p2x + 16}" y="{p2y + p2h - 11}" font-family="{FONT_MONO}" font-size="8.2" fill="{INK_SEC}">'
-        f'Under 100-page ENTITY error flood, Tier-D Soft Floor eliminates starvation across DIRECTIVE/CODE/DECISION/SPEAKER/ANCHOR (1 miss: 3B-Inst directive)</text>'
+        f'Under 100-page distractor flood, Soft-Floor Protection prevents starvation across all 6 categories (1 miss: Qwen2.5-3B policy)</text>'
     )
 
     # =========================================================================
-    # PANEL 03 (BOTTOM RIGHT): FIXED O(1) FOOTPRINT & G5-0 1M INVARIANTS
+    # PANEL 03 (BOTTOM RIGHT): FIXED O(1) FOOTPRINT & 1M INVARIANTS
     # =========================================================================
     p3x, p3y, p3w, p3h = 908, 514, 620, 438
     s.extend(
         panel_frame(
             p3x, p3y, p3w, p3h,
             "03",
-            "Per-Model Fixed O(1) Memory Budget & G5-0 1M Invariants",
+            "Per-Model Fixed O(1) Memory Budget & 1M Invariants",
             "0 B GROWTH · 0 B DISK",
         )
     )
@@ -399,7 +399,7 @@ def build_svg(prog: dict, g50: dict) -> str:
 
     s.append(
         f'<text x="{p3x + 16}" y="{p3y + 286}" font-family="{FONT_SANS}" font-weight="600" font-size="9.6" fill="{INK}">'
-        f'G5-0 Strict Total-O(1) Invariants (Post-6+1 1M Re-Audit: ALL PASS)</text>'
+        f'Strict Total-O(1) Invariants (1M Token Audit: ALL PASS)</text>'
     )
 
     g_real = g50["g5_0_real_model"]
@@ -409,7 +409,7 @@ def build_svg(prog: dict, g50: dict) -> str:
         ("64K→1M RSS Δ · Latency Ratio", f"{oracle['rss_delta_64k_to_1m_mib']:+.2f} MiB · {oracle['lat_ratio_1m_over_64k']:.3f}x (1M/512K {oracle['lat_ratio_1m_over_512k']:.3f}x)", "PASS"),
         ("Chunk Invariance & Σm Mass", "C ∈ {1, 16, 32} Bit-Exact · Σm Preserved", "PASS"),
         ("Short / Zero-Lookahead / Base", f"diff_bits = {g_real['short_diff_bits']} / {g_real['zero_lookahead_pre_diff_bits']} / 0-bit Frozen", "PASS"),
-        ("SDPA +log(m) / RoPE Alignment", f"err {g_sdpa['sdpa_max_abs_err']:.2e} · cos {g_sdpa['rope_coarsen_cos_aligned']:.4f} (Naive {g_sdpa['rope_coarsen_cos_naive']:.3f})", "PASS"),
+        ("Attention +log(m) / RoPE Align", f"err {g_sdpa['sdpa_max_abs_err']:.2e} · cos {g_sdpa['rope_coarsen_cos_aligned']:.4f} (Naive {g_sdpa['rope_coarsen_cos_naive']:.3f})", "PASS"),
     ]
     for i, (ilbl, ival, ist) in enumerate(inv_rows):
         ry = p3y + 308 + i * 24.5

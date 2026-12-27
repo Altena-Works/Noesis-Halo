@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1560" height="980" viewBox="0 0 1560 980">
 <defs><marker id="arr-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#636363"/></marker><marker id="arr-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#4A7FD4"/></marker><marker id="arr-sage" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#4C9675"/></marker><marker id="arr-violet" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#7E6BC4"/></marker><marker id="arr-orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#E58343"/></marker></defs>
 <rect x="0" y="0" width="1560" height="980" rx="0" fill="#FFFFFF"/>
-<text x="32" y="36" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="9.8" fill="#636363" letter-spacing="0.7">ARCHITECTURE · NOESIS-HALO v2 · STRICT TOTAL-O(1) + 6+1 TYPED DICTIONARY · MITNC-1.0</text>
+<text x="32" y="36" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="9.8" fill="#636363" letter-spacing="0.7">ARCHITECTURE · NOESIS-HALO v2 · STRICT TOTAL-O(1) + 6+1 TYPED MEMORY · MITNC-1.0</text>
 <text x="32" y="72" font-family="'Segoe UI Light', 'Helvetica Neue', Arial, sans-serif" font-weight="300" font-size="26.5" fill="#1A1A1A">Noesis-Halo v2 — 5-Tier Strict Total-O(1) Architecture</text>
 <text x="970" y="56" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="19.5" fill="#4C9675">0-bit</text>
 <text x="970" y="75" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="9.8" fill="#636363">Backbone &amp; Short</text>
@@ -38,44 +38,44 @@
 <text x="347" y="250.5" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="9.1" fill="#636363">Global Attn (Lg): Tier-0 Cache</text>
 <text x="347" y="266.0" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="9.1" fill="#636363">70%-depth h_t tap (zero recompute)</text>
 <rect x="716" y="166" width="792" height="124" rx="0" fill="#EDF3FB" stroke="#4A7FD4" stroke-width="1.2"/>
-<text x="730" y="187" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="600" font-size="11.3" fill="#1A1A1A">Tier-0: StrictO1PyramidLayer (Fixed GPU Working Desk · Global Layers Only)</text>
+<text x="730" y="187" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="600" font-size="11.3" fill="#1A1A1A">Tier-0: Fixed GPU Working Desk (Global Attention Layers Only)</text>
 <text x="1496" y="186" text-anchor="end" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="9.0" font-weight="600" fill="#4A7FD4">Fixed Slots: S_eff+K+W (<=1,664) / Global Layer</text>
 <rect x="730" y="200" width="150" height="44" rx="0" fill="#EEF6F2" stroke="#4C9675" stroke-width="1.1"/>
 <text x="805" y="218" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="9.6" fill="#1A1A1A">Sink / SysPin</text>
 <text x="805" y="233" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.5" fill="#4C9675">S=4 · Auto &lt;=128</text>
 <rect x="886" y="200" width="246" height="44" rx="0" fill="#FFFFFF" stroke="#4A7FD4" stroke-width="1.2"/>
 <text x="1009" y="218" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="9.8" fill="#4A7FD4">Recall Window (K = 512)</text>
-<text x="1009" y="233" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.6" fill="#636363">FP32 RoPE + +log(m_r) Mask</text>
+<text x="1009" y="233" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.6" fill="#636363">FP32 RoPE · +log(m_r) Mask</text>
 <rect x="1138" y="200" width="356" height="44" rx="0" fill="#FFFFFF" stroke="#999999" stroke-width="1"/>
 <text x="1316" y="218" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="9.8" fill="#1A1A1A">Recent Ring (W = 1,024) + Boundary Denoise</text>
 <text x="1316" y="233" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.5" fill="#636363">Live KV · Masks Unrelated Past on QA Boundary (0 B)</text>
 <rect x="730" y="254" width="764" height="24" rx="0" fill="#FFFFFF" stroke="#DCDCDC" stroke-width="1"/>
-<text x="740" y="269.5" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.9" fill="#636363">Shared Scratch Mask [1, Hq, C_max, kv_max] · Post-Softcap +log(m_r) + RecentRing Denoise · Zero-Lookahead CSR</text>
+<text x="740" y="269.5" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.9" fill="#636363">Shared Scratch Mask [1, Hq, C_max, kv_max] · Post-Softcap +log(m_r) + Boundary Denoise · Zero-Lookahead</text>
 <line x1="284" y1="228" x2="334" y2="228" stroke="#636363" stroke-width="1.3" marker-end="url(#arr-ink)"/>
 <line x1="666" y1="228" x2="716" y2="228" stroke="#636363" stroke-width="1.3" marker-end="url(#arr-ink)"/>
 <rect x="32" y="358" width="1496" height="294" rx="0" fill="#FFFFFF" stroke="#999999" stroke-width="1" stroke-dasharray="5,3"/>
-<rect x="44" y="348" width="412" height="20" rx="0" fill="#FFFFFF"/>
+<rect x="44" y="348" width="404" height="20" rx="0" fill="#FFFFFF"/>
 <text x="48" y="362" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="11" fill="#1A1A1A">(b)</text>
-<text x="74" y="362" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="500" font-size="11.5" fill="#1A1A1A">Host RAM Memory Bank — Layer A/B/C 6+1 Typed Architecture</text>
+<text x="74" y="362" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="500" font-size="11.5" fill="#1A1A1A">Host RAM Memory Bank — 6+1 Typed Hierarchical Architecture</text>
 <text x="1516" y="376" text-anchor="end" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="9.0" fill="#636363">PRE-ALLOCATED CONTIGUOUS ARRAYS · 0 B GROWTH · 0 B DISK</text>
 <rect x="52" y="386" width="566" height="248" rx="0" fill="#FFFFFF" stroke="#4C9675" stroke-width="1.1"/>
 <rect x="52" y="386" width="3.5" height="248" rx="0" fill="#4C9675"/>
-<text x="66" y="406" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="600" font-size="11.3" fill="#1A1A1A">Tier-1: HostPyramidKV (N_tot = 2,048 blk × P=16)</text>
+<text x="66" y="406" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="600" font-size="11.3" fill="#1A1A1A">Tier-1: Hierarchical KV Bank (N_tot = 2,048 blk × P=16)</text>
 <text x="608" y="405" text-anchor="end" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.6" fill="#4C9675">Asym INT8 K/V · Host +0 B</text>
 <rect x="66" y="416.0" width="538" height="25.5" rx="0" fill="#F5F5F5" stroke="#999999" stroke-width="0.9"/>
-<text x="74" y="432.0" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="9.2" fill="#1A1A1A">Tier-R (1×)</text>
-<text x="178" y="432.0" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.8" fill="#636363">256 blk · Raw FIFO Evictions (m = 1)</text>
+<text x="74" y="432.0" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="9.2" fill="#1A1A1A">Raw (1×)</text>
+<text x="178" y="432.0" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.8" fill="#636363">256 blk · Uncompressed FIFO Evictions (m = 1)</text>
 <text x="596" y="432.0" text-anchor="end" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.9" fill="#1A1A1A">4K tok</text>
 <rect x="66" y="447.5" width="538" height="25.5" rx="0" fill="#EEF6F2" stroke="#4C9675" stroke-width="0.9"/>
-<text x="74" y="463.5" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="9.2" fill="#1A1A1A">Tier-M (4×)</text>
-<text x="178" y="463.5" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.8" fill="#636363">512 blk · Phase-Aligned FP32 RoPE Ward Coarsen</text>
+<text x="74" y="463.5" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="9.2" fill="#1A1A1A">Mid-Term (4×)</text>
+<text x="178" y="463.5" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.8" fill="#636363">512 blk · Phase-Aligned FP32 RoPE Coarsening</text>
 <text x="596" y="463.5" text-anchor="end" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.9" fill="#1A1A1A">32K tok</text>
 <rect x="66" y="479.0" width="538" height="25.5" rx="0" fill="#EEF6F2" stroke="#4C9675" stroke-width="0.9"/>
-<text x="74" y="495.0" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="9.2" fill="#1A1A1A">Tier-L (16×)</text>
-<text x="178" y="495.0" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.8" fill="#636363">1,024 blk · Macro Prototypes + Symm Redundancy</text>
+<text x="74" y="495.0" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="9.2" fill="#1A1A1A">Long-Term (16×)</text>
+<text x="178" y="495.0" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.8" fill="#636363">1,024 blk · Macro Prototypes + Redundancy</text>
 <text x="596" y="495.0" text-anchor="end" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.9" fill="#1A1A1A">262K+ tok</text>
 <rect x="66" y="512" width="538" height="68" rx="0" fill="#EDF3FB" stroke="#4A7FD4" stroke-width="1.1"/>
-<text x="74" y="527" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="9.2" fill="#1A1A1A">Layer C · Tier-D (256 blk, 1× Pin): 6+1 Soft Floor + Elastic Spillover</text>
+<text x="74" y="527" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="9.2" fill="#1A1A1A">Pinned Verbatim Bank (256 blk, 1×): 6+1 Soft Floor + Elastic Spillover</text>
 <text x="596" y="527" text-anchor="end" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.6" fill="#4A7FD4">T → ∞</text>
 <rect x="74.0" y="535" width="48.9" height="27" rx="0" fill="#FDF1E8" stroke="#E58343" stroke-width="0.9"/>
 <text x="98.5" y="546.5" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.0" fill="#E58343">DIR</text>
@@ -100,11 +100,11 @@
 <text x="555.2" y="557.5" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="7.8" fill="#636363">40</text>
 <text x="74" y="574" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.2" fill="#636363">O(1) Replacement: Below-floor class never evicted; surplus auto-lends to busy classes</text>
 <rect x="66" y="587" width="538" height="36" rx="0" fill="#F5F5F5" stroke="#999999" stroke-width="0.9"/>
-<text x="74" y="601" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.8" fill="#1A1A1A">Layer A · Per-Block Inherited Context Header (~16 KB fixed, seals at 16-tok boundary)</text>
-<text x="74" y="615" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.4" fill="#636363">block_speaker_id[N] · block_scope_id[N] · block_anchor_id[N] · block_dict_mask[N] (6-bit)</text>
+<text x="74" y="601" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="8.8" fill="#1A1A1A">Per-Block Context Header (~16 KB fixed, sealed every 16 tokens)</text>
+<text x="74" y="615" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.4" fill="#636363">speaker_id[N] · scope_id[N] · anchor_id[N] · type_mask[N] (6-bit)</text>
 <rect x="638" y="386" width="466" height="248" rx="0" fill="#FFFFFF" stroke="#999999" stroke-width="1.1"/>
 <rect x="638" y="386" width="3.5" height="248" rx="0" fill="#E58343"/>
-<text x="652" y="406" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="600" font-size="11.3" fill="#1A1A1A">Tier-2: BoundedIdentifierDict (Layer B)</text>
+<text x="652" y="406" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="600" font-size="11.3" fill="#1A1A1A">Tier-2: Bounded Identifier Index</text>
 <rect x="1010" y="393" width="86" height="17" rx="0" fill="#FDF1E8" stroke="#E58343" stroke-width="0.8"/>
 <text x="1053.0" y="404.5" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.2" font-weight="600" fill="#E58343">PURE RAM O(1)</text>
 <rect x="652" y="416" width="438" height="82" rx="0" fill="#FDF1E8" stroke="#E58343" stroke-width="0.9"/>
@@ -139,15 +139,15 @@
 <text x="652" y="614" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.6" fill="#636363">2-bit Belief State: Active (01) / Superseded (10) / Revoked (11, -∞)</text>
 <rect x="1124" y="386" width="384" height="248" rx="0" fill="#F1EEF9" stroke="#7E6BC4" stroke-width="1"/>
 <rect x="1124" y="386" width="3.5" height="248" rx="0" fill="#7E6BC4"/>
-<text x="1137" y="406" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="600" font-size="11.3" fill="#1A1A1A">Tier-2.5: EpisodeGistBank</text>
-<rect x="1416.0" y="393" width="84.0" height="17" rx="0" fill="#F5F5F5" stroke="#DCDCDC" stroke-width="0.8"/>
-<text x="1458.0" y="404.5" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.4" font-weight="600" fill="#7E6BC4">EPISODE CH-D</text>
+<text x="1137" y="406" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="600" font-size="11.3" fill="#1A1A1A">Tier-2.5: Episode Topic Bank</text>
+<rect x="1428.0" y="393" width="72.0" height="17" rx="0" fill="#F5F5F5" stroke="#DCDCDC" stroke-width="0.8"/>
+<text x="1464.0" y="404.5" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.4" font-weight="600" fill="#7E6BC4">TOPIC BANK</text>
 <text x="1137" y="424.0" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="9.1" fill="#636363">Fixed N_ep = 256 Causal Episodes</text>
 <text x="1137" y="440.5" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="9.1" fill="#636363">  Online Topic-Boundary Segmentation</text>
 <text x="1137" y="457.0" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="9.1" fill="#636363">  Centroid + Head/Tail + dir=(t - h)</text>
 <text x="1137" y="473.5" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="9.1" fill="#636363">  16 Mechanical Stems + 4 Date Anchors</text>
 <text x="1137" y="490.0" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="9.1" fill="#636363"></text>
-<text x="1137" y="506.5" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="9.1" fill="#636363">Optional SafeTensors Topic Projector:</text>
+<text x="1137" y="506.5" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="9.1" fill="#636363">Optional SafeTensors Topic Encoder:</text>
 <text x="1137" y="523.0" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="9.1" fill="#636363">  70%-depth h_t -&gt; Whitened Unit Sphere</text>
 <text x="1137" y="539.5" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="9.1" fill="#636363">  Namespace: noesis_halo_gist.*</text>
 <text x="1137" y="556.0" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="9.1" fill="#636363">  Auto zero-param fallback when absent</text>
@@ -155,13 +155,13 @@
 <text x="1137" y="589.0" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="9.1" fill="#636363">Strictly O(1) RAM &amp; Chunk-Invariant</text>
 <text x="1137" y="605.5" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="9.1" fill="#636363">  0-bit backbone · 0 B disk spill</text>
 <rect x="32" y="696" width="1028" height="254" rx="0" fill="#FFFFFF" stroke="#999999" stroke-width="1" stroke-dasharray="5,3"/>
-<rect x="44" y="686" width="242" height="20" rx="0" fill="#FFFFFF"/>
+<rect x="44" y="686" width="248" height="20" rx="0" fill="#FFFFFF"/>
 <text x="48" y="700" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-weight="600" font-size="11" fill="#1A1A1A">(c)</text>
-<text x="74" y="700" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="500" font-size="11.5" fill="#1A1A1A">Tier-3: TBCRStrictO1Controller</text>
+<text x="74" y="700" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="500" font-size="11.5" fill="#1A1A1A">Tier-3: Memory &amp; Recall Controller</text>
 <text x="1048" y="714" text-anchor="end" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="9.0" fill="#636363">W=1024 · S_eff&lt;=128 · K=512 · SINGLE-CONFIG</text>
 <rect x="52" y="728" width="300" height="204" rx="0" fill="#F5F5F5" stroke="#999999" stroke-width="1"/>
 <rect x="52" y="728" width="3.5" height="204" rx="0" fill="#4C9675"/>
-<text x="65" y="748" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="600" font-size="11.3" fill="#1A1A1A">Path 1: Continuous Stream (CSR)</text>
+<text x="65" y="748" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="600" font-size="11.3" fill="#1A1A1A">Path 1: Continuous Stream Recall</text>
 <rect x="266.0" y="735" width="78.0" height="17" rx="0" fill="#F5F5F5" stroke="#DCDCDC" stroke-width="0.8"/>
 <text x="305.0" y="746.5" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.4" font-weight="600" fill="#4C9675">LM / STREAM</text>
 <text x="65" y="766.0" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="9.1" fill="#636363">Zero-Lookahead Staircase Mask</text>
@@ -169,23 +169,23 @@
 <text x="65" y="798.0" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="9.1" fill="#636363">Z_local-Calibrated GQA Voting</text>
 <text x="65" y="814.0" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="9.1" fill="#636363">  + 0.85^age recency decay</text>
 <text x="65" y="830.0" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="9.1" fill="#636363">  + attn.scaling / softcap parity</text>
-<text x="65" y="846.0" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="9.1" fill="#636363">2-Stage Quest Upper-Bound Select</text>
+<text x="65" y="846.0" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="9.1" fill="#636363">2-Stage Attn Upper-Bound Select</text>
 <text x="65" y="862.0" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="9.1" fill="#636363">  No re-encoding, O(1) scan cap</text>
 <text x="65" y="878.0" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="9.1" fill="#636363"></text>
 <text x="65" y="894.0" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="9.1" fill="#636363">Short T &lt;= W: 0-bit native bypass</text>
 <text x="65" y="910.0" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="9.1" fill="#636363">Multiplicity Conservation: +log(m)</text>
 <rect x="372" y="728" width="668" height="204" rx="0" fill="#EDF3FB" stroke="#4A7FD4" stroke-width="1"/>
 <rect x="372" y="728" width="3.5" height="204" rx="0" fill="#4A7FD4"/>
-<text x="385" y="748" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="600" font-size="11.3" fill="#1A1A1A">Path 2: Turn-Boundary Adaptive TBCR (6-Step Typed Pipeline)</text>
+<text x="385" y="748" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="600" font-size="11.3" fill="#1A1A1A">Path 2: Turn-Boundary Adaptive Recall (6-Step Typed Pipeline)</text>
 <rect x="930.0" y="735" width="102.0" height="17" rx="0" fill="#F5F5F5" stroke="#DCDCDC" stroke-width="0.8"/>
 <text x="981.0" y="746.5" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.4" font-weight="600" fill="#4A7FD4">QA / DEV / CHAT</text>
-<text x="385" y="766.0" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="9.1" fill="#636363">1. 4-Ch RRF (Lex/SemCtx+GS/Quest/Ep) + Typed Channels (Dir/Spk/Scope/Anc)</text>
-<text x="385" y="783.0" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="9.1" fill="#636363">2. Speaker-Masked Event Query (q_ev) + Candidate-Pool IDF + Echo Filter</text>
-<text x="385" y="800.0" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="9.1" fill="#636363">3. Dedup (D&gt;R&gt;M&gt;L) + Cont-Page Supersession + 2-bit Belief (Revoked = -∞)</text>
-<text x="385" y="817.0" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="9.1" fill="#636363">4. Triple Abstention Gate (ALWAYS-ON): Rel Floor + Code/NL + Speaker Swap</text>
-<text x="385" y="834.0" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="9.1" fill="#636363">   -&gt; speaker_counterfactual_swap blocks cross-speaker misattribution</text>
+<text x="385" y="766.0" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="9.1" fill="#636363">1. 4-Ch RRF (Lex/Sem/Attn-Bound/Topic) + Typed Channels (Dir/Spk/Scope/Anc)</text>
+<text x="385" y="783.0" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="9.1" fill="#636363">2. Speaker-Masked Event Query + Candidate-Pool IDF + Echo Filter</text>
+<text x="385" y="800.0" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="9.1" fill="#636363">3. Dedup (Pin&gt;1×&gt;4×&gt;16×) + Supersession + 2-bit Belief (Revoked = -∞)</text>
+<text x="385" y="817.0" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="9.1" fill="#636363">4. Triple Abstention Gate (Always-On): Rel Floor + Code/NL + Speaker Swap</text>
+<text x="385" y="834.0" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="9.1" fill="#636363">   -&gt; Counterfactual speaker swap blocks cross-speaker misattribution</text>
 <text x="385" y="851.0" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="9.1" fill="#636363">5. Adaptive Peaked/Flat-Hybrid + Submodular Uncovered MMR + Anchor Headers</text>
-<text x="385" y="868.0" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="9.1" fill="#636363">6. QA Boundary RecentRing Denoise Mask + Contiguous-Run FP32 RoPE Rephase</text>
+<text x="385" y="868.0" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="9.1" fill="#636363">6. QA Boundary Denoise Mask + Contiguous-Run FP32 RoPE Rephasing</text>
 <text x="385" y="885.0" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="9.1" fill="#636363">   -&gt; Loads Selected KV to Recall[512] &amp; Masks Unrelated RecentRing (0 B)</text>
 <text x="385" y="902.0" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="9.1" fill="#636363">   Per-Turn EMA Continuity + Implicit &amp; Explicit Revision Handling</text>
 <rect x="1082" y="696" width="446" height="254" rx="0" fill="#FFFFFF" stroke="#999999" stroke-width="1" stroke-dasharray="5,3"/>
@@ -201,26 +201,26 @@
 <text x="1115" y="799.0" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="9.1" fill="#636363">Atomic os.replace + SHA-256 integrity verification</text>
 <rect x="1102" y="836" width="406" height="96" rx="0" fill="#F5F5F5" stroke="#999999" stroke-width="1"/>
 <rect x="1102" y="836" width="3.5" height="96" rx="0" fill="#4C9675"/>
-<text x="1115" y="856" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="600" font-size="11.3" fill="#1A1A1A">llama.cpp-noesis C++17 Core</text>
-<text x="1115" y="874.0" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="9.1" fill="#636363">Zero-dependency C++17 HostPyramid + TBCR</text>
+<text x="1115" y="856" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="600" font-size="11.3" fill="#1A1A1A">Native C++17 Core (llama.cpp)</text>
+<text x="1115" y="874.0" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="9.1" fill="#636363">Zero-dependency C++17 Hierarchical KV + Recall</text>
 <text x="1115" y="890.5" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="9.1" fill="#636363">O(1) SafeTensors header seek-loader</text>
-<text x="1115" y="907.0" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="9.1" fill="#636363">30B INT4 Hybrid Out-of-Core (OOC) compatible</text>
+<text x="1115" y="907.0" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="9.1" fill="#636363">30B INT4 Hybrid Offloaded (Out-of-Core) ready</text>
 <path d="M 168 290 L 168 324 L 870 324 L 870 386" fill="none" stroke="#E58343" stroke-width="1.25" marker-end="url(#arr-orange)"/>
 <rect x="184" y="314" width="278" height="18" rx="0" fill="#FFFFFF"/>
 <text x="323" y="326.5" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.6" fill="#E58343">6-Class Extractors (Dir/Spk/Code/Ent/Dec/Anc)</text>
 <path d="M 1260 290 L 1260 336 L 460 336 L 460 386" fill="none" stroke="#4C9675" stroke-width="1.5" marker-end="url(#arr-sage)"/>
 <rect x="612" y="326" width="224" height="18" rx="0" fill="#FFFFFF"/>
-<text x="724" y="338.5" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.8" font-weight="600" fill="#4C9675">Evict 16-tok sealed page (Layer A seal)</text>
+<text x="724" y="338.5" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.8" font-weight="600" fill="#4C9675">Evict 16-tok sealed page (+ header)</text>
 <path d="M 500 290 L 500 348 L 1240 348 L 1240 386" fill="none" stroke="#7E6BC4" stroke-width="1.3" stroke-dasharray="4,2" marker-end="url(#arr-violet)"/>
 <rect x="960" y="338" width="194" height="18" rx="0" fill="#FFFFFF"/>
 <text x="1057" y="350.5" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.7" fill="#7E6BC4">70%-depth hidden + text</text>
 <line x1="618" y1="510" x2="638" y2="510" stroke="#636363" stroke-width="1.3" marker-start="url(#arr-ink)" marker-end="url(#arr-ink)"/>
-<path d="M 290 634 L 290 712 L 202 712 L 202 728" fill="none" stroke="#4C9675" stroke-width="1.4" marker-end="url(#arr-sage)"/>
+<path d="M 326 634 L 326 714 L 202 714 L 202 728" fill="none" stroke="#4C9675" stroke-width="1.4" marker-end="url(#arr-sage)"/>
 <path d="M 480 634 L 480 728" fill="none" stroke="#636363" stroke-width="1.3" marker-end="url(#arr-ink)"/>
 <path d="M 700 634 L 700 728" fill="none" stroke="#E58343" stroke-width="1.3" marker-end="url(#arr-orange)"/>
-<path d="M 1220 634 L 1220 674 L 760 674 L 760 728" fill="none" stroke="#7E6BC4" stroke-width="1.4" marker-end="url(#arr-violet)"/>
+<path d="M 1220 634 L 1220 664 L 760 664 L 760 728" fill="none" stroke="#7E6BC4" stroke-width="1.4" marker-end="url(#arr-violet)"/>
 <path d="M 1340 634 L 1340 728" fill="none" stroke="#7E6BC4" stroke-width="1.3" stroke-dasharray="3,2" marker-start="url(#arr-violet)" marker-end="url(#arr-violet)"/>
-<path d="M 620 728 L 620 674 L 14 674 L 14 112 L 1009 112 L 1009 166" fill="none" stroke="#4A7FD4" stroke-width="1.6" marker-end="url(#arr-blue)"/>
+<path d="M 620 728 L 620 680 L 14 680 L 14 112 L 1009 112 L 1009 166" fill="none" stroke="#4A7FD4" stroke-width="1.6" marker-end="url(#arr-blue)"/>
 <rect x="330" y="103" width="440" height="18" rx="0" fill="#FFFFFF"/>
-<text x="550" y="115.5" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.9" font-weight="600" fill="#4A7FD4">Selected KV + FP32 RoPE + +log(m_r) → Recall[512] &amp; Denoise Mask</text>
+<text x="550" y="115.5" text-anchor="middle" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="8.9" font-weight="600" fill="#4A7FD4">Selected KV · FP32 RoPE · +log(m_r) → Recall[512] &amp; Denoise Mask</text>
 </svg>

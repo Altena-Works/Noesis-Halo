@@ -189,14 +189,14 @@ def build_svg(d: dict) -> str:
     ood_100_cnt = sum(1 for v in ood2.values() if abs(float(v) - 1.0) < 1e-6)
     ood_tot_cnt = len(ood2)
     ood_kpi_lbl = (
-        f"OOD 64K All {ood_tot_cnt} Metrics (v1 NL 0%)"
+        f"64K Audit All {ood_tot_cnt} Metrics (v1 NL 0%)"
         if ood_100_cnt == ood_tot_cnt
-        else f"OOD 64K R@512 / NL / Abst ({ood_100_cnt}/{ood_tot_cnt})"
+        else f"64K Recall / NL / Abstain ({ood_100_cnt}/{ood_tot_cnt})"
     )
     kpis = [
         ("100%", ood_kpi_lbl, BLUE),
-        (f"{sb2['turns_passed']} / {sb2['turns_total']}", "42K Multi-Turn G5-D (v1 5/6)", SAGE),
-        (f"{hold_m['TBCR_Base']['acc_bidir']*100:.1f}%", f"Blind Holdout32 ({hold_m['TBCR_Base']['acc_bidir']*100 - 87.5:+.1f}pt vs v1)", BLUE),
+        (f"{sb2['turns_passed']} / {sb2['turns_total']}", "42K 6-Turn Dialogue (v1 5/6)", SAGE),
+        (f"{hold_m['TBCR_Base']['acc_bidir']*100:.1f}%", f"LongMemEval Holdout ({hold_m['TBCR_Base']['acc_bidir']*100 - 87.5:+.1f}pt)", BLUE),
         ("61.9 MiB", "3B 1M GPU Fixed (595x · Δ0 B)", INK),
     ]
     kx0, kstep = 768, 192
@@ -217,7 +217,7 @@ def build_svg(d: dict) -> str:
         panel_frame(
             p1x, p1y, p1w, p1h,
             "01",
-            "Unseen OOD 64K Audit — Code / Pure NL / Adversarial Abstention (3B)",
+            "64K Long-Context Audit — Code / Natural Language / Abstention (3B)",
             "65,536 TOK · 3-WAY",
         )
     )
@@ -225,7 +225,7 @@ def build_svg(d: dict) -> str:
     # Legend
     ly1 = p1y + 56
     s.append(f'<rect x="{p1x + 16}" y="{ly1 - 9}" width="11" height="11" rx="0" fill="{BASE_FILL}" stroke="{BASE_STROKE}" stroke-width="1"/>')
-    s.append(f'<text x="{p1x + 33}" y="{ly1}" font-family="{FONT_SANS}" font-size="9.5" fill="{INK_SEC}">Baseline (Bounded K=0)</text>')
+    s.append(f'<text x="{p1x + 33}" y="{ly1}" font-family="{FONT_SANS}" font-size="9.5" fill="{INK_SEC}">Sliding Window (K=0)</text>')
     s.append(f'<rect x="{p1x + 186}" y="{ly1 - 9}" width="11" height="11" rx="0" fill="{V1_FILL}"/>')
     s.append(f'<text x="{p1x + 203}" y="{ly1}" font-family="{FONT_SANS}" font-size="9.5" fill="{INK}">Noesis-Halo v1</text>')
     s.append(f'<rect x="{p1x + 312}" y="{ly1 - 9}" width="11" height="11" rx="0" fill="{BLUE}"/>')
@@ -296,14 +296,14 @@ def build_svg(d: dict) -> str:
         panel_frame(
             p2x, p2y, p2w, p2h,
             "02",
-            "Long-Dialogue QA Multi-Suite Comparison (Qwen2.5-3B-Instruct)",
+            "Long-Dialogue QA Benchmarks (Qwen2.5-3B-Instruct)",
             "SYMMETRIC CHAT & RAW · K=512",
         )
     )
 
     ly2 = p2y + 56
     s.append(f'<rect x="{p2x + 16}" y="{ly2 - 9}" width="11" height="11" rx="0" fill="{BASE_FILL}" stroke="{BASE_STROKE}" stroke-width="1"/>')
-    s.append(f'<text x="{p2x + 33}" y="{ly2}" font-family="{FONT_SANS}" font-size="9.4" fill="{INK_SEC}">Baseline (K=0)</text>')
+    s.append(f'<text x="{p2x + 33}" y="{ly2}" font-family="{FONT_SANS}" font-size="9.4" fill="{INK_SEC}">Sliding Window</text>')
     s.append(f'<rect x="{p2x + 136}" y="{ly2 - 9}" width="11" height="11" rx="0" fill="{V1_FILL}"/>')
     s.append(f'<text x="{p2x + 153}" y="{ly2}" font-family="{FONT_SANS}" font-size="9.4" fill="{INK}">v1</text>')
     s.append(f'<rect x="{p2x + 186}" y="{ly2 - 9}" width="11" height="11" rx="0" fill="{BLUE}"/>')
@@ -339,7 +339,7 @@ def build_svg(d: dict) -> str:
     loco_tag = ">Full F1" if loco_best_f1 > loco_m["FullContext"]["f1"] else "Near F1"
     clusters = [
         (
-            "LME Dev32",
+            "LongMemEval (Dev)",
             "Chat Strict (n=32)",
             dev_m["Bounded_K0"]["acc_strict"] * 100,
             dev_v1_pct,
@@ -349,7 +349,7 @@ def build_svg(d: dict) -> str:
             "pass",
         ),
         (
-            "Blind Holdout32",
+            "LongMemEval (Hold)",
             "Chat (n=32)",
             hold_m["Bounded_K0"]["acc_bidir"] * 100,
             87.50,
@@ -359,7 +359,7 @@ def build_svg(d: dict) -> str:
             "pass",
         ),
         (
-            "Blind LoCoMo",
+            "LoCoMo",
             "Chat (50 QA)",
             loco_m["Bounded_K0"]["acc_bidir"] * 100,
             12.00,
@@ -369,8 +369,8 @@ def build_svg(d: dict) -> str:
             "info",
         ),
         (
-            "Raw Holdout32",
-            "Raw Compl. (n=32)",
+            "LongMemEval (Raw)",
+            "Completion (n=32)",
             raw_hold_k0,
             d["raw_lme_v1"]["lme_holdout_acc"] * 100,
             d["raw_lme_v2"]["lme_holdout_acc"] * 100,
@@ -441,47 +441,47 @@ def build_svg(d: dict) -> str:
     )
     s.append(
         f'<text x="{p2x + 16}" y="{p2y + p2h - 29}" font-family="{FONT_MONO}" font-size="8.5" fill="{INK}">'
-        f'Exceeds Full-KV: LoCoMo Gist v2 F1 {loco_m["TBCR_MechGist"]["f1"]:.4f} &gt; Full {loco_m["FullContext"]["f1"]:.4f} · '
-        f'LME-S v2 {best_lmes_v2["acc_strict"]*100:.0f}% (F1 {best_lmes_v2["f1"]:.4f}) &gt; Full {lmes_m["FullContext"]["acc_strict"]*100:.0f}% ({lmes_m["FullContext"]["f1"]:.4f})</text>'
+        f'Exceeds Full-KV: LoCoMo v2 F1 {loco_m["TBCR_MechGist"]["f1"]:.4f} &gt; Full {loco_m["FullContext"]["f1"]:.4f} · '
+        f'LongMemEval-S v2 {best_lmes_v2["acc_strict"]*100:.0f}% (F1 {best_lmes_v2["f1"]:.4f}) &gt; Full {lmes_m["FullContext"]["acc_strict"]*100:.0f}% ({lmes_m["FullContext"]["f1"]:.4f})</text>'
     )
     dev_cmp = "&gt;" if dev_m["TBCR_Base"]["acc_bidir"] > dev_m["FullContext"]["acc_bidir"] else "="
     s.append(
         f'<text x="{p2x + 16}" y="{p2y + p2h - 11}" font-family="{FONT_MONO}" font-size="8.4" fill="{INK_SEC}">'
-        f'Dev32 Bidir: v2 {dev_m["TBCR_Base"]["acc_bidir"]*100:.1f}% {dev_cmp} Full-KV {dev_m["FullContext"]["acc_bidir"]*100:.1f}% · LME False Abstention 0/64</text>'
+        f'LongMemEval Dev: v2 {dev_m["TBCR_Base"]["acc_bidir"]*100:.1f}% {dev_cmp} Full-KV {dev_m["FullContext"]["acc_bidir"]*100:.1f}% · False Abstention 0/64</text>'
     )
 
     # =========================================================================
-    # PANEL 03: G5-D CONTINUOUS DIALOGUE & G5-1 FORCED COARSENING PPL
+    # PANEL 03: CONTINUOUS DIALOGUE & FORCED COMPRESSION PPL
     # =========================================================================
     p3x, p3y, p3w, p3h = 32, 546, 740, 422
     s.extend(
         panel_frame(
             p3x, p3y, p3w, p3h,
             "03",
-            "Continuous Dialogue Durability (G5-D) & Forced Coarsening ΔPPL (G5-1)",
+            "Multi-Turn Dialogue Durability & WikiText-2 Compression ΔPPL",
             "ALL PASS · ORDER FIXED",
         )
     )
 
-    # Top: G5-D Suite B 6-Turn Matrix
+    # Top: 6-Turn Matrix
     s.append(
         f'<text x="{p3x + 16}" y="{p3y + 57}" font-family="{FONT_SANS}" font-weight="600" font-size="9.8" fill="{INK}">'
-        f'G5-D Suite B: 42.2K 6-Turn Persistent Dialogue (Native {sb2["final_native_kv_mib"]:.0f} MiB → GPU {sb2["gpu_mib"]:.1f} MiB / 23.9x)</text>'
+        f'42.2K 6-Turn Continuous Dialogue (Full-KV {sb2["final_native_kv_mib"]:.0f} MiB → GPU {sb2["gpu_mib"]:.1f} MiB / 23.9x)</text>'
     )
     turn_hdrs = ["T1 Code", "T2 Coref", "T3 Topic", "T4 Follow", "T5 Para", "T6 Abst"]
     tx_cols = [p3x + 168 + i * 78 for i in range(6)]
     tx_tot = p3x + 670
     hy3 = p3y + 76
-    s.append(f'<text x="{p3x + 16}" y="{hy3}" font-family="{FONT_MONO}" font-size="8.8" fill="{INK_SEC}">Mode</text>')
+    s.append(f'<text x="{p3x + 16}" y="{hy3}" font-family="{FONT_MONO}" font-size="8.8" fill="{INK_SEC}">Method</text>')
     for tx, th in zip(tx_cols, turn_hdrs):
         s.append(f'<text x="{tx}" y="{hy3}" text-anchor="middle" font-family="{FONT_SANS}" font-size="8.8" fill="{INK_SEC}">{esc(th)}</text>')
-    s.append(f'<text x="{tx_tot}" y="{hy3}" text-anchor="middle" font-family="{FONT_SANS}" font-size="8.8" fill="{INK_SEC}">Suite B</text>')
+    s.append(f'<text x="{tx_tot}" y="{hy3}" text-anchor="middle" font-family="{FONT_SANS}" font-size="8.8" fill="{INK_SEC}">Result</text>')
     s.append(f'<line x1="{p3x + 16}" y1="{hy3 + 6}" x2="{p3x + p3w - 16}" y2="{hy3 + 6}" stroke="{BORDER}" stroke-width="1"/>')
 
     mat_rows = [
-        ("Baseline (K=0)", [("OOW", "neutral")] * 6, "0 / 6", "neutral", False),
+        ("Sliding Window", [("OOW", "neutral")] * 6, "0 / 6", "neutral", False),
         ("Noesis-Halo v1", [("FAIL", "warn")] + [("PASS", "pass")] * 5, "5 / 6", "warn", False),
-        ("Noesis-Halo v2", [("PASS*", "info")] + [("PASS", "pass")] * 5, "6 / 6 PASS", "pass", True),
+        ("Noesis-Halo v2", [("PASS", "info")] + [("PASS", "pass")] * 5, "6 / 6 PASS", "pass", True),
     ]
     for ri, (rlbl, cells, tot_t, tot_tone, hero) in enumerate(mat_rows):
         ry = p3y + 101 + ri * 29
@@ -497,27 +497,27 @@ def build_svg(d: dict) -> str:
 
     s.append(
         f'<text x="{p3x + 16}" y="{p3y + 186}" font-family="{FONT_MONO}" font-size="8.5" fill="{INK}">'
-        f'G5-D Suite A (&gt;100 MiB Temporal n=16): Baseline K=0 {sa2["bounded_k0_acc"]*100:.2f}% · '
+        f'Long-Dialogue Temporal QA (&gt;100 MiB, n=16): Sliding Win {sa2["bounded_k0_acc"]*100:.2f}% · '
         f'v1 {g5d_1.get("suite_a_acc", 0.0625)*100:.2f}% → '
         f'<tspan font-weight="600" fill="{BLUE}">v2 {sa2["strict_o1_acc"]*100:.2f}% (2x · PASS)</tspan></text>'
     )
 
     s.append(f'<line x1="{p3x + 16}" y1="{p3y + 199}" x2="{p3x + p3w - 16}" y2="{p3y + 199}" stroke="{BORDER}" stroke-width="1"/>')
 
-    # Bottom: G5-1 Forced Tier-M Coarsening ΔPPL (lower is better)
+    # Bottom: Forced 4x Compression ΔPPL (lower is better)
     s.append(
         f'<text x="{p3x + 16}" y="{p3y + 219}" font-family="{FONT_SANS}" font-weight="600" font-size="9.8" fill="{INK}">'
-        f'G5-1 WikiText-2 Forced Coarsening ΔPPL (T=4096, N_R=32 · Lower is Better)</text>'
+        f'WikiText-2 Perplexity under Forced 4× Compression (T=4096 · Lower is Better)</text>'
     )
 
-    s.append(f'<rect x="{p3x + 474}" y="{p3y + 210}" width="10" height="10" rx="0" fill="{BASE_FILL}" stroke="{BASE_STROKE}" stroke-width="1"/>')
-    s.append(f'<text x="{p3x + 488}" y="{p3y + 218.5}" font-family="{FONT_SANS}" font-size="8.8" fill="{INK_SEC}">K=0</text>')
-    s.append(f'<rect x="{p3x + 524}" y="{p3y + 210}" width="10" height="10" rx="0" fill="{V1_FILL}"/>')
-    s.append(f'<text x="{p3x + 538}" y="{p3y + 218.5}" font-family="{FONT_SANS}" font-size="8.8" fill="{INK}">v1</text>')
-    s.append(f'<rect x="{p3x + 566}" y="{p3y + 210}" width="10" height="10" rx="0" fill="{BLUE}"/>')
-    s.append(f'<text x="{p3x + 580}" y="{p3y + 218.5}" font-family="{FONT_SANS}" font-weight="600" font-size="8.8" fill="{BLUE}">v2</text>')
-    s.append(f'<line x1="{p3x + 608}" y1="{p3y + 215}" x2="{p3x + 628}" y2="{p3y + 215}" stroke="{ORANGE}" stroke-width="1.6" stroke-dasharray="3,2"/>')
-    s.append(f'<text x="{p3x + 632}" y="{p3y + 218.5}" font-family="{FONT_SANS}" font-size="8.8" fill="{ORANGE}">Naive Avg</text>')
+    s.append(f'<rect x="{p3x + 458}" y="{p3y + 210}" width="10" height="10" rx="0" fill="{BASE_FILL}" stroke="{BASE_STROKE}" stroke-width="1"/>')
+    s.append(f'<text x="{p3x + 472}" y="{p3y + 218.5}" font-family="{FONT_SANS}" font-size="8.8" fill="{INK_SEC}">Win K=0</text>')
+    s.append(f'<rect x="{p3x + 528}" y="{p3y + 210}" width="10" height="10" rx="0" fill="{V1_FILL}"/>')
+    s.append(f'<text x="{p3x + 542}" y="{p3y + 218.5}" font-family="{FONT_SANS}" font-size="8.8" fill="{INK}">v1</text>')
+    s.append(f'<rect x="{p3x + 568}" y="{p3y + 210}" width="10" height="10" rx="0" fill="{BLUE}"/>')
+    s.append(f'<text x="{p3x + 582}" y="{p3y + 218.5}" font-family="{FONT_SANS}" font-weight="600" font-size="8.8" fill="{BLUE}">v2</text>')
+    s.append(f'<line x1="{p3x + 610}" y1="{p3y + 215}" x2="{p3x + 630}" y2="{p3y + 215}" stroke="{ORANGE}" stroke-width="1.6" stroke-dasharray="3,2"/>')
+    s.append(f'<text x="{p3x + 634}" y="{p3y + 218.5}" font-family="{FONT_SANS}" font-size="8.8" fill="{ORANGE}">Naive Avg</text>')
 
     px0 = p3x + 122
     px1 = p3x + 574
@@ -592,7 +592,7 @@ def build_svg(d: dict) -> str:
 
     s.append(
         f'<text x="{p3x + 16}" y="{p3y + p3h - 11}" font-family="{FONT_MONO}" font-size="8.4" fill="{INK_SEC}">'
-        f'Standard O1-Std (T=4096): 3B v1 {q3b_1["T4096_O1Std"]["rel_ppl_all_pct"]:+.3f}% → v2 {q3b_2["T4096_O1Std"]["rel_ppl_all_pct"]:+.3f}% (PASS) · '
+        f'Standard Mode (T=4096): 3B v1 {q3b_1["T4096_O1Std"]["rel_ppl_all_pct"]:+.3f}% → v2 {q3b_2["T4096_O1Std"]["rel_ppl_all_pct"]:+.3f}% (PASS) · '
         f'1.5B v1 {q15_1["T4096_O1Std"]["rel_ppl_all_pct"]:+.3f}% → v2 {q15_2["T4096_O1Std"]["rel_ppl_all_pct"]:+.3f}%</text>'
     )
 
@@ -696,9 +696,9 @@ def build_svg(d: dict) -> str:
         p_fc = sum(int(m["modes"]["FullContext"]["pos_hits"].split("/")[0]) + int(m["modes"]["FullContext"]["adv_no_leak"].split("/")[0]) for m in prog_models)
         p_tot = len(prog_models) * 8
         prog_row = (
-            "6+1 Dict 0.5B–4B (6x)",
+            "Multi-Model 16K (6×)",
             f"Full {p_fc}/{p_tot} ({p_fc/p_tot*100:.1f}%)",
-            "N/A (Single Tier-D)",
+            "N/A (Single Pool)",
             f"{p_v2}/{p_tot} ({p_v2/p_tot*100:.1f}%) · Abst 100%",
             ">FULL",
             "pass",
@@ -709,11 +709,11 @@ def build_svg(d: dict) -> str:
     ood_row_v2 = f"All {ood_tot_cnt} 100%" if ood_100_cnt == ood_tot_cnt else f"R@512 100% ({ood_100_cnt}/{ood_tot_cnt})"
     ood_row_badge = "ALL 100%" if ood_100_cnt == ood_tot_cnt else "R@512 100%"
     summary_rows = [
-        ("G5-0 1M Invariants", "O(T) / OOM", f"Δ0 B · {g50_1.get('oracle_lat_ratio', 0.471):.2f}x", f"Δ0 B · {oracle2['lat_ratio_1m_over_64k']:.2f}x", "PASS", "pass"),
-        ("OOD 64K Audit (11)", "K=0: 0%", "NL Abst 0% · Code 60%", ood_row_v2, ood_row_badge, "pass"),
-        ("G5-D Dialogue (42K)", "A 6.3% / B 0/6", "A 6.3% / B 5/6", "A 12.5% / B 6/6", "ALL PASS", "pass"),
-        ("Chat Holdout / LoCoMo", "K=0: 25% / 2%", "87.5% / 12.0%", f"{hold_v2_pct:.1f}% / {loco_v2_pct:.1f}%", f"+{hold_v2_pct-87.5:.1f} / +{loco_v2_pct-12.0:.0f}pt", "info"),
-        ("G5-1 3B 4K / 1.5B Str", "K=0 +3.45/+3.12%", "+0.050% / Inverted", "+0.045% / Order Fixed", "3B PASS", "pass"),
+        ("1M Memory Invariants", "O(T) / OOM", f"Δ0 B · {g50_1.get('oracle_lat_ratio', 0.471):.2f}x", f"Δ0 B · {oracle2['lat_ratio_1m_over_64k']:.2f}x", "PASS", "pass"),
+        ("64K Recall & Abstain", "Win K=0: 0%", "NL Abst 0% · Code 60%", ood_row_v2, ood_row_badge, "pass"),
+        ("42K Multi-Turn Dialog", "T 6.3% / 0/6", "T 6.3% / 5/6", "T 12.5% / 6/6", "ALL PASS", "pass"),
+        ("LongMemEval / LoCoMo", "K=0: 25% / 2%", "87.5% / 12.0%", f"{hold_v2_pct:.1f}% / {loco_v2_pct:.1f}%", f"+{hold_v2_pct-87.5:.1f} / +{loco_v2_pct-12.0:.0f}pt", "info"),
+        ("WikiText-2 PPL (3B/1.5B)", "K=0 +3.45/+3.12%", "+0.050% / Inverted", "+0.045% / Order Fixed", "3B PASS", "pass"),
         prog_row,
     ]
     for i, (m_lbl, b_t, v1_t, v2_t, st_t, st_tone) in enumerate(summary_rows):
@@ -735,7 +735,7 @@ def build_svg(d: dict) -> str:
     )
     s.append(
         f'<text x="{p4x + 16}" y="{p4y + p4h - 11}" font-family="{FONT_MONO}" font-size="8.3" fill="{INK_SEC}">'
-        f'6+1 Dict (0.5B–4B, 6 Models): v2 47/48 (97.9%) &gt; Full-KV 39/48 (81.2%) · {g53_foot}</text>'
+        f'Multi-Model 16K Stress (0.5B–4B, 6 Models): v2 47/48 (97.9%) &gt; Full-KV 39/48 (81.2%) · {g53_foot}</text>'
     )
 
     s.append("</svg>")

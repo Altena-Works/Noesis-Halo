@@ -111,7 +111,7 @@ def build_svg(m: dict) -> str:
     s.append(
         f'<text x="32" y="36" font-family="{FONT_MONO}" font-weight="400" font-size="9.8" '
         f'fill="{INK_SEC}" letter-spacing="0.7">'
-        f'MUSE-GLIMMER-1.5-30B-INT4 · STANDARD BASE VS. NOESIS-HALO v2 (O1-STD) · RTX 5070 Ti (16 GB)</text>'
+        f'MUSE-GLIMMER-1.5-30B-INT4 · STANDARD BASE VS. NOESIS-HALO v2 · RTX 5070 Ti (16 GB)</text>'
     )
     s.append(
         f'<text x="32" y="72" font-family="{FONT_TITLE}" font-weight="300" font-size="26" fill="{INK}">'
@@ -233,8 +233,8 @@ def build_svg(m: dict) -> str:
 
     s.append(
         f'<text x="{p1x + 18}" y="{p1y + p1h - 12}" font-family="{FONT_MONO}" font-size="8.8" fill="{INK_SEC}">'
-        f'Peak 16 GB VRAM: {peak_hybrid:.2f} GiB (Hybrid OOC, 34/52 GPU-staged) · '
-        f'OOC NeuralTopicGistEncoder: 8.21 MiB · Disk Spill: 0 B</text>'
+        f'Peak 16 GB VRAM: {peak_hybrid:.2f} GiB (Hybrid Offload, 34/52 GPU-staged) · '
+        f'Topic Gist Encoder: 8.21 MiB · Disk Spill: 0 B</text>'
     )
 
     # =========================================================================
@@ -253,15 +253,15 @@ def build_svg(m: dict) -> str:
     ly2 = p2y + 56
     leg2 = [
         (p2x + 16, INK, "0% = Standard Full-KV"),
-        (p2x + 168, SAGE, "Noesis-Halo v2 O1-Std (±0.10%)"),
-        (p2x + 382, BLUE, "v2 Forced Tier-M"),
-        (p2x + 516, ORANGE, "Standard Bounded K=0"),
+        (p2x + 168, SAGE, "Noesis-Halo v2 (±0.10%)"),
+        (p2x + 344, BLUE, "v2 Forced 4× Comp."),
+        (p2x + 494, ORANGE, "Sliding Window (K=0)"),
     ]
     for lx, col, txt in leg2:
         s.append(f'<rect x="{lx}" y="{ly2 - 8}" width="9" height="9" rx="0" fill="{col}"/>')
         s.append(f'<text x="{lx + 14}" y="{ly2}" font-family="{FONT_SANS}" font-size="9.4" fill="{INK_SEC}">{esc(txt)}</text>')
 
-    s.append(f'<text x="{p2x + 16}" y="{p2y + 78}" font-family="{FONT_MONO}" font-weight="600" font-size="9.4" fill="{INK}">(a) Standard Full-KV Parity (Noesis-Halo v2 O1-Std, K=512)</text>')
+    s.append(f'<text x="{p2x + 16}" y="{p2y + 78}" font-family="{FONT_MONO}" font-weight="600" font-size="9.4" fill="{INK}">(a) Standard Full-KV Parity (Noesis-Halo v2, K=512)</text>')
     s.append(f'<text x="{p2x + 610}" y="{p2y + 78}" text-anchor="end" font-family="{FONT_MONO}" font-size="8.8" fill="{INK_SEC}">PPL (Std → v2)</text>')
     s.append(f'<text x="{p2x + 682}" y="{p2y + 78}" text-anchor="end" font-family="{FONT_MONO}" font-size="8.8" fill="{INK_SEC}">Top-1</text>')
 
@@ -285,9 +285,9 @@ def build_svg(m: dict) -> str:
         s.append(f'<text x="{tx:.1f}" y="{ay1 + 12}" text-anchor="middle" font-family="{FONT_MONO}" font-size="8.4" fill="{col_t}">{lbl}</text>')
 
     rows_a = [
-        ("T=2048 · O1-Std (C=8)", p_2k_c8),
-        ("T=2048 · O1-Std (C=4)", p_2k_c4),
-        ("T=4096 · O1-Std (C=4)", p_4k),
+        ("T=2048 (Chunk=8)", p_2k_c8),
+        ("T=2048 (Chunk=4)", p_2k_c4),
+        ("T=4096 (Chunk=4)", p_4k),
     ]
     rh_a = (ay1 - ay0) / len(rows_a)
     for i, (lbl, row) in enumerate(rows_a):
@@ -307,7 +307,7 @@ def build_svg(m: dict) -> str:
 
     s.append(f'<line x1="{p2x + 16}" y1="{p2y + 210}" x2="{p2x + p2w - 16}" y2="{p2y + 210}" stroke="{BORDER}" stroke-width="1"/>')
 
-    s.append(f'<text x="{p2x + 16}" y="{p2y + 228}" font-family="{FONT_MONO}" font-weight="600" font-size="9.4" fill="{INK}">(b) Fixed-Window Eviction Stress (T=4096: Standard K=0 vs. Noesis-Halo v2)</text>')
+    s.append(f'<text x="{p2x + 16}" y="{p2y + 228}" font-family="{FONT_MONO}" font-weight="600" font-size="9.4" fill="{INK}">(b) Fixed-Window Eviction Stress (T=4096: Sliding Window vs. v2)</text>')
     s.append(f'<text x="{p2x + 610}" y="{p2y + 228}" text-anchor="end" font-family="{FONT_MONO}" font-size="8.8" fill="{INK_SEC}">KL Div</text>')
     s.append(f'<text x="{p2x + 682}" y="{p2y + 228}" text-anchor="end" font-family="{FONT_MONO}" font-size="8.8" fill="{INK_SEC}">Top-1</text>')
 
@@ -325,8 +325,8 @@ def build_svg(m: dict) -> str:
         s.append(f'<text x="{tx:.1f}" y="{by1 + 12}" text-anchor="middle" font-family="{FONT_MONO}" font-size="8.5" fill="{INK_SEC}">{f"+{tk:.0f}%" if tk > 0 else "0%"}</text>')
 
     rows_b = [
-        ("Standard Bounded (K=0)", p_k0, ORANGE),
-        ("Noesis-Halo v2 Tier-M (NR=32)", p_stress, BLUE),
+        ("Sliding Window (K=0)", p_k0, ORANGE),
+        ("Noesis-Halo v2 (4× Comp.)", p_stress, BLUE),
     ]
     rh_b = (by1 - by0) / len(rows_b)
     for i, (lbl, row, col) in enumerate(rows_b):
@@ -344,25 +344,25 @@ def build_svg(m: dict) -> str:
 
     s.append(
         f'<text x="{p2x + 16}" y="{p2y + p2h - 12}" font-family="{FONT_MONO}" font-size="8.8" fill="{INK_SEC}">'
-        f'Forced Tier-M Coarsening cuts ΔPPL error by -{err_red_pct:.0f}% vs. Standard Bounded K=0 (KL: {p_k0["kl_all"]:.5f} → {p_stress["kl_all"]:.5f})</text>'
+        f'Forced 4× Compression cuts ΔPPL error by -{err_red_pct:.0f}% vs. Sliding Window K=0 (KL: {p_k0["kl_all"]:.5f} → {p_stress["kl_all"]:.5f})</text>'
     )
 
     # =========================================================================
-    # PANEL 03: 64K ZERO-TEMPLATE STREAMING RECALL (STANDARD K=0 VS NOESIS-HALO v2)
+    # PANEL 03: 64K ZERO-TEMPLATE STREAMING RECALL (SLIDING WINDOW VS NOESIS-HALO v2)
     # =========================================================================
     p3x, p3y, p3w, p3h = 32, 478, 698, 326
     s.extend(
         panel_frame(
             p3x, p3y, p3w, p3h,
             "03",
-            "64K Zero-Template Streaming Recall (65,536 Tokens · NeuralGist ON)",
+            "64K Zero-Template Streaming Recall (65,536 Tokens · Topic Gist ON)",
             f"{stream_tps:.1f} TOK/S · 14/14 PASS",
         )
     )
 
     ly3 = p3y + 56
     s.append(f'<rect x="{p3x + 18}" y="{ly3 - 8}" width="9" height="9" rx="0" fill="{ORANGE}"/>')
-    s.append(f'<text x="{p3x + 32}" y="{ly3}" font-family="{FONT_SANS}" font-size="9.5" fill="{INK_SEC}">Standard Bounded (W=1024, K=0: evicted = 0%)</text>')
+    s.append(f'<text x="{p3x + 32}" y="{ly3}" font-family="{FONT_SANS}" font-size="9.5" fill="{INK_SEC}">Sliding Window (W=1024, K=0: evicted = 0%)</text>')
     s.append(f'<rect x="{p3x + 332}" y="{ly3 - 8}" width="9" height="9" rx="0" fill="{BLUE}"/>')
     s.append(f'<text x="{p3x + 346}" y="{ly3}" font-family="{FONT_SANS}" font-size="9.5" fill="{BLUE}">Noesis-Halo v2 ({nh_gpu_mib:.1f}M GPU, {nh_host_mib:.1f}M Host)</text>')
 
@@ -375,10 +375,10 @@ def build_svg(m: dict) -> str:
         s.append(f'<text x="{tx:.1f}" y="{ry1 + 13}" text-anchor="middle" font-family="{FONT_MONO}" font-size="8.6" fill="{INK_SEC}">{tk}%</text>')
 
     probes = [
-        ("S-NIAH (2%–92% depth)", "5 / 5", 100.0, "All 5 vault codes exact"),
-        ("Multi-Needle (3 concurrent)", "3 / 3", 100.0, "3/3 beacons recovered"),
-        ("Active Revision (update)", "1 / 1", 100.0, "0 stale leak"),
-        ("Paraphrased Semantic QA", "1 / 1", 100.0, "Cerulite-9 exact"),
+        ("Needle-in-a-Haystack (2%–92%)", "5 / 5", 100.0, "All 5 target codes exact"),
+        ("Multi-Needle Recall (3 targets)", "3 / 3", 100.0, "3/3 targets recovered"),
+        ("Fact Update / Revision", "1 / 1", 100.0, "0 stale leak"),
+        ("Paraphrased Semantic QA", "1 / 1", 100.0, "Exact semantic entity match"),
         ("Adversarial Abstention", "4 / 4", 100.0, "0 wrong-entity leaks"),
     ]
     rh3 = (ry1 - ry0) / len(probes)
@@ -410,8 +410,8 @@ def build_svg(m: dict) -> str:
         panel_frame(
             p4x, p4y, p4w, p4h,
             "04",
-            "Hard Invariants, 0-Bit Backbone & OOC Gist Audit (v2)",
-            "G5-3 VERIFIED · ALL PASS",
+            "Hard Invariants, 0-Bit Backbone & Topic Gist Audit (v2)",
+            "30B VERIFIED · ALL PASS",
         )
     )
 
@@ -434,7 +434,7 @@ def build_svg(m: dict) -> str:
         ("Live Memory Growth (4K → 64K stream)", "GPU 0 B · Host 0 B · Disk 0 B", "PASS", "pass"),
         ("Attention Softcap (+log m_r post-cap mask)", f"softcap = 20.0 · max_m = {inv['live_log_mult_max_m']} · finite", "PASS", "pass"),
         ("Revoked Memory & Foil Abstention", "0% leak · foil_abstained = true", "PASS", "pass"),
-        ("OOC NeuralTopicGistEncoder (8.21 MiB)", f"Wiki {wiki_r1_raw:.1f}→{wiki_r1_new:.1f}% · OF {of_r1_raw:.1f}→{of_r1_new:.1f}%", "PASS", "pass"),
+        ("Topic Gist Encoder (8.21 MiB)", f"Wiki {wiki_r1_raw:.1f}→{wiki_r1_new:.1f}% · Text {of_r1_raw:.1f}→{of_r1_new:.1f}%", "PASS", "pass"),
     ]
     r4_y0 = hy4 + 27
     r4_step = 32.5
@@ -451,7 +451,7 @@ def build_svg(m: dict) -> str:
     # =========================================================================
     s.append(
         f'<text x="32" y="{H - 12}" font-family="{FONT_MONO}" font-size="8.6" fill="{INK_MUTED}">'
-        f'Source: gate5_3_muse_glimmer_30b.json (Noesis-Halo v2 G5-3 ALL PASS on single RTX 5070 Ti 16 GB; 0-bit backbone SHA-256 verified).</text>'
+        f'Measured on single RTX 5070 Ti 16 GB · Noesis-Halo v2 30B verification ALL PASS · Backbone weights 0-bit unchanged (SHA-256 verified).</text>'
     )
     s.append("</svg>")
     return "\n".join(s)

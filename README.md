@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <strong>Strict Total-O(1) KV-Cache &amp; Hierarchical Memory Retrofit for Frozen Pretrained LLMs (<code>O1-Std</code> / <code>TBCR_Base</code>)</strong>
+  <strong>Strict Total-O(1) KV-Cache &amp; Hierarchical Memory Retrofit for Frozen Pretrained LLMs</strong>
 </p>
 
 <p align="center">
@@ -356,7 +356,7 @@ Noesis-Halo/
 
 ## 9. 検証結果サマリー（通常 LLM / v1 / v2 比較）
 
-以下はすべて単一の 16 GB GPU（RTX 5070 Ti）上で計測した、**Noesis-Halo v2（`O1-Std` / `TBCR_Base` + 6+1 Typed Dict + `EpisodeGist`、単一ロック設定 `W=1024, S=4, K=512`・棄権常時 ON）** と **通常 LLM（`Full-KV` O(T) / `Bounded K=0`）および v1** の直接比較結果です。
+以下はすべて単一の 16 GB GPU（RTX 5070 Ti）上で計測した、**Noesis-Halo v2**（単一ロック設定 `W=1024, S=4, K=512`・棄権ゲート常時 ON）と **通常 LLM（`Full-KV` O(T) / `Sliding Window K=0`）および v1** の直接比較結果です。
 
 ![Noesis-Halo Baseline / v1 / v2 Comprehensive Comparison](docs/assets/comparison_baseline_v1_v2.png)
 
@@ -364,22 +364,22 @@ Noesis-Halo/
 
 ![Muse-Glimmer-1.5-30B-INT4 Standard vs. Noesis-Halo v2 Benchmark](docs/assets/benchmark_muse_glimmer_30b_comparison.png)
 
-### 確定済み検証ゲート（Noesis-Halo v2: G5-0 / G5-1 / G5-3 / OOD-64K / G5-D / Chat-Lane / 6+1 段階スケーリング）
+### 確定済み検証結果（Noesis-Halo v2）
 
-| 検証ゲート | 判定 | 主な実測値（v2 vs v1 / Baseline） |
+| 検証項目 | 判定 | 主な実測値（v2 vs v1 / Baseline） |
 | :--- | :---: | :--- |
-| **G5-0: 厳密 Total-O(1) & 数理不変条件** | **ALL PASS** | `4K → 1M` GPU/Host/Disk 増分 **`0 B`**、64K→1M RSS 差 **`+0.65 MiB`**、遅延比 `1M/64K = 1.040×` (`1M/512K = 1.111×`)、$`+\log m_r`$ SDPA 誤差 `1.43e-6`（Softcap `1.55e-6`）、`C=1/16/32` ビット一致、RoPE 位相整合 `1.000 vs 0.845`、短文・ゼロ先読み・バックボーン `0-bit` 不変、Revoked 漏洩 `0%` |
-| **G5-1: WikiText-2 PPL & 強制 Tier-M 粗視化** | **3B PASS / 順序逆転解消** | `Qwen2.5-3B`（GPU `61.9M`/Host `704.2M`）: `T=2048` **`-0.081%`**, `T=4096` **`+0.045%`** (`v1 +0.050%`), 強制 Tier-M **`+0.611%`** `< Naive +0.636%` << `K=0 +3.449%`（誤差 `-82.3%`）。`Qwen2.5-1.5B`（GPU `48.0M`/Host `548.0M`）: `T=2048` **`-0.013%`**, `T=4096` `+0.113%` (`late +0.053%`), 強制 Tier-M **`+0.450%`** `< Naive +0.460%` << `K=0 +3.117%`（誤差 `-85.6%`・v1 の `Ours > Naive` 逆転を解消） |
-| **未見 OOD 64K 監査（`Qwen2.5-3B-Instruct`）** | **10/11 100%** | `Recall@512` **`100%`**, `NL 散文 64K 想起` **`100%`** (`v1 80%`), `NL 暗黙リビジョン` **`100%`** (`v1 50%`, 旧値漏洩 `0%`), **`NL 敵対棄権ゲート 100%`** (`v1 0%`, `+100pt`), `NL 敵対非漏洩 100%` (`v1 0%`), `Code 敵対棄権 100%`, `Code 64K Gen 80%` (`v1 60%`) |
-| **6+1 汎用辞書 0.5B→4B 6 モデル段階スケーリング** | **47/48 (97.9%) > Full** | `Qwen2.5-0.5B / Qwen3.5-0.8B / Qwen2.5-1.5B / LFM3-1.7B / Qwen2.5-3B-Inst / Qwen3.5-4B` の 16K 複合対話＋100頁エラー洪水下: **v2 `47/48 (97.9%)`**（5/6 モデルで `100%` 達成、敵対ゲート棄権 **`12/12 = 100%`**）に対し `FullContext O(T)` は `39/48 (81.2%)`（敵対漏洩 `9/12`）、`K=0` は正例 `16.7%` |
-| **G5-D: `>100 MiB` 連続対話耐久（`Qwen2.5-3B-Instruct`）** | **ALL PASS** | **Suite B（42.2K 連続 6 ターン対話）**: Native KV `1,482.8 MiB` を GPU **`61.9 MiB`（`23.9×` 圧縮, `Δ=0 B`）** で **`6/6 PASS`**（`v1 5/6` から T1 過棄権解消）。**Suite A（`>100 MiB` 時系列 `n=16`）**: **`12.50%`**（`v1 6.25%` / `K=0 6.25%` の **2×**, 誤棄権 `0`） |
-| **対称 Chat-Lane マルチスイート（`Qwen2.5-3B-Instruct`）** | **全面改善** | **Dev32**: `81.25%` Bidir / `78.12%` Strict（`> Full 78.12% / 75.00%`）；**Blind Holdout32**: **`90.62%` (`29/32`)**（`v1 87.5%` から `+3.1pt`, `K=0 25.0%`）；**LME-S Haystack**: `TBCR_NeuralGist` **`50.0%` (`F1 0.4268`)**（`> Full 16.67% / F1 0.2209`）；**Blind LoCoMo**: **`18.0%`**（`v1 12.0%` から `+6.0pt`, `TBCR_MechGist F1 0.2476 > Full 0.2256`）。全 LME 誤棄権 `0/64` |
-| **G5-3: `Muse-Glimmer-1.5-30B-INT4` v2 全検証** | **ALL PASS** | 全不変条件 PASS（`0-bit` 短文・ゼロ先読み・3 INT4 シャード SHA-256 一致、ピーク VRAM `12.53 GiB`、GPU/Host 増分 `0 B`）。PPL: `T=2048` **`-0.011%`**（`C=8`）/ **`+0.003%`**（`C=4`）, `T=4096` **`+0.028%`**（`Top-1 98.71%`）, 強制 Tier-M **`+0.483%`** vs `K=0 +2.332%`（誤差 `-79%`）。**64K 精密想起 (`NeuralGist=True`, `8.21 MiB` OOC 統合済) 全項目 `14/14 PASS`**（`213.7 tok/s`, GPU `101.2M` / Host `301.5M`, `Δ=0 B`） |
+| **1M メモリ・数理不変条件** | **ALL PASS** | `4K → 1M` GPU/Host/Disk 増分 **`0 B`**、64K→1M RSS 差 **`+0.65 MiB`**、遅延比 `1M/64K = 1.040×` (`1M/512K = 1.111×`)、$`+\log m_r`$ Attention 誤差 `1.43e-6`（Softcap `1.55e-6`）、`C=1/16/32` ビット一致、RoPE 位相整合 `1.000 vs 0.845`、短文・ゼロ先読み・バックボーン `0-bit` 不変、Revoked 漏洩 `0%` |
+| **WikiText-2 PPL & 強制 4× 圧縮耐性** | **3B PASS / 順序逆転解消** | `Qwen2.5-3B`（GPU `61.9M`/Host `704.2M`）: `T=2048` **`-0.081%`**, `T=4096` **`+0.045%`** (`v1 +0.050%`), 強制 4× 圧縮 **`+0.611%`** `< Naive +0.636%` << `Sliding Window +3.449%`（誤差 `-82.3%`）。`Qwen2.5-1.5B`（GPU `48.0M`/Host `548.0M`）: `T=2048` **`-0.013%`**, `T=4096` `+0.113%` (`late +0.053%`), 強制 4× 圧縮 **`+0.450%`** `< Naive +0.460%` << `Sliding Window +3.117%`（誤差 `-85.6%`・v1 の逆転を解消） |
+| **64K 長文想起 & 敵対的棄権（`Qwen2.5-3B-Instruct`）** | **10/11 100%** | `Recall@512` **`100%`**, `自然文 64K 想起` **`100%`** (`v1 80%`), `自然文暗黙リビジョン` **`100%`** (`v1 50%`, 旧値漏洩 `0%`), **`自然文敵対棄権ゲート 100%`** (`v1 0%`, `+100pt`), `自然文敵対非漏洩 100%` (`v1 0%`), `コード敵対棄権 100%`, `コード 64K Gen 80%` (`v1 60%`) |
+| **0.5B→4B 6 モデル段階スケーリング（16K + 100 頁洪水）** | **47/48 (97.9%) > Full-KV** | `Qwen2.5-0.5B / Qwen3.5-0.8B / Qwen2.5-1.5B / LFM3-1.7B / Qwen2.5-3B-Instruct / Qwen3.5-4B`: **v2 `47/48 (97.9%)`**（5/6 モデルで `100%` 達成、敵対ゲート棄権 **`12/12 = 100%`**）に対し `Full-KV O(T)` は `39/48 (81.2%)`（敵対漏洩 `9/12`）、`Sliding Window` は正例 `16.7%` |
+| **42.2K 連続 6 ターン対話 & 時系列 QA（`Qwen2.5-3B-Instruct`）** | **ALL PASS** | **42.2K 連続 6 ターン対話**: Full-KV `1,482.8 MiB` を GPU **`61.9 MiB`（`23.9×` 圧縮, `Δ=0 B`）** で **`6/6 PASS`**（`v1 5/6` から T1 過棄権解消）。**長文時系列 QA（`>100 MiB, n=16`）**: **`12.50%`**（`v1 6.25%` / `Sliding Window 6.25%` の **2×**, 誤棄権 `0`） |
+| **長文対話 QA ベンチマーク（`Qwen2.5-3B-Instruct`）** | **全面改善** | **LongMemEval (Dev)**: `81.25%` Bidir / `78.12%` Strict（`> Full-KV 78.12% / 75.00%`）；**LongMemEval (Holdout)**: **`90.62%` (`29/32`)**（`v1 87.5%` から `+3.1pt`, `Sliding Window 25.0%`）；**LongMemEval-S**: **`50.0%` (`F1 0.4268`)**（`> Full-KV 16.67% / F1 0.2209`）；**LoCoMo**: **`18.0%`**（`v1 12.0%` から `+6.0pt`, `F1 0.2476 > Full-KV 0.2256`）。全 LongMemEval 誤棄権 `0/64` |
+| **`Muse-Glimmer-1.5-30B-INT4` v2 全検証** | **ALL PASS** | 全不変条件 PASS（`0-bit` 短文・ゼロ先読み・3 INT4 シャード SHA-256 一致、ピーク VRAM `12.53 GiB`、GPU/Host 増分 `0 B`）。WikiText-2 PPL: `T=2048` **`-0.011%`**（`Chunk=8`）/ **`+0.003%`**（`Chunk=4`）, `T=4096` **`+0.028%`**（`Top-1 98.71%`）, 強制 4× 圧縮 **`+0.483%`** vs `Sliding Window +2.332%`（誤差 `-79%`）。**64K 精密想起（Topic Gist ON, `8.21 MiB` 統合済）全項目 `14/14 PASS`**（`213.7 tok/s`, GPU `101.2M` / Host `301.5M`, `Δ=0 B`） |
 | **CPU 単体テスト & C++17 一致** | **15/15 PASS** | `scripts/test_tbcr_unit.py` 全 15 スイート PASS（6+1 Soft Floor・反事実スワップ・非重複粗視化含む）。C++17 SafeTensors 読込 `1.07 / 1.36 ms`、Py↔C++ 誤差 `3.28e-7 / 3.13e-7` |
 
 ### 残る既知の境界領域（Open Boundaries）
-- **多セッション集計・時系列推論（Blind LoCoMo `18.0%` vs `Full-KV 24.0%`, `G5-D Suite A 12.5%`）**: v1 から大きく改善し LoCoMo F1 (`0.2476`) では Full-KV (`0.2256`) を上回りましたが、複数セッションに跨がる厳密一致集計には依然余地があります。
-- **`Qwen2.5-1.5B` `T=4096` PPL（`+0.113%`, `late +0.053%`）および `OOD Code 64K Gen`（`80%`, `Recall@512 = 100%`）**: 検索段階は 100% 到達しており、3B モデルの長文生成耐性に起因する軽微なギャップのみが残っています。
+- **多セッション集計・時系列推論（LoCoMo `18.0%` vs `Full-KV 24.0%`, 長文時系列 QA `12.5%`）**: v1 から大きく改善し LoCoMo F1 (`0.2476`) では Full-KV (`0.2256`) を上回りましたが、複数セッションに跨がる厳密一致集計には依然余地があります。
+- **`Qwen2.5-1.5B` `T=4096` PPL（`+0.113%`, `late +0.053%`）および `64K コード生成`（`80%`, `Recall@512 = 100%`）**: 検索段階は 100% 到達しており、3B モデルの長文生成耐性に起因する軽微なギャップのみが残っています。
 
 ---
 
