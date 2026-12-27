@@ -257,8 +257,6 @@ g++ -std=c++17 -O2 -Wall -Wextra -Werror \
 
 ## 7. クイックスタート & CLI
 
-![One-Command Strict O(1) Retrofit (Animated)](docs/assets/anim_07_one_command.svg)
-
 ### インストール
 ```bash
 git clone https://github.com/Altena-Works/Noesis-Halo.git
@@ -370,7 +368,7 @@ Noesis-Halo/
     ├── verify_gate5_3_muse_glimmer_30b.py # 30B INT4 実重み検証 & OOC Gist 統合
     ├── verify_llm_jp_42_8b_thinking_v2.py # 8B Thinking モデル (Harmony ThinkingGuard) 検証
     ├── plot_summary_overview_v2.py      # 主要結果 1 枚サマリー図生成 (EN)
-    ├── build_readme_animated_svgs.py    # 8 場面の GitHub 対応 Animated SVG 生成
+    ├── build_readme_animated_svgs.py    # 6 場面の GitHub 対応技術 Animated SVG 生成
     ├── plot_architecture_v2.py          # 純粋アーキテクチャ図生成 (EN)
     ├── plot_muse_glimmer_30b_benchmark.py # 30B INT4 v2 ベンチマーク比較図生成 (EN)
     ├── plot_v2_vs_v1_baseline.py        # Baseline / v1 / v2 総合比較図生成 (EN)
@@ -382,8 +380,6 @@ Noesis-Halo/
 ## 9. 検証結果サマリー（通常 LLM / v1 / v2 比較）
 
 以下はすべて単一の 16 GB GPU（RTX 5070 Ti）上で計測した、**Noesis-Halo v2**（単一ロック設定 `W=1024, S=4, K=512`・棄権ゲート常時 ON）と **通常 LLM（`Full-KV` O(T) / `Sliding Window K=0`）および v1** の直接比較結果です。
-
-![WikiText-2 Perplexity Preserved (Animated)](docs/assets/anim_08_ppl_intact.svg)
 
 ![Noesis-Halo Baseline / v1 / v2 Comprehensive Comparison](docs/assets/comparison_baseline_v1_v2.png)
 

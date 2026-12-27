@@ -16,8 +16,7 @@
 </style>
 <rect x="0.5" y="0.5" width="1279" height="559" rx="0" fill="#FFFFFF" stroke="#DCDCDC" stroke-width="1"/>
 <line x1="0" y1="50" x2="1280" y2="50" stroke="#DCDCDC" stroke-width="1"/>
-<text x="28" y="31" font-family="'Cascadia Mono', 'Consolas', 'Courier New', monospace" font-weight="600" font-size="13" fill="#4A7FD4">04</text>
-<text x="60" y="32" font-family="'Segoe UI Light', 'Helvetica Neue', 'Arial', sans-serif" font-weight="300" font-size="19" fill="#1A1A1A">Tier-D Verbatim Bypass &amp; 6+1 Soft Floor</text>
+<text x="28" y="32" font-family="'Segoe UI Light', 'Helvetica Neue', 'Arial', sans-serif" font-weight="300" font-size="19.5" fill="#1A1A1A">Tier-D Verbatim Bypass &amp; 6+1 Soft Floor</text>
 <text x="1252" y="31" text-anchor="end" font-family="'Cascadia Mono', 'Consolas', 'Courier New', monospace" font-size="11.5" fill="#636363" letter-spacing="1.2">TIER-2 · ANTI-STARVATION</text>
 
 <rect x="110" y="256" width="38" height="60" rx="0" fill="#EBEBEB" stroke="#B8B8B8" stroke-width="1.8"/><rect x="160" y="256" width="38" height="60" rx="0" fill="#EBEBEB" stroke="#B8B8B8" stroke-width="1.8"/><rect x="210" y="256" width="38" height="60" rx="0" fill="#4A7FD4" stroke="#4A7FD4" stroke-width="1.8"/><rect x="260" y="256" width="38" height="60" rx="0" fill="#EBEBEB" stroke="#B8B8B8" stroke-width="1.8"/><rect x="310" y="256" width="38" height="60" rx="0" fill="#EBEBEB" stroke="#B8B8B8" stroke-width="1.8"/>

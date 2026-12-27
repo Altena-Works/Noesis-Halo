@@ -1,13 +1,12 @@
 #!/usr/bin/env python3
-"""Generate 8 self-contained GitHub-compatible Animated SVGs for Noesis-Halo README.
+"""Generate 6 self-contained GitHub-compatible Animated SVGs for Noesis-Halo README.
 
-Adapted directly from the 12-scene launch video visual grammar
-(`video/noesis-halo/remotion/src/scenes/Scene*.tsx`):
+Design rules:
   - White-base monochrome architectural craft (#FFFFFF, #1A1A1A, sharp rx="0")
     + surgical low-saturation accents (#4A7FD4, #4C9675, #E58343, #7E6BC4).
   - Pure SVG SMIL (<animate>, <animateTransform>) + CSS @keyframes (zero <script>,
     works natively inside GitHub README <img> tags and respects prefers-reduced-motion).
-  - Compact 1280x560 widescreen frame tailored for inline README section walkthroughs.
+  - No logo, no numbered header badges (01..07 omitted), light-weight display titles.
   - All structural chrome starts visible at t=0 so static/reduced-motion snapshots read cleanly.
 """
 
@@ -38,12 +37,6 @@ INK = "#1A1A1A"
 INK_SEC = "#636363"
 INK_MUTED = "#8C8C8C"
 
-TERM_BG = "#141619"
-TERM_BAR = "#1D2026"
-TERM_BORDER = "#2F343D"
-TERM_INK = "#ECEEF2"
-TERM_DIM = "#8E96A4"
-
 BLUE = "#4A7FD4"
 BLUE_BG = "#EDF3FB"
 SAGE = "#4C9675"
@@ -64,7 +57,6 @@ def esc(s: object) -> str:
 
 def svg_shell(
     pid: str,
-    num: str,
     title: str,
     tag: str,
     dur: float,
@@ -91,8 +83,7 @@ def svg_shell(
 </style>
 <rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="0" fill="{BG}" stroke="{BORDER}" stroke-width="1"/>
 <line x1="0" y1="50" x2="{W}" y2="50" stroke="{BORDER}" stroke-width="1"/>
-<text x="28" y="31" font-family="{FONT_MONO}" font-weight="600" font-size="13" fill="{accent}">{esc(num)}</text>
-<text x="60" y="32" font-family="{FONT_DISPLAY}" font-weight="300" font-size="19" fill="{INK}">{esc(title)}</text>
+<text x="28" y="32" font-family="{FONT_DISPLAY}" font-weight="300" font-size="19.5" fill="{INK}">{esc(title)}</text>
 <text x="{W - 28}" y="31" text-anchor="end" font-family="{FONT_MONO}" font-size="11.5" fill="{INK_SEC}" letter-spacing="1.2">{esc(tag)}</text>
 {body}
 <rect x="0" y="{H - 3}" width="{W}" height="3" rx="0" fill="{SURFACE_ALT}"/>
@@ -104,186 +95,401 @@ def svg_shell(
 
 
 # ---------------------------------------------------------------------------
-# 01. Zero-Bit Frozen Backbone Lock (Scene05ZeroBitLock)
+# Zero-Bit Frozen Backbone Lock
 # ---------------------------------------------------------------------------
 
 def build_anim_01_zero_bit_lock() -> str:
     dur = 7.0
-    cols, rows = 26, 13
-    cell, gap = 20, 5
-    grid_w = cols * cell + (cols - 1) * gap  # 645
-    grid_h = rows * cell + (rows - 1) * gap  # 320
-    pad = 18
-    vault_w = grid_w + pad * 2  # 681
-    vault_h = grid_h + pad * 2  # 356
-    vx, vy = 152, 86
+    vx, vy, vw, vh = 44, 96, 628, 336
 
-    rx_final = vx + vault_w + 68  # 901
-    rail_w = cell + pad * 2  # 56
-    rail_cells = 5
-    rail_h = rail_cells * cell + (rail_cells - 1) * gap + pad * 2  # 156
-    ry = vy + (vault_h - rail_h) / 2  # 186
+    bands = [
+        ("EMBED", "Token Embedding Table", 112, 34, False),
+        ("L0..L11", "Attention (Q/K/V/O) · MLP (Gate/Up/Down)", 156, 36, False),
+        ("L12..L23", "Attention (Q/K/V/O) · MLP (Gate/Up/Down)", 198, 36, False),
+        ("L24 (70%)", "Hidden State Tap · Read-Only Forward Hook", 240, 38, True),
+        ("L25..L35", "Attention (Q/K/V/O) · MLP (Gate/Up/Down)", 284, 36, False),
+        ("LM HEAD", "Final RMSNorm · Output Projection", 328, 34, False),
+    ]
 
-    cells_svg = []
-    for r in range(rows):
-        for c in range(cols):
-            cx_i = vx + pad + c * (cell + gap)
-            cy_i = vy + pad + r * (cell + gap)
-            # Subtle shimmer as SHA-256 verification sweep passes column c
-            t_hit = 0.28 + (c / max(cols - 1, 1)) * 0.34
-            t_pre = max(0.0, t_hit - 0.03)
-            t_post = min(0.99, t_hit + 0.06)
-            cells_svg.append(
-                f'<rect x="{cx_i}" y="{cy_i}" width="{cell}" height="{cell}" rx="0" fill="{INK}">'
-                f'<animate attributeName="fill" values="{INK};{INK};{SAGE};{INK};{INK}" '
+    band_svg = []
+    scan_x0 = vx + vw - 118
+    for lbl, desc, by, bh, is_tap in bands:
+        stroke = BLUE if is_tap else BORDER
+        fill = BLUE_BG if is_tap else BG
+        lbl_col = BLUE if is_tap else INK
+        band_svg.append(
+            f'<rect x="{vx + 16}" y="{by}" width="{vw - 32}" height="{bh}" rx="0" fill="{fill}" stroke="{stroke}" stroke-width="1.2"/>'
+        )
+        band_svg.append(
+            f'<text x="{vx + 28}" y="{by + bh / 2 + 4:.1f}" font-family="{FONT_MONO}" font-weight="600" font-size="11" fill="{lbl_col}">{esc(lbl)}</text>'
+        )
+        band_svg.append(
+            f'<text x="{vx + 124}" y="{by + bh / 2 + 4:.1f}" font-family="{FONT_SANS}" font-size="11.5" fill="{INK_SEC}">{esc(desc)}</text>'
+        )
+        for ci in range(12):
+            tx = vx + vw - 184 + ci * 13
+            ty = by + 9
+            th = bh - 18
+            base_col = SAGE if ci in (4, 5) else BORDER_MID
+            t_hit = (0.10 + (ci / 11.0) * 0.65) % 1.0
+            t_pre = max(0.01, t_hit - 0.04)
+            t_post = min(0.98, t_hit + 0.08)
+            band_svg.append(
+                f'<rect x="{tx}" y="{ty}" width="9" height="{th}" rx="0" fill="{base_col}">'
+                f'<animate attributeName="fill" values="{BORDER_MID};{BORDER_MID};{SAGE};{BORDER_MID};{BORDER_MID}" '
                 f'keyTimes="0;{t_pre:.3f};{t_hit:.3f};{t_post:.3f};1" dur="{dur:.1f}s" repeatCount="indefinite"/>'
                 f"</rect>"
             )
 
-    # +5 External Gist Rail cells
-    rail_rects = []
-    for k in range(rail_cells):
-        ky = ry + pad + k * (cell + gap)
-        rail_rects.append(
-            f'<rect x="{rx_final + pad}" y="{ky:.1f}" width="{cell}" height="{cell}" rx="0" fill="{BLUE}"/>'
-        )
-
-    # Magnetic dock connectors
-    conns = []
-    for sq_idx in (1, 3):
-        yc = ry + pad + sq_idx * (cell + gap) + cell / 2
-        conns.append(
-            f'<line x1="{rx_final}" y1="{yc:.1f}" x2="{vx + vault_w + 8}" y2="{yc:.1f}" '
-            f'stroke="{BLUE}" stroke-width="2.2" marker-end="url(#a01-arr-blue)">'
-            f'<animate attributeName="opacity" values="0.25;0.25;1;1;0.25" keyTimes="0;0.14;0.24;0.92;1" dur="{dur:.1f}s" repeatCount="indefinite"/>'
-            f"</line>"
-        )
-
-    extra_defs = f'<clipPath id="a01-vault-clip"><rect x="{vx + 2}" y="{vy + 2}" width="{vault_w - 4}" height="{vault_h - 4}"/></clipPath>'
-
-    body = f"""
-<rect x="{vx}" y="{vy}" width="{vault_w}" height="{vault_h}" rx="0" fill="{SURFACE}" stroke="{INK}" stroke-width="2.5"/>
-{''.join(cells_svg)}
-<g clip-path="url(#a01-vault-clip)">
-  <rect x="{vx - 50}" y="{vy}" width="46" height="{vault_h}" fill="{SAGE}" opacity="0.20">
-    <animate attributeName="x" values="{vx - 50};{vx - 50};{vx + vault_w + 10};{vx + vault_w + 10}" keyTimes="0;0.26;0.64;1" dur="{dur:.1f}s" repeatCount="indefinite"/>
-  </rect>
-  <line x1="{vx - 27}" y1="{vy}" x2="{vx - 27}" y2="{vy + vault_h}" stroke="{SAGE}" stroke-width="2.2" opacity="0.75">
-    <animate attributeName="x1" values="{vx - 27};{vx - 27};{vx + vault_w + 33};{vx + vault_w + 33}" keyTimes="0;0.26;0.64;1" dur="{dur:.1f}s" repeatCount="indefinite"/>
-    <animate attributeName="x2" values="{vx - 27};{vx - 27};{vx + vault_w + 33};{vx + vault_w + 33}" keyTimes="0;0.26;0.64;1" dur="{dur:.1f}s" repeatCount="indefinite"/>
-  </line>
-</g>
-{''.join(conns)}
-<g>
-  <animateTransform attributeName="transform" type="translate" values="64 0;0 0;0 0;64 0" keyTimes="0;0.18;0.90;1" dur="{dur:.1f}s" repeatCount="indefinite"/>
-  <rect x="{rx_final}" y="{ry:.1f}" width="{rail_w}" height="{rail_h:.1f}" rx="0" fill="{BLUE_BG}" stroke="{BLUE}" stroke-width="2.2"/>
-  {''.join(rail_rects)}
-  <text x="{rx_final + rail_w / 2:.1f}" y="{ry + rail_h + 30:.1f}" text-anchor="middle" font-family="{FONT_MONO}" font-weight="600" font-size="18" fill="{BLUE}">+5 GIST</text>
-  <text x="{rx_final + rail_w / 2:.1f}" y="{ry - 14:.1f}" text-anchor="middle" font-family="{FONT_MONO}" font-size="11.5" fill="{INK_SEC}">EXTERNAL</text>
-</g>
-<text x="{vx}" y="502" font-family="{FONT_DISPLAY}" font-weight="300" font-size="56" letter-spacing="-1.5" fill="{SAGE}">0-bit</text>
-<text x="{vx + 158}" y="497" font-family="{FONT_SANS}" font-size="13" fill="{INK_SEC}">weight mutation · read-only hooks &amp; Cache API</text>
-<text x="{vx + vault_w}" y="497" text-anchor="end" font-family="{FONT_MONO}" font-weight="600" font-size="15.5" fill="{INK}">338 / 338 FROZEN</text>
-<text x="{rx_final + rail_w / 2:.1f}" y="497" text-anchor="middle" font-family="{FONT_MONO}" font-size="12.5" fill="{SAGE}" opacity="0.72">
-  SHA-256 VERIFIED
-  <animate attributeName="opacity" values="0.65;0.65;1;1;0.65" keyTimes="0;0.58;0.66;0.92;1" dur="{dur:.1f}s" repeatCount="indefinite"/>
+    seal_strip = f"""
+<rect x="{vx + 16}" y="376" width="{vw - 32}" height="40" rx="0" fill="{SAGE_BG}" stroke="{SAGE}" stroke-width="1.2"/>
+<text x="{vx + 28}" y="400" font-family="{FONT_MONO}" font-weight="600" font-size="11.5" fill="{SAGE}">SHA-256 LOCKED</text>
+<text x="{vx + 164}" y="400" font-family="{FONT_MONO}" font-size="11" fill="{INK_SEC}">338 / 338 tensors immutable · 0 LoRA · 0 monkey-patch</text>
+<text x="{vx + vw - 28}" y="400" text-anchor="end" font-family="{FONT_MONO}" font-weight="600" font-size="11" fill="{SAGE}">
+  MATCH
+  <animate attributeName="opacity" values="1;0.45;0.45;1;1" keyTimes="0;0.15;0.68;0.78;1" dur="{dur:.1f}s" repeatCount="indefinite"/>
 </text>
 """
-    return svg_shell("a01", "01", "Zero-Bit Frozen Backbone Lock", "INV-1 · INV-2 · INV-3", dur, SAGE, body, extra_defs=extra_defs)
+
+    bx_wall = 754
+    sx, sy, sw, sh = 848, 96, 388, 336
+
+    gist_names = [
+        ("mu_bg", "[D]"),
+        ("whiten_proj", "[256, D]"),
+        ("res_a", "[64, D]"),
+        ("res_b", "[256, 64]"),
+        ("logit_scale", "[]"),
+    ]
+    gist_rows = []
+    for gi, (gname, gshape) in enumerate(gist_names):
+        gy = 286 + gi * 26
+        gist_rows.append(
+            f'<rect x="{sx + 20}" y="{gy}" width="10" height="18" rx="0" fill="{BLUE}"/>'
+            f'<rect x="{sx + 34}" y="{gy}" width="{sw - 54}" height="18" rx="0" fill="{BG}" stroke="{BORDER}" stroke-width="1"/>'
+            f'<text x="{sx + 44}" y="{gy + 13}" font-family="{FONT_MONO}" font-size="10.5" fill="{INK}">noesis_halo_gist.{gname}</text>'
+            f'<text x="{sx + sw - 28}" y="{gy + 13}" text-anchor="end" font-family="{FONT_MONO}" font-size="10" fill="{INK_MUTED}">{gshape}</text>'
+        )
+
+    extra_defs = f'<clipPath id="a01-vault-clip"><rect x="{vx + 2}" y="{vy + 2}" width="{vw - 4}" height="{vh - 4}"/></clipPath>'
+
+    body = f"""
+<text x="{vx}" y="82" font-family="{FONT_MONO}" font-weight="600" font-size="11.5" fill="{INK}" letter-spacing="1.2">FROZEN PRETRAINED BACKBONE</text>
+<text x="{vx + vw}" y="82" text-anchor="end" font-family="{FONT_MONO}" font-size="11" fill="{SAGE}" letter-spacing="0.8">READ-ONLY WEIGHT VAULT</text>
+
+<text x="{bx_wall}" y="82" text-anchor="middle" font-family="{FONT_MONO}" font-size="10.5" fill="{INK_MUTED}" letter-spacing="1.0">BOUNDARY</text>
+
+<text x="{sx}" y="82" font-family="{FONT_MONO}" font-weight="600" font-size="11.5" fill="{BLUE}" letter-spacing="1.2">EXTERNAL SIDECAR</text>
+<text x="{sx + sw}" y="82" text-anchor="end" font-family="{FONT_MONO}" font-size="11" fill="{INK_SEC}">DETACHED NAMESPACE</text>
+
+<rect x="{vx}" y="{vy}" width="{vw}" height="{vh}" rx="0" fill="{SURFACE}" stroke="{INK}" stroke-width="2.0"/>
+{''.join(band_svg)}
+{seal_strip}
+
+<!-- Sweeping SHA-256 verification scanline -->
+<g clip-path="url(#a01-vault-clip)">
+  <rect x="{scan_x0 - 16}" y="{vy}" width="32" height="{vh}" fill="{SAGE}" opacity="0.14">
+    <animate attributeName="x" values="{scan_x0 - 16};{vx + vw + 10};{vx - 40};{scan_x0 - 16}" keyTimes="0;0.24;0.25;1" dur="{dur:.1f}s" repeatCount="indefinite"/>
+  </rect>
+  <line x1="{scan_x0}" y1="{vy}" x2="{scan_x0}" y2="{vy + vh}" stroke="{SAGE}" stroke-width="1.8" opacity="0.82">
+    <animate attributeName="x1" values="{scan_x0};{vx + vw + 26};{vx - 24};{scan_x0}" keyTimes="0;0.24;0.25;1" dur="{dur:.1f}s" repeatCount="indefinite"/>
+    <animate attributeName="x2" values="{scan_x0};{vx + vw + 26};{vx - 24};{scan_x0}" keyTimes="0;0.24;0.25;1" dur="{dur:.1f}s" repeatCount="indefinite"/>
+  </line>
+</g>
+
+<!-- Vertical Read-Only Boundary Wall -->
+<line x1="{bx_wall}" y1="{vy}" x2="{bx_wall}" y2="{vy + vh}" stroke="{BORDER_MID}" stroke-width="1.5" stroke-dasharray="5 5"/>
+
+<!-- Interface 1: Standard Cache API -->
+<line x1="{vx + vw + 4}" y1="158" x2="{sx - 8}" y2="158" stroke="{INK}" stroke-width="1.8" class="march" marker-end="url(#a01-arr-ink)"/>
+<rect x="694" y="136" width="120" height="16" rx="0" fill="{BG}"/>
+<text x="{bx_wall}" y="148" text-anchor="middle" font-family="{FONT_MONO}" font-weight="600" font-size="10" fill="{INK}">Cache.update()</text>
+
+<line x1="{sx - 4}" y1="196" x2="{vx + vw + 8}" y2="196" stroke="{SAGE}" stroke-width="1.8" class="march" marker-end="url(#a01-arr-sage)"/>
+<rect x="690" y="202" width="128" height="16" rx="0" fill="{BG}"/>
+<text x="{bx_wall}" y="214" text-anchor="middle" font-family="{FONT_MONO}" font-size="10" fill="{SAGE}">+log(m_r) mask</text>
+
+<!-- Interface 2: Read-only 70% depth tap -->
+<path d="M {vx + vw + 4} 259 L 790 259 L 790 348 L {sx - 8} 348" fill="none" stroke="{BLUE}" stroke-width="2.0" class="march" marker-end="url(#a01-arr-blue)"/>
+<rect x="688" y="240" width="132" height="15" rx="0" fill="{BG}"/>
+<text x="{bx_wall}" y="251" text-anchor="middle" font-family="{FONT_MONO}" font-weight="600" font-size="10" fill="{BLUE}">h_0.7L (read-only)</text>
+
+<!-- Interface 3: T <= W bypass -->
+<line x1="{vx + vw + 4}" y1="396" x2="{sx - 4}" y2="396" stroke="{BORDER}" stroke-width="1.4" stroke-dasharray="4 4"/>
+<rect x="692" y="387" width="124" height="18" rx="0" fill="{BG}"/>
+<text x="{bx_wall}" y="399" text-anchor="middle" font-family="{FONT_MONO}" font-size="10" fill="{INK_MUTED}">T ≤ W : bypass</text>
+
+<!-- External Sidecar Enclosure -->
+<rect x="{sx}" y="{sy}" width="{sw}" height="{sh}" rx="0" fill="{BG}" stroke="{BLUE}" stroke-width="1.8"/>
+
+<!-- Upper Bay: Standard Cache API -->
+<rect x="{sx + 14}" y="{sy + 16}" width="{sw - 28}" height="114" rx="0" fill="{SURFACE}" stroke="{BORDER}" stroke-width="1.2"/>
+<text x="{sx + 24}" y="{sy + 36}" font-family="{FONT_MONO}" font-weight="600" font-size="11" fill="{INK}">STANDARD CACHE INTERFACE</text>
+<rect x="{sx + 24}" y="{sy + 48}" width="44" height="28" rx="0" fill="{INK}"/>
+<text x="{sx + 46}" y="{sy + 66}" text-anchor="middle" font-family="{FONT_MONO}" font-size="10" fill="{BG}">S=4</text>
+<rect x="{sx + 74}" y="{sy + 48}" width="114" height="28" rx="0" fill="{SAGE_BG}" stroke="{SAGE}" stroke-width="1.2"/>
+<text x="{sx + 131}" y="{sy + 66}" text-anchor="middle" font-family="{FONT_MONO}" font-weight="600" font-size="10.5" fill="{SAGE}">RECALL K=512</text>
+<rect x="{sx + 194}" y="{sy + 48}" width="160" height="28" rx="0" fill="{BLUE_BG}" stroke="{BLUE}" stroke-width="1.2"/>
+<text x="{sx + 274}" y="{sy + 66}" text-anchor="middle" font-family="{FONT_MONO}" font-weight="600" font-size="10.5" fill="{BLUE}">RECENT W=1024</text>
+<text x="{sx + 24}" y="{sy + 98}" font-family="{FONT_MONO}" font-size="10" fill="{INK_SEC}">Shared scratch mask (~2 MiB) · Host O(1) Pyramid</text>
+<text x="{sx + 24}" y="{sy + 114}" font-family="{FONT_MONO}" font-size="10" fill="{SAGE}">No forward() override · T ≤ W diff_bits == 0</text>
+
+<!-- Lower Bay: 5 External Gist Tensors -->
+<rect x="{sx + 14}" y="246" width="{sw - 28}" height="174" rx="0" fill="{BLUE_BG}" stroke="{BLUE}" stroke-width="1.2"/>
+<text x="{sx + 24}" y="268" font-family="{FONT_MONO}" font-weight="600" font-size="11" fill="{BLUE}">+5 GIST TENSORS (OPTIONAL · ~0.6M)</text>
+<text x="{sx + sw - 24}" y="268" text-anchor="end" font-family="{FONT_MONO}" font-size="10" fill="{INK_SEC}">1.07 ms seek</text>
+{''.join(gist_rows)}
+
+<!-- Pure Typographic Bottom KPI Strip -->
+<line x1="44" y1="458" x2="1236" y2="458" stroke="{BORDER}" stroke-width="1"/>
+
+<text x="44" y="508" font-family="{FONT_DISPLAY}" font-weight="300" font-size="42" letter-spacing="-1" fill="{SAGE}">0-bit</text>
+<text x="150" y="492" font-family="{FONT_MONO}" font-weight="600" font-size="11" fill="{INK}">WEIGHT MUTATION</text>
+<text x="150" y="508" font-family="{FONT_SANS}" font-size="11" fill="{INK_SEC}">zero retrain · zero LoRA</text>
+
+<line x1="316" y1="474" x2="316" y2="516" stroke="{GRID}" stroke-width="1.2"/>
+
+<text x="342" y="506" font-family="{FONT_DISPLAY}" font-weight="300" font-size="36" letter-spacing="-0.5" fill="{INK}">338 / 338</text>
+<text x="506" y="492" font-family="{FONT_MONO}" font-weight="600" font-size="11" fill="{INK}">SHA-256 IDENTICAL</text>
+<text x="506" y="508" font-family="{FONT_SANS}" font-size="11" fill="{INK_SEC}">all shards intact</text>
+
+<line x1="658" y1="474" x2="658" y2="516" stroke="{GRID}" stroke-width="1.2"/>
+
+<text x="684" y="506" font-family="{FONT_DISPLAY}" font-weight="300" font-size="36" letter-spacing="-0.5" fill="{BLUE}">0 bit</text>
+<text x="774" y="492" font-family="{FONT_MONO}" font-weight="600" font-size="11" fill="{INK}">SHORT-CTX DIFF</text>
+<text x="774" y="508" font-family="{FONT_SANS}" font-size="11" fill="{INK_SEC}">T ≤ W &amp; causal exact</text>
+
+<line x1="948" y1="474" x2="948" y2="516" stroke="{GRID}" stroke-width="1.2"/>
+
+<text x="974" y="506" font-family="{FONT_DISPLAY}" font-weight="300" font-size="36" letter-spacing="-0.5" fill="{INK}">0</text>
+<text x="1014" y="492" font-family="{FONT_MONO}" font-weight="600" font-size="11" fill="{INK}">MODEL CODE EDITS</text>
+<text x="1014" y="508" font-family="{FONT_SANS}" font-size="11" fill="{INK_SEC}">hooks &amp; Cache API only</text>
+"""
+    return svg_shell("a01", "Zero-Bit Frozen Backbone Lock", "INV-1 · INV-2 · INV-3", dur, SAGE, body, extra_defs=extra_defs)
 
 
 # ---------------------------------------------------------------------------
-# 02. Fixed GPU Desk & 1x -> 4x -> 16x Pyramid (Scene06WorkingDesk)
+# Fixed GPU Desk & 1x -> 4x -> 16x Hierarchical Coarsening Pyramid
+# Shows true 16 -> 4 -> 1 spatial resolution coarsening across aligned spans
 # ---------------------------------------------------------------------------
 
 def build_anim_02_working_desk_pyramid() -> str:
-    dur = 7.0
+    dur = 8.0
     cx = W / 2
-    dw, dh = 860, 74
-    dx, dy = cx - dw / 2, 92
-    by, bh = dy + 11, dh - 22
+    dw, dh = 832, 68
+    dx = 248.0  # Left-aligned with all tiers so resolution downsampling aligns vertically
+    dy = 86.0
+    by, bh = dy + 10, dh - 20
 
-    # Live streaming token ticks inside Recent bay
-    recent_x = dx + 350
-    recent_w = 496
+    # Live streaming token ticks inside Recent Ring bay
+    recent_x = dx + 340
+    recent_w = dw - 352
     ticks = []
     step = 24.0
     for ti in range(23):
         x_base = recent_x + 8 + ti * step
-        op = 0.30 + 0.65 * min(1.0, max(0.0, (ti / 21.0)))
+        op = 0.28 + 0.68 * min(1.0, max(0.0, ti / 21.0))
         ticks.append(
-            f'<rect x="{x_base:.1f}" y="{by + 9}" width="15" height="{bh - 18}" rx="0" fill="{BLUE}" opacity="{op:.2f}"/>'
+            f'<rect x="{x_base:.1f}" y="{by + 8}" width="14" height="{bh - 16}" rx="0" fill="{BLUE}" opacity="{op:.2f}"/>'
         )
 
-    tiers = [
-        ("Tier-R · Raw FIFO", 216, 860, 32, SURFACE, INK, "1×", 0.16, 0.32),
-        ("Tier-M · Phase-Aligned", 326, 640, 12, SURFACE_ALT, INK_SEC, "4×", 0.36, 0.56),
-        ("Tier-L · Macro Prototypes", 436, 420, 4, SURFACE_DARK, INK_MUTED, "16×", 0.58, 0.78),
-    ]
-    th = 58
-    tiers_svg = []
-    for idx, (label, ty, tw, n, fill, stroke, mult, t0, t1) in enumerate(tiers):
-        tx = cx - tw / 2
-        gap_b = 5
-        bw = (tw - (n - 1) * gap_b) / n
-        rects = []
-        for bi in range(n):
-            bx = tx + bi * (bw + gap_b)
-            is_hi = (bi == 0 or bi == n // 2)
-            rects.append(
-                f'<rect x="{bx:.1f}" y="{ty}" width="{bw:.1f}" height="{th}" rx="0" fill="{fill}" stroke="{stroke}" stroke-width="1.2"/>'
+    # Aligned span width = 832 px -> 32 fine Tier-R blocks (26px pitch) -> 8 mid Tier-M blocks (104px pitch) -> 2 coarse Tier-L blocks (416px pitch)
+    # Left half (16 Tier-R -> 4 Tier-M -> 1 Tier-L) animates full 16:4:1 progressive coarsening!
+    ty_r, th_r = 212.0, 56.0
+    ty_m, th_m = 324.0, 56.0
+    ty_l, th_l = 436.0, 56.0
+
+    # 1) Tier-R: 32 fine raw blocks (16 tokens each, high-resolution distinct cells)
+    r_svg = []
+    r_pitch = dw / 32.0  # 26.0
+    r_gap = 3.5
+    r_bw = r_pitch - r_gap  # 22.5
+    # Varying monochrome heights/bars inside each Tier-R cell to show crisp per-token fine detail
+    bar_heights = [0.72, 0.45, 0.88, 0.56, 0.62, 0.90, 0.40, 0.78]
+    for bi in range(32):
+        bx = dx + bi * r_pitch
+        in_left_half = bi < 16
+        grp = bi // 4  # 0..3 in left half
+        r_svg.append(
+            f'<rect x="{bx:.1f}" y="{ty_r}" width="{r_bw:.1f}" height="{th_r}" rx="0" fill="{SURFACE}" stroke="{INK}" stroke-width="1.2"/>'
+        )
+        # Fine internal token-level vertical strokes (3 crisp micro-bars per raw block)
+        for mi in range(3):
+            mh = (th_r - 14) * bar_heights[(bi * 3 + mi) % len(bar_heights)]
+            mx = bx + 3.5 + mi * 5.6
+            my = ty_r + th_r - 7 - mh
+            r_svg.append(
+                f'<rect x="{mx:.1f}" y="{my:.1f}" width="3.8" height="{mh:.1f}" rx="0" fill="{INK_SEC}" opacity="0.55"/>'
             )
-            if is_hi:
-                rects.append(
-                    f'<rect x="{bx:.1f}" y="{ty}" width="{bw:.1f}" height="{th}" rx="0" fill="{SAGE}" opacity="0">'
-                    f'<animate attributeName="opacity" values="0;0;0.28;0.28;0;0" keyTimes="0;{t0:.2f};{(t0+0.05):.2f};{t1:.2f};{(t1+0.06):.2f};1" dur="{dur:.1f}s" repeatCount="indefinite"/>'
-                    f"</rect>"
-                )
-        tiers_svg.append("".join(rects))
-        tiers_svg.append(
-            f'<text x="{cx + 455:.1f}" y="{ty + th / 2 + 7:.1f}" font-family="{FONT_MONO}" font-weight="600" font-size="21" fill="{INK if idx == 0 else INK_SEC}">{mult}</text>'
+        if in_left_half:
+            # All 16 raw blocks in the active span light up in 4-block groups, showing 4x1 -> 1x4
+            t_on = 0.08 + grp * 0.055
+            t_fade = 0.46 + grp * 0.02
+            r_svg.append(
+                f'<rect x="{bx:.1f}" y="{ty_r}" width="{r_bw:.1f}" height="{th_r}" rx="0" fill="{BLUE}" opacity="0">'
+                f'<animate attributeName="opacity" values="0;0;0.34;0.34;0.10;0" '
+                f'keyTimes="0;{t_on:.3f};{t_on + 0.03:.3f};{t_fade:.3f};0.82;1" dur="{dur:.1f}s" repeatCount="indefinite"/>'
+                f"</rect>"
+            )
+
+    # 4->1 convergence funnels from Tier-R (4 groups of 4 blocks) into Tier-M (4 mid blocks)
+    funnel_rm = []
+    for grp in range(4):
+        gx0 = dx + grp * 4 * r_pitch + 2
+        gx1 = dx + (grp + 1) * 4 * r_pitch - r_gap - 2
+        gmid = (gx0 + gx1) / 2.0
+        t_f = 0.16 + grp * 0.055
+        # Soft shaded trapezoid showing 4 fine blocks collapsing into 1 mid-granularity block
+        m_bx0 = dx + grp * (dw / 8.0) + 2
+        m_bx1 = dx + (grp + 1) * (dw / 8.0) - 6
+        funnel_rm.append(
+            f'<polygon points="{gx0:.1f},{ty_r + th_r + 2} {gx1:.1f},{ty_r + th_r + 2} {m_bx1:.1f},{ty_m - 2} {m_bx0:.1f},{ty_m - 2}" '
+            f'fill="{BLUE_BG}" stroke="{BLUE}" stroke-width="1.1" opacity="0.22">'
+            f'<animate attributeName="opacity" values="0.16;0.16;0.78;0.78;0.16" '
+            f'keyTimes="0;{t_f:.3f};{t_f + 0.05:.3f};0.62;1" dur="{dur:.1f}s" repeatCount="indefinite"/>'
+            f"</polygon>"
+            f'<line x1="{gmid:.1f}" y1="{ty_r + th_r + 3}" x2="{gmid:.1f}" y2="{ty_m - 6}" stroke="{BLUE}" stroke-width="1.6" marker-end="url(#a02-arr-blue)" opacity="0.35">'
+            f'<animate attributeName="opacity" values="0.25;0.25;0.95;0.95;0.25" '
+            f'keyTimes="0;{t_f:.3f};{t_f + 0.05:.3f};0.62;1" dur="{dur:.1f}s" repeatCount="indefinite"/>'
+            f"</line>"
         )
-        tiers_svg.append(
-            f'<text x="{cx - 455:.1f}" y="{ty + th / 2 + 5:.1f}" text-anchor="end" font-family="{FONT_MONO}" font-size="11.5" fill="{INK_SEC}">{esc(label)}</text>'
+    # Right half subtle static guides
+    for grp in range(4, 8):
+        gmid = dx + (grp + 0.5) * (dw / 8.0) - 2
+        funnel_rm.append(
+            f'<line x1="{gmid:.1f}" y1="{ty_r + th_r + 4}" x2="{gmid:.1f}" y2="{ty_m - 6}" stroke="{BORDER_MID}" stroke-width="1.2" stroke-dasharray="3 3"/>'
         )
-        if idx < len(tiers) - 1:
-            _, nty, ntw, *_ = tiers[idx + 1]
-            tiers_svg.append(
-                f'<line x1="{tx:.1f}" y1="{ty + th + 4}" x2="{cx - ntw / 2:.1f}" y2="{nty - 4}" stroke="{BORDER_MID}" stroke-width="1.2" stroke-dasharray="5 4"/>'
-                f'<line x1="{tx + tw:.1f}" y1="{ty + th + 4}" x2="{cx + ntw / 2:.1f}" y2="{nty - 4}" stroke="{BORDER_MID}" stroke-width="1.2" stroke-dasharray="5 4"/>'
-                f'<line x1="{cx:.1f}" y1="{ty + th}" x2="{cx:.1f}" y2="{nty - 6}" stroke="{INK_SEC}" stroke-width="1.8" class="march" marker-end="url(#a02-arr-sec)"/>'
+
+    # 2) Tier-M: 8 mid-coarsened blocks (each = 4 Tier-R blocks merged -> blurred bands + 1 sharp anchor stripe)
+    m_svg = []
+    m_pitch = dw / 8.0  # 104.0
+    m_gap = 6.0
+    m_bw = m_pitch - m_gap  # 98.0
+    for mi in range(8):
+        bx = dx + mi * m_pitch
+        in_left_half = mi < 4
+        m_svg.append(
+            f'<rect x="{bx:.1f}" y="{ty_m}" width="{m_bw:.1f}" height="{th_m}" rx="0" fill="{SURFACE_ALT}" stroke="{INK_SEC}" stroke-width="1.4"/>'
+        )
+        # Coarse prototype interior: 2 broad averaged horizontal slabs + 1 thin preserved verbatim anchor strip on left
+        m_svg.append(
+            f'<rect x="{bx + 5:.1f}" y="{ty_m + 7}" width="5" height="{th_m - 14}" rx="0" fill="{BLUE}" opacity="0.65"/>'
+            f'<rect x="{bx + 15:.1f}" y="{ty_m + 10}" width="{m_bw - 22:.1f}" height="15" rx="0" fill="{BORDER_MID}" opacity="0.48"/>'
+            f'<rect x="{bx + 15:.1f}" y="{ty_m + 30}" width="{m_bw - 22:.1f}" height="15" rx="0" fill="{BORDER_MID}" opacity="0.34"/>'
+        )
+        # Subtle label inside showing 4->1 merged prototype
+        m_svg.append(
+            f'<text x="{bx + m_bw - 8:.1f}" y="{ty_m + th_m - 8}" text-anchor="end" font-family="{FONT_MONO}" font-size="9.5" fill="{INK_SEC}">4→1</text>'
+        )
+        if in_left_half:
+            t_on = 0.24 + mi * 0.055
+            m_svg.append(
+                f'<rect x="{bx:.1f}" y="{ty_m}" width="{m_bw:.1f}" height="{th_m}" rx="0" fill="{SAGE}" opacity="0">'
+                f'<animate attributeName="opacity" values="0;0;0.30;0.30;0.08;0" '
+                f'keyTimes="0;{t_on:.3f};{t_on + 0.05:.3f};0.72;0.88;1" dur="{dur:.1f}s" repeatCount="indefinite"/>'
+                f"</rect>"
+            )
+
+    # 4->1 macro convergence funnel from Tier-M (4 mid blocks) into Tier-L (1 coarse macro block)
+    l_pitch = dw / 2.0  # 416.0
+    l_gap = 8.0
+    l_bw = l_pitch - l_gap  # 408.0
+    funnel_ml = [
+        f'<polygon points="{dx + 2:.1f},{ty_m + th_m + 2} {dx + l_bw - 2:.1f},{ty_m + th_m + 2} {dx + l_bw - 2:.1f},{ty_l - 2} {dx + 2:.1f},{ty_l - 2}" '
+        f'fill="{SAGE_BG}" stroke="{SAGE}" stroke-width="1.2" opacity="0.22">'
+        f'<animate attributeName="opacity" values="0.16;0.16;0.82;0.82;0.16" keyTimes="0;0.50;0.58;0.86;1" dur="{dur:.1f}s" repeatCount="indefinite"/>'
+        f"</polygon>",
+    ]
+    # 4 converging arrows from each of the 4 Tier-M blocks down to the single Tier-L center
+    l0_cx = dx + l_bw / 2.0
+    for mi in range(4):
+        mx = dx + mi * m_pitch + m_bw / 2.0
+        funnel_ml.append(
+            f'<line x1="{mx:.1f}" y1="{ty_m + th_m + 3}" x2="{l0_cx + (mi - 1.5) * 34:.1f}" y2="{ty_l - 6}" '
+            f'stroke="{SAGE}" stroke-width="1.8" marker-end="url(#a02-arr-sage)" opacity="0.35">'
+            f'<animate attributeName="opacity" values="0.25;0.25;0.95;0.95;0.25" keyTimes="0;0.50;0.58;0.86;1" dur="{dur:.1f}s" repeatCount="indefinite"/>'
+            f"</line>"
+        )
+    # Right macro subtle guide
+    l1_cx = dx + l_pitch + l_bw / 2.0
+    for mi in range(4, 8):
+        mx = dx + mi * m_pitch + m_bw / 2.0
+        funnel_ml.append(
+            f'<line x1="{mx:.1f}" y1="{ty_m + th_m + 4}" x2="{l1_cx + (mi - 5.5) * 34:.1f}" y2="{ty_l - 6}" '
+            f'stroke="{BORDER_MID}" stroke-width="1.2" stroke-dasharray="4 3"/>'
+        )
+
+    # 3) Tier-L: 2 giant coarse macro prototypes (each = 16 Tier-R blocks = 256 logical tokens collapsed into 1 broad prototype)
+    l_svg = []
+    for li in range(2):
+        bx = dx + li * l_pitch
+        l_svg.append(
+            f'<rect x="{bx:.1f}" y="{ty_l}" width="{l_bw:.1f}" height="{th_l}" rx="0" fill="{SURFACE_DARK}" stroke="{INK_MUTED}" stroke-width="1.6"/>'
+        )
+        # Single wide smoothed macro bar + minimal verbatim anchor sliver -> unmistakable coarse grain
+        l_svg.append(
+            f'<rect x="{bx + 7:.1f}" y="{ty_l + 8}" width="4" height="{th_l - 16}" rx="0" fill="{BLUE}" opacity="0.55"/>'
+            f'<rect x="{bx + 18:.1f}" y="{ty_l + 11}" width="{l_bw - 28:.1f}" height="{th_l - 22}" rx="0" fill="{BORDER_MID}" opacity="0.40"/>'
+            f'<text x="{bx + l_bw / 2 + 5:.1f}" y="{ty_l + th_l / 2 + 4:.1f}" text-anchor="middle" font-family="{FONT_MONO}" font-size="11" fill="{INK_SEC}">'
+            f'16 → 1 MACRO PROTOTYPE (256 TOK · +log m_r)</text>'
+        )
+        if li == 0:
+            l_svg.append(
+                f'<rect x="{bx:.1f}" y="{ty_l}" width="{l_bw:.1f}" height="{th_l}" rx="0" fill="{VIOLET}" opacity="0">'
+                f'<animate attributeName="opacity" values="0;0;0.24;0.24;0" keyTimes="0;0.58;0.66;0.88;1" dur="{dur:.1f}s" repeatCount="indefinite"/>'
+                f"</rect>"
             )
 
     extra_defs = f'<clipPath id="a02-recent-clip"><rect x="{recent_x + 4:.1f}" y="{by + 4}" width="{recent_w - 8}" height="{bh - 8}"/></clipPath>'
 
+    # Left tier labels & right coarsening badges
+    tier_labels = f"""
+<text x="{dx - 18:.1f}" y="{ty_r + 24:.1f}" text-anchor="end" font-family="{FONT_MONO}" font-weight="600" font-size="12.5" fill="{INK}">Tier-R · Raw FIFO</text>
+<text x="{dx - 18:.1f}" y="{ty_r + 42:.1f}" text-anchor="end" font-family="{FONT_MONO}" font-size="10.5" fill="{INK_SEC}">32 fine cells (16 tok)</text>
+<text x="{dx + dw + 18:.1f}" y="{ty_r + 27:.1f}" font-family="{FONT_MONO}" font-weight="600" font-size="22" fill="{INK}">1×</text>
+<text x="{dx + dw + 18:.1f}" y="{ty_r + 44:.1f}" font-family="{FONT_MONO}" font-size="10.5" fill="{INK_SEC}">FINE RAW</text>
+
+<text x="{dx - 18:.1f}" y="{ty_m + 24:.1f}" text-anchor="end" font-family="{FONT_MONO}" font-weight="600" font-size="12.5" fill="{INK_SEC}">Tier-M · Phase-Aligned</text>
+<text x="{dx - 18:.1f}" y="{ty_m + 42:.1f}" text-anchor="end" font-family="{FONT_MONO}" font-size="10.5" fill="{INK_MUTED}">8 merged blocks (64 tok)</text>
+<text x="{dx + dw + 18:.1f}" y="{ty_m + 27:.1f}" font-family="{FONT_MONO}" font-weight="600" font-size="22" fill="{SAGE}">4×</text>
+<text x="{dx + dw + 18:.1f}" y="{ty_m + 44:.1f}" font-family="{FONT_MONO}" font-size="10.5" fill="{INK_SEC}">COARSENED</text>
+
+<text x="{dx - 18:.1f}" y="{ty_l + 24:.1f}" text-anchor="end" font-family="{FONT_MONO}" font-weight="600" font-size="12.5" fill="{INK_SEC}">Tier-L · Macro Prototypes</text>
+<text x="{dx - 18:.1f}" y="{ty_l + 42:.1f}" text-anchor="end" font-family="{FONT_MONO}" font-size="10.5" fill="{INK_MUTED}">2 macro slabs (256 tok)</text>
+<text x="{dx + dw + 18:.1f}" y="{ty_l + 27:.1f}" font-family="{FONT_MONO}" font-weight="600" font-size="22" fill="{VIOLET}">16×</text>
+<text x="{dx + dw + 18:.1f}" y="{ty_l + 44:.1f}" font-family="{FONT_MONO}" font-size="10.5" fill="{INK_SEC}">MACRO GRAIN</text>
+"""
+
     body = f"""
-<text x="{dx:.1f}" y="{dy - 12}" font-family="{FONT_MONO}" font-weight="600" font-size="13" fill="{INK}" letter-spacing="1.5">FIXED GPU WORKING DESK (S=4 | K=512 | W=1,024)</text>
-<text x="{dx + dw:.1f}" y="{dy - 12}" text-anchor="end" font-family="{FONT_MONO}" font-weight="600" font-size="11.5" fill="{BLUE}" letter-spacing="1.0">RECENT RING (W=1,024)</text>
-<rect x="{dx:.1f}" y="{dy}" width="{dw}" height="{dh}" rx="0" fill="{BG}" stroke="{INK}" stroke-width="2.4"/>
-<rect x="{dx + 14:.1f}" y="{by}" width="54" height="{bh}" rx="0" fill="{INK}"/>
-<text x="{dx + 41:.1f}" y="{by + bh / 2 + 4:.1f}" text-anchor="middle" font-family="{FONT_MONO}" font-size="10.5" fill="{BG}">S=4</text>
-<rect x="{dx + 78:.1f}" y="{by}" width="260" height="{bh}" rx="0" fill="{SAGE_BG}" stroke="{SAGE}" stroke-width="1.8"/>
-<text x="{dx + 208:.1f}" y="{by + bh / 2 + 4:.1f}" text-anchor="middle" font-family="{FONT_MONO}" font-weight="600" font-size="12" fill="{SAGE}">RECALL BAY (K=512)</text>
-<rect x="{recent_x:.1f}" y="{by}" width="{recent_w}" height="{bh}" rx="0" fill="{BLUE_BG}" stroke="{BLUE}" stroke-width="1.8"/>
+<text x="{dx:.1f}" y="{dy - 10}" font-family="{FONT_MONO}" font-weight="600" font-size="12.5" fill="{INK}" letter-spacing="1.2">FIXED GPU WORKING DESK (S=4 | K=512 | W=1,024)</text>
+<text x="{dx + dw:.1f}" y="{dy - 10}" text-anchor="end" font-family="{FONT_MONO}" font-weight="600" font-size="11.5" fill="{BLUE}" letter-spacing="1.0">RECENT RING (W=1,024)</text>
+<rect x="{dx:.1f}" y="{dy}" width="{dw}" height="{dh}" rx="0" fill="{BG}" stroke="{INK}" stroke-width="2.2"/>
+<rect x="{dx + 12:.1f}" y="{by}" width="52" height="{bh}" rx="0" fill="{INK}"/>
+<text x="{dx + 38:.1f}" y="{by + bh / 2 + 4:.1f}" text-anchor="middle" font-family="{FONT_MONO}" font-size="10.5" fill="{BG}">S=4</text>
+<rect x="{dx + 74:.1f}" y="{by}" width="256" height="{bh}" rx="0" fill="{SAGE_BG}" stroke="{SAGE}" stroke-width="1.6"/>
+<text x="{dx + 202:.1f}" y="{by + bh / 2 + 4:.1f}" text-anchor="middle" font-family="{FONT_MONO}" font-weight="600" font-size="12" fill="{SAGE}">RECALL BAY (K=512)</text>
+<rect x="{recent_x:.1f}" y="{by}" width="{recent_w}" height="{bh}" rx="0" fill="{BLUE_BG}" stroke="{BLUE}" stroke-width="1.6"/>
 <g clip-path="url(#a02-recent-clip)">
   <g>
     <animateTransform attributeName="transform" type="translate" values="0 0;-24 0" dur="0.9s" repeatCount="indefinite"/>
     {''.join(ticks)}
   </g>
 </g>
-<line x1="{cx:.1f}" y1="{dy + dh}" x2="{cx:.1f}" y2="210" stroke="{INK}" stroke-width="2.2" class="march" marker-end="url(#a02-arr-ink)"/>
-<rect x="{cx - 7:.1f}" y="{dy + dh + 2}" width="14" height="14" rx="0" fill="{BLUE}">
-  <animate attributeName="y" values="{dy + dh + 2};216;326;436;436" keyTimes="0;0.24;0.52;0.78;1" dur="{dur:.1f}s" repeatCount="indefinite"/>
-  <animate attributeName="opacity" values="0;1;1;0.9;0" keyTimes="0;0.08;0.76;0.88;1" dur="{dur:.1f}s" repeatCount="indefinite"/>
-</rect>
-{''.join(tiers_svg)}
-<text x="{cx:.1f}" y="534" text-anchor="middle" font-family="{FONT_SANS}" font-size="13.5" fill="{INK_SEC}">Fixed GPU desk evicts sealed 16-token pages downward into a bounded 1× → 4× → 16× Host pyramid.</text>
+<line x1="{recent_x + 44:.1f}" y1="{dy + dh}" x2="{recent_x + 44:.1f}" y2="{ty_r - 6}" stroke="{INK}" stroke-width="2.0" class="march" marker-end="url(#a02-arr-ink)"/>
+<text x="{recent_x + 56:.1f}" y="{dy + dh + 32:.1f}" font-family="{FONT_MONO}" font-size="11" fill="{INK_SEC}">EVICT SEALED 16-TOK PAGES (16 RAW → 4 MID → 1 MACRO)</text>
+{''.join(funnel_rm)}
+{''.join(r_svg)}
+{''.join(funnel_ml)}
+{''.join(m_svg)}
+{''.join(l_svg)}
+{tier_labels}
+<text x="{cx:.1f}" y="534" text-anchor="middle" font-family="{FONT_SANS}" font-size="13.5" fill="{INK_SEC}">Across identical token spans, 16 fine Tier-R blocks progressively coarsen into 4 Tier-M blocks (4×) and 1 Tier-L macro slab (16×).</text>
 """
-    return svg_shell("a02", "02", "Fixed GPU Desk & Hierarchical KV Pyramid", "TIER-0 · TIER-1 · O(1)", dur, BLUE, body, extra_defs=extra_defs)
+    return svg_shell("a02", "Fixed GPU Desk & Progressive Coarsening Pyramid", "TIER-0 · TIER-1 · 1× → 4× → 16×", dur, BLUE, body, extra_defs=extra_defs)
 
 
 # ---------------------------------------------------------------------------
-# 03. Phase-Aligned FP32 RoPE Coarsening (Scene08RopePhase)
+# Phase-Aligned FP32 RoPE Coarsening
 # ---------------------------------------------------------------------------
 
 def _vec_poly(cx: float, cy: float, length: float, deg: float, head_len: float = 16, head_w: float = 13) -> tuple[float, float, str]:
@@ -307,7 +513,6 @@ def build_anim_03_rope_phase() -> str:
     target_deg = -22.0
     naive_angles = [-74.0, -26.0, 24.0, 72.0]
 
-    # Left naive spokes
     naive_spokes = []
     for ang in naive_angles:
         rad = math.radians(ang)
@@ -318,7 +523,6 @@ def build_anim_03_rope_phase() -> str:
         )
     lsx, lsy, lpts = _vec_poly(c_left, cy, 86.0, -1.5, 16, 13)
 
-    # Right rotating spokes + curved guide arcs converging to target_deg (-22 deg)
     rot_spokes = []
     for ang, arc_frac in [(-74.0, 0.68), (-26.0, 0.36), (24.0, 0.48), (72.0, 0.60)]:
         a0 = math.radians(ang)
@@ -327,7 +531,6 @@ def build_anim_03_rope_phase() -> str:
         rot_spokes.append(
             f'<line x1="{c_right}" y1="{cy}" x2="{gx:.1f}" y2="{gy:.1f}" stroke="{BLUE}" stroke-width="1.3" stroke-dasharray="4 4" opacity="0.32"/>'
         )
-        # Animated rotating spoke from ang -> target_deg
         d_ang = target_deg - ang
         rot_spokes.append(
             f'<g>'
@@ -378,11 +581,11 @@ def build_anim_03_rope_phase() -> str:
 <text x="{c_right}" y="{cy + r + 52:.1f}" text-anchor="middle" font-family="{FONT_MONO}" font-weight="600" font-size="36" fill="{BLUE}">1.000</text>
 <text x="{c_right}" y="{cy + r + 76:.1f}" text-anchor="middle" font-family="{FONT_SANS}" font-size="12.5" fill="{INK_SEC}">coherent prototype + exact softmax mass conservation</text>
 """
-    return svg_shell("a03", "03", "Phase-Aligned FP32 RoPE Coarsening", "COSINE 0.845 → 1.000", dur, BLUE, body)
+    return svg_shell("a03", "Phase-Aligned FP32 RoPE Coarsening", "COSINE 0.845 → 1.000", dur, BLUE, body)
 
 
 # ---------------------------------------------------------------------------
-# 04. Tier-D Verbatim Express Bypass (Scene07TierDBypass)
+# Tier-D Verbatim Express Bypass
 # ---------------------------------------------------------------------------
 
 def build_anim_04_tier_d_bypass() -> str:
@@ -397,7 +600,6 @@ def build_anim_04_tier_d_bypass() -> str:
             f'<rect x="{bx}" y="{y_in - 30}" width="38" height="60" rx="0" fill="{fill}" stroke="{stroke}" stroke-width="1.8"/>'
         )
 
-    # 4 slabs inside compression press
     press_slabs = []
     for ci in range(4):
         press_slabs.append(
@@ -448,66 +650,205 @@ def build_anim_04_tier_d_bypass() -> str:
 
 <text x="{W / 2:.1f}" y="532" text-anchor="middle" font-family="{FONT_SANS}" font-size="13.5" fill="{INK_SEC}">Salient 6+1 typed keys bypass 4× compaction onto a verbatim 1× Tier-D rail with Soft Floor isolation.</text>
 """
-    return svg_shell("a04", "04", "Tier-D Verbatim Bypass & 6+1 Soft Floor", "TIER-2 · ANTI-STARVATION", dur, BLUE, body)
+    return svg_shell("a04", "Tier-D Verbatim Bypass & 6+1 Soft Floor", "TIER-2 · ANTI-STARVATION", dur, BLUE, body)
 
 
 # ---------------------------------------------------------------------------
-# 05. Dual Abstention Gate (Scene09AbstentionGate)
+# Dual Abstention Gate & 2-Bit Belief Filter (2-Bit Ratchet Sieve + 2D Decision Plane)
 # ---------------------------------------------------------------------------
 
 def build_anim_05_abstention_gate() -> str:
-    dur = 6.5
-    cy = 292
-    shutter_x = 640
-    rx, ry, rw, rh = 776, 152, 290, 280
+    dur = 7.6
 
-    sparks = []
-    for dy_i in (-44, -20, 20, 44):
-        sparks.append(
-            f'<line x1="{shutter_x - 24}" y1="{cy + dy_i * 0.55:.1f}" x2="{shutter_x - 42}" y2="{cy + dy_i}" '
-            f'stroke="{ORANGE}" stroke-width="2.4" opacity="0">'
-            f'<animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.41;0.45;0.74;0.86;1" dur="{dur:.1f}s" repeatCount="indefinite"/>'
-            f"</line>"
-        )
+    lx, lw = 44, 426
+    ly, lh = 94, 430
 
-    body = f"""
-<line x1="176" y1="{cy - 34}" x2="176" y2="{cy + 34}" stroke="{BORDER_MID}" stroke-width="2.5"/>
-<line x1="176" y1="{cy}" x2="{shutter_x - 24}" y2="{cy}" stroke="{ORANGE}" stroke-width="4.5" stroke-dasharray="14 10" class="march"/>
-<text x="176" y="{cy + 62}" font-family="{FONT_MONO}" font-size="11.5" fill="{ORANGE}">UNMATCHED / SWAPPED / REVOKED</text>
+    left_svg = f"""
+<text x="{lx}" y="80" font-family="{FONT_MONO}" font-weight="600" font-size="11.5" fill="{INK}" letter-spacing="1.0">(a) 2-BIT BELIEF SIEVE</text>
+<text x="{lx + lw}" y="80" text-anchor="end" font-family="{FONT_MONO}" font-size="10.5" fill="{INK_MUTED}">MONOTONIC RATCHET</text>
+<rect x="{lx}" y="{ly}" width="{lw}" height="{lh}" rx="0" fill="{SURFACE}" stroke="{BORDER_MID}" stroke-width="1.4"/>
 
-<!-- Incoming probe block rushing & recoiling off shutter -->
-<g>
-  <animateTransform attributeName="transform" type="translate" values="0 0;224 0;174 0;174 0;0 0" keyTimes="0;0.42;0.54;0.88;1" dur="{dur:.1f}s" repeatCount="indefinite"/>
-  <rect x="210" y="{cy - 44}" width="88" height="88" rx="0" fill="{ORANGE_BG}" stroke="{ORANGE}" stroke-width="2.6"/>
-  <line x1="236" y1="{cy - 18}" x2="272" y2="{cy + 18}" stroke="{ORANGE}" stroke-width="3.6"/>
-  <line x1="272" y1="{cy - 18}" x2="236" y2="{cy + 18}" stroke="{ORANGE}" stroke-width="3.6"/>
-</g>
-{''.join(sparks)}
+<rect x="{lx + 18}" y="114" width="44" height="36" rx="0" fill="{SURFACE_ALT}" stroke="{BORDER}" stroke-width="1.2"/>
+<text x="{lx + 40}" y="137" text-anchor="middle" font-family="{FONT_MONO}" font-size="12.5" fill="{INK_MUTED}">00</text>
+<text x="{lx + 74}" y="136" font-family="{FONT_MONO}" font-size="11.5" fill="{INK_MUTED}">EMPTY</text>
+<text x="{lx + lw - 18}" y="136" text-anchor="end" font-family="{FONT_MONO}" font-size="10.5" fill="{INK_MUTED}">unallocated</text>
 
-<!-- Mechanical shutter track & slamming barrier -->
-<text x="{shutter_x}" y="90" text-anchor="middle" font-family="{FONT_MONO}" font-weight="600" font-size="17" fill="{ORANGE}" letter-spacing="3">ABSTAIN</text>
-<rect x="{shutter_x - 18}" y="106" width="36" height="372" rx="0" fill="{SURFACE}" stroke="{BORDER_MID}" stroke-width="1.4"/>
-<rect x="{shutter_x - 13}" y="146" width="26" height="302" rx="0" fill="{INK}">
-  <animate attributeName="height" values="42;42;302;302;42" keyTimes="0;0.24;0.42;0.88;1" dur="{dur:.1f}s" repeatCount="indefinite"/>
-</rect>
-<rect x="{shutter_x - 13}" y="146" width="6" height="302" rx="0" fill="{ORANGE}">
-  <animate attributeName="height" values="42;42;302;302;42" keyTimes="0;0.24;0.42;0.88;1" dur="{dur:.1f}s" repeatCount="indefinite"/>
-</rect>
-<line x1="{shutter_x}" y1="114" x2="{shutter_x}" y2="140" stroke="{INK}" stroke-width="2.4" marker-end="url(#a05-arr-ink)"/>
+<line x1="{lx + 40}" y1="150" x2="{lx + 40}" y2="174" stroke="{BORDER_MID}" stroke-width="1.4" marker-end="url(#a05-arr-muted)"/>
+<text x="{lx + 54}" y="167" font-family="{FONT_MONO}" font-size="9.5" fill="{INK_MUTED}">ingest fact</text>
 
-<!-- Right spotless GPU Recall Field -->
-<rect x="{rx}" y="{ry}" width="{rw}" height="{rh}" rx="0" fill="{SAGE_BG}" stroke="{SAGE}" stroke-width="2.2"/>
-<text x="{rx + rw / 2:.1f}" y="{ry - 14}" text-anchor="middle" font-family="{FONT_MONO}" font-size="12" fill="{SAGE}" letter-spacing="1.5">PROTECTED GPU RECALL</text>
-<text x="{rx + rw / 2:.1f}" y="{cy + 14}" text-anchor="middle" font-family="{FONT_DISPLAY}" font-weight="300" font-size="84" letter-spacing="-2" fill="{SAGE}">0%</text>
-<text x="{rx + rw / 2:.1f}" y="{cy + 56}" text-anchor="middle" font-family="{FONT_MONO}" font-weight="600" font-size="18" fill="{INK_SEC}" letter-spacing="3">LEAK</text>
+<rect x="{lx + 18}" y="180" width="44" height="48" rx="0" fill="{SAGE}"/>
+<text x="{lx + 40}" y="209" text-anchor="middle" font-family="{FONT_MONO}" font-weight="600" font-size="13.5" fill="{BG}">01</text>
+<rect x="{lx + 70}" y="180" width="{lw - 88}" height="48" rx="0" fill="{BG}" stroke="{SAGE}" stroke-width="1.6"/>
+<text x="{lx + 84}" y="200" font-family="{FONT_MONO}" font-weight="600" font-size="12" fill="{SAGE}">ACTIVE</text>
+<text x="{lx + 84}" y="218" font-family="{FONT_SANS}" font-size="11" fill="{INK_SEC}">score × 1.0 → enter Decision Plane</text>
 
-<text x="{W / 2:.1f}" y="528" text-anchor="middle" font-family="{FONT_SANS}" font-size="13.5" fill="{INK_SEC}">Counterfactual swap margin + 2-bit belief gate block absent, swapped, or revoked memories with 0% leakage.</text>
+<line x1="{lx + 40}" y1="228" x2="{lx + 40}" y2="256" stroke="{INK_SEC}" stroke-width="1.4" marker-end="url(#a05-arr-sec)"/>
+<text x="{lx + 54}" y="247" font-family="{FONT_MONO}" font-size="9.5" fill="{INK_SEC}">revision / update</text>
+
+<rect x="{lx + 18}" y="262" width="44" height="44" rx="0" fill="{BG}" stroke="{BORDER_MID}" stroke-width="1.4"/>
+<text x="{lx + 40}" y="289" text-anchor="middle" font-family="{FONT_MONO}" font-weight="600" font-size="13" fill="{INK_SEC}">10</text>
+<rect x="{lx + 70}" y="262" width="{lw - 88}" height="44" rx="0" fill="{BG}" stroke="{BORDER}" stroke-width="1.2"/>
+<text x="{lx + 84}" y="281" font-family="{FONT_MONO}" font-weight="600" font-size="11.5" fill="{INK_SEC}">SUPERSEDED</text>
+<text x="{lx + 84}" y="298" font-family="{FONT_SANS}" font-size="11" fill="{INK_MUTED}">penalized ↓ (newer revision wins)</text>
+
+<line x1="{lx + 40}" y1="306" x2="{lx + 40}" y2="334" stroke="{INK}" stroke-width="1.6" marker-end="url(#a05-arr-ink)"/>
+<text x="{lx + 54}" y="325" font-family="{FONT_MONO}" font-size="9.5" fill="{INK}">revoke() · irreversible</text>
+
+<rect x="{lx + 18}" y="340" width="44" height="50" rx="0" fill="{INK}"/>
+<text x="{lx + 40}" y="370" text-anchor="middle" font-family="{FONT_MONO}" font-weight="600" font-size="13.5" fill="{BG}">11</text>
+<rect x="{lx + 70}" y="340" width="{lw - 88}" height="50" rx="0" fill="{INK}"/>
+<text x="{lx + 84}" y="361" font-family="{FONT_MONO}" font-weight="600" font-size="12" fill="{BG}">REVOKED · MASK = −∞</text>
+<text x="{lx + 84}" y="379" font-family="{FONT_MONO}" font-size="10.5" fill="#C8CDD5">hard-excluded before scoring · 0% leak</text>
+
+<!-- Bottom KPIs -->
+<line x1="{lx + 18}" y1="418" x2="{lx + lw - 18}" y2="418" stroke="{BORDER}" stroke-width="1.2"/>
+<text x="{lx + 20}" y="478" font-family="{FONT_DISPLAY}" font-weight="300" font-size="40" letter-spacing="-1" fill="{SAGE}">0%</text>
+<text x="{lx + 92}" y="460" font-family="{FONT_MONO}" font-weight="600" font-size="11" fill="{INK}">LEAKAGE</text>
+<text x="{lx + 92}" y="476" font-family="{FONT_SANS}" font-size="10.5" fill="{INK_SEC}">revoked &amp; swap</text>
+
+<line x1="{lx + 216}" y1="436" x2="{lx + 216}" y2="490" stroke="{BORDER}" stroke-width="1"/>
+
+<text x="{lx + 232}" y="478" font-family="{FONT_DISPLAY}" font-weight="300" font-size="36" letter-spacing="-1" fill="{BLUE}">100%</text>
+<text x="{lx + 334}" y="460" font-family="{FONT_MONO}" font-weight="600" font-size="11" fill="{INK}">ABSTAIN</text>
+<text x="{lx + 334}" y="476" font-family="{FONT_SANS}" font-size="10.5" fill="{INK_SEC}">64K OOD</text>
 """
-    return svg_shell("a05", "05", "Dual Abstention Gate & 2-Bit Revocation", "TIER-3 · 0% REVOKED LEAK", dur, ORANGE, body)
+
+    conn_ab = f"""
+<line x1="{lx + lw}" y1="204" x2="520" y2="204" stroke="{SAGE}" stroke-width="2.2" class="march" marker-end="url(#a05-arr-sage)"/>
+<line x1="{lx + lw}" y1="284" x2="520" y2="284" stroke="{BORDER_MID}" stroke-width="1.4" stroke-dasharray="4 4" marker-end="url(#a05-arr-muted)"/>
+"""
+
+    rx, ry, rw, rh = 528, 94, 708, 430
+    px0, py0 = 602.0, 120.0
+    pw, ph = 430.0, 344.0
+
+    def map_x(v: float) -> float:
+        return px0 + v * pw
+
+    def map_y(v: float) -> float:
+        return py0 + (1.0 - v) * ph
+
+    tau_rel = 0.18
+    tau_swap = 0.22
+
+    admit_pts = f"{map_x(0):.1f},{map_y(1):.1f} {map_x(1 - tau_swap):.1f},{map_y(1):.1f} {map_x(0):.1f},{map_y(tau_swap):.1f}"
+    swap_pts = (
+        f"{map_x(0):.1f},{map_y(tau_swap):.1f} "
+        f"{map_x(1 - tau_swap):.1f},{map_y(1):.1f} "
+        f"{map_x(1):.1f},{map_y(1):.1f} "
+        f"{map_x(1):.1f},{map_y(tau_rel):.1f} "
+        f"{map_x(0):.1f},{map_y(tau_rel):.1f}"
+    )
+    floor_pts = (
+        f"{map_x(0):.1f},{map_y(tau_rel):.1f} "
+        f"{map_x(1):.1f},{map_y(tau_rel):.1f} "
+        f"{map_x(1):.1f},{map_y(0):.1f} "
+        f"{map_x(0):.1f},{map_y(0):.1f}"
+    )
+
+    p1x, p1y = map_x(0.21), map_y(0.79)
+    p2x, p2y = map_x(0.51), map_y(0.54)
+    p3x, p3y = map_x(0.08), map_y(0.09)
+
+    ox, ow = 1068, 152
+
+    right_svg = f"""
+<text x="{rx}" y="80" font-family="{FONT_MONO}" font-weight="600" font-size="11.5" fill="{INK}" letter-spacing="1.0">(b) DUAL ABSTENTION DECISION PLANE</text>
+<text x="{rx + rw}" y="80" text-anchor="end" font-family="{FONT_MONO}" font-size="10.5" fill="{INK_SEC}">S(q) ≥ τ_rel ∧ Λ_swap ≥ τ</text>
+<rect x="{rx}" y="{ry}" width="{rw}" height="{rh}" rx="0" fill="{BG}" stroke="{BORDER_MID}" stroke-width="1.4"/>
+
+<!-- Shaded Decision Regions -->
+<polygon points="{admit_pts}" fill="{SAGE_BG}"/>
+<polygon points="{swap_pts}" fill="{ORANGE_BG}"/>
+<polygon points="{floor_pts}" fill="{SURFACE}"/>
+
+<!-- Gridlines at 0.5 -->
+<line x1="{map_x(0.5):.1f}" y1="{py0:.1f}" x2="{map_x(0.5):.1f}" y2="{py0 + ph:.1f}" stroke="{BORDER}" stroke-width="0.9" opacity="0.6"/>
+<line x1="{px0:.1f}" y1="{map_y(0.5):.1f}" x2="{px0 + pw:.1f}" y2="{map_y(0.5):.1f}" stroke="{BORDER}" stroke-width="0.9" opacity="0.6"/>
+
+<!-- Reference diagonal y = x -->
+<line x1="{map_x(0):.1f}" y1="{map_y(0):.1f}" x2="{map_x(1):.1f}" y2="{map_y(1):.1f}" stroke="{BORDER_MID}" stroke-width="1.1" stroke-dasharray="4 4"/>
+<text x="{map_x(0.76):.1f}" y="{map_y(0.66):.1f}" text-anchor="middle" font-family="{FONT_MONO}" font-size="9.5" fill="{INK_MUTED}" transform="rotate(-38.5 {map_x(0.76):.1f} {map_y(0.66):.1f})">S(q) = S(q_swap)</text>
+
+<!-- Boundary 1: Swap Margin Line -->
+<line x1="{map_x(0):.1f}" y1="{map_y(tau_swap):.1f}" x2="{map_x(1 - tau_swap):.1f}" y2="{map_y(1):.1f}" stroke="{ORANGE}" stroke-width="2.2"/>
+<text x="{map_x(0.36):.1f}" y="{map_y(0.62):.1f}" font-family="{FONT_MONO}" font-weight="600" font-size="10.5" fill="{ORANGE}" transform="rotate(-38.5 {map_x(0.36):.1f} {map_y(0.62):.1f})">Λ_swap = τ</text>
+
+<!-- Boundary 2: Relevance Floor -->
+<line x1="{map_x(0):.1f}" y1="{map_y(tau_rel):.1f}" x2="{map_x(1):.1f}" y2="{map_y(tau_rel):.1f}" stroke="{INK_SEC}" stroke-width="1.8" stroke-dasharray="6 4"/>
+<text x="{map_x(0.98):.1f}" y="{map_y(tau_rel) - 7:.1f}" text-anchor="end" font-family="{FONT_MONO}" font-weight="600" font-size="10" fill="{INK_SEC}">τ_rel = 0.18</text>
+
+<!-- Region Labels -->
+<text x="{map_x(0.04):.1f}" y="{map_y(0.93):.1f}" font-family="{FONT_MONO}" font-weight="600" font-size="11.5" fill="{SAGE}">ADMIT REGION</text>
+
+<text x="{map_x(0.96):.1f}" y="{map_y(0.32):.1f}" text-anchor="end" font-family="{FONT_MONO}" font-weight="600" font-size="11" fill="{ORANGE}">ABSTAIN · SWAP ZONE</text>
+<text x="{map_x(0.96):.1f}" y="{map_y(0.26):.1f}" text-anchor="end" font-family="{FONT_MONO}" font-size="10" fill="{INK_SEC}">entity swap collapses margin</text>
+
+<text x="{map_x(0.96):.1f}" y="{map_y(0.07):.1f}" text-anchor="end" font-family="{FONT_MONO}" font-size="10.5" fill="{INK_MUTED}">ABSTAIN · LOW EVIDENCE FLOOR</text>
+
+<!-- Plot Axes -->
+<rect x="{px0:.1f}" y="{py0:.1f}" width="{pw:.1f}" height="{ph:.1f}" rx="0" fill="none" stroke="{INK}" stroke-width="1.6"/>
+<text x="{map_x(0):.1f}" y="{py0 + ph + 16:.1f}" text-anchor="middle" font-family="{FONT_MONO}" font-size="10" fill="{INK_SEC}">0.0</text>
+<text x="{map_x(0.5):.1f}" y="{py0 + ph + 16:.1f}" text-anchor="middle" font-family="{FONT_MONO}" font-size="10" fill="{INK_SEC}">0.5</text>
+<text x="{map_x(1):.1f}" y="{py0 + ph + 16:.1f}" text-anchor="middle" font-family="{FONT_MONO}" font-size="10" fill="{INK_SEC}">1.0</text>
+<text x="{px0 + pw / 2:.1f}" y="{py0 + ph + 38:.1f}" text-anchor="middle" font-family="{FONT_MONO}" font-weight="600" font-size="11" fill="{INK}">Counterfactual Swap Score  S(q_swap)</text>
+
+<text x="{px0 - 8:.1f}" y="{map_y(0) + 4:.1f}" text-anchor="end" font-family="{FONT_MONO}" font-size="10" fill="{INK_SEC}">0.0</text>
+<text x="{px0 - 8:.1f}" y="{map_y(0.5) + 4:.1f}" text-anchor="end" font-family="{FONT_MONO}" font-size="10" fill="{INK_SEC}">0.5</text>
+<text x="{px0 - 8:.1f}" y="{map_y(1) + 4:.1f}" text-anchor="end" font-family="{FONT_MONO}" font-size="10" fill="{INK_SEC}">1.0</text>
+<text x="{px0 - 44:.1f}" y="{py0 + ph / 2:.1f}" text-anchor="middle" font-family="{FONT_MONO}" font-weight="600" font-size="11" fill="{INK}" transform="rotate(-90 {px0 - 44:.1f} {py0 + ph / 2:.1f})">Query Evidence Score  S(q)</text>
+
+<!-- PROBE 1: VALID MATCH ("Atlas") -->
+<line x1="{p1x:.1f}" y1="{p1y:.1f}" x2="{p1x:.1f}" y2="{map_y(0.21):.1f}" stroke="{SAGE}" stroke-width="1.4" stroke-dasharray="3 3" opacity="0.75"/>
+<rect x="{p1x - 11:.1f}" y="{p1y - 11:.1f}" width="22" height="22" rx="0" fill="none" stroke="{BLUE}" stroke-width="1.6" opacity="0.7">
+  <animate attributeName="opacity" values="0.7;0.1;0.9;0.1;0.7" keyTimes="0;0.25;0.5;0.75;1" dur="{dur:.1f}s" repeatCount="indefinite"/>
+</rect>
+<rect x="{p1x - 6:.1f}" y="{p1y - 6:.1f}" width="12" height="12" rx="0" fill="{BLUE}" stroke="{INK}" stroke-width="1.2"/>
+<text x="{p1x + 14:.1f}" y="{p1y - 4:.1f}" font-family="{FONT_MONO}" font-weight="600" font-size="10.5" fill="{BLUE}">"Atlas" match</text>
+<text x="{p1x + 14:.1f}" y="{p1y + 11:.1f}" font-family="{FONT_MONO}" font-size="9.5" fill="{SAGE}">Λ = +0.58 ≥ τ</text>
+
+<!-- Exit arrow to GPU RECALL -->
+<line x1="{p1x + 108:.1f}" y1="{p1y:.1f}" x2="{ox - 8}" y2="{p1y:.1f}" stroke="{SAGE}" stroke-width="2.2" class="march" marker-end="url(#a05-arr-sage)"/>
+
+<!-- PROBE 2: SWAPPED ENTITY ("Borealis") -->
+<rect x="{p2x - 11:.1f}" y="{p2y - 11:.1f}" width="22" height="22" rx="0" fill="none" stroke="{ORANGE}" stroke-width="1.6" opacity="0.2">
+  <animate attributeName="opacity" values="0.2;0.95;0.2;0.2" keyTimes="0;0.55;0.80;1" dur="{dur:.1f}s" repeatCount="indefinite"/>
+</rect>
+<rect x="{p2x - 6:.1f}" y="{p2y - 6:.1f}" width="12" height="12" rx="0" fill="{ORANGE}" stroke="{INK}" stroke-width="1.2"/>
+<text x="{p2x + 14:.1f}" y="{p2y - 4:.1f}" font-family="{FONT_MONO}" font-weight="600" font-size="10.5" fill="{ORANGE}">"Borealis" swap</text>
+<text x="{p2x + 14:.1f}" y="{p2y + 11:.1f}" font-family="{FONT_MONO}" font-size="9.5" fill="{INK_SEC}">Λ = +0.03 &lt; τ</text>
+
+<!-- PROBE 3: OOD / ABSENT -->
+<rect x="{p3x - 5:.1f}" y="{p3y - 5:.1f}" width="10" height="10" rx="0" fill="{INK_SEC}"/>
+<text x="{p3x + 14:.1f}" y="{p3y + 4:.1f}" font-family="{FONT_MONO}" font-size="10" fill="{INK_SEC}">OOD absent (0.09)</text>
+
+<!-- Output Terminals -->
+<rect x="{ox}" y="120" width="{ow}" height="122" rx="0" fill="{SAGE_BG}" stroke="{SAGE}" stroke-width="1.8">
+  <animate attributeName="fill" values="{SAGE_BG};#D8EFE3;{SAGE_BG};{SAGE_BG}" keyTimes="0;0.24;0.46;1" dur="{dur:.1f}s" repeatCount="indefinite"/>
+</rect>
+<text x="{ox + 12}" y="144" font-family="{FONT_MONO}" font-weight="600" font-size="11" fill="{SAGE}">GPU RECALL</text>
+<line x1="{ox + 12}" y1="154" x2="{ox + ow - 12}" y2="154" stroke="{SAGE}" stroke-width="1" opacity="0.4"/>
+<text x="{ox + 12}" y="176" font-family="{FONT_MONO}" font-weight="600" font-size="11" fill="{INK}">"Atlas" KV</text>
+<text x="{ox + 12}" y="194" font-family="{FONT_MONO}" font-size="10" fill="{INK_SEC}">1× Tier-D slot</text>
+<text x="{ox + 12}" y="214" font-family="{FONT_MONO}" font-size="10" fill="{SAGE}">ADMITTED ✓</text>
+
+<rect x="{ox}" y="264" width="{ow}" height="200" rx="0" fill="{SURFACE}" stroke="{BORDER_MID}" stroke-width="1.4" stroke-dasharray="5 4"/>
+<text x="{ox + 12}" y="290" font-family="{FONT_MONO}" font-weight="600" font-size="11" fill="{ORANGE}">ABSTAIN</text>
+<line x1="{ox + 12}" y1="300" x2="{ox + ow - 12}" y2="300" stroke="{BORDER}" stroke-width="1"/>
+<text x="{ox + 12}" y="324" font-family="{FONT_MONO}" font-size="10" fill="{INK_SEC}">No KV injected</text>
+<text x="{ox + 12}" y="344" font-family="{FONT_MONO}" font-size="10" fill="{INK_SEC}">Swap rejected</text>
+<text x="{ox + 12}" y="364" font-family="{FONT_MONO}" font-size="10" fill="{INK_SEC}">OOD rejected</text>
+<rect x="{ox + 12}" y="394" width="{ow - 24}" height="48" rx="0" fill="{BG}" stroke="{BORDER}" stroke-width="1"/>
+<text x="{ox + ow / 2:.1f}" y="416" text-anchor="middle" font-family="{FONT_MONO}" font-size="10" fill="{INK}">"Not specified"</text>
+<text x="{ox + ow / 2:.1f}" y="432" text-anchor="middle" font-family="{FONT_MONO}" font-size="9.5" fill="{SAGE}">0% LEAK</text>
+"""
+
+    body = left_svg + conn_ab + right_svg
+    return svg_shell("a05", "Dual Abstention Gate & 2-Bit Belief Filter", "TIER-3 · 2-BIT SIEVE & DUAL DECISION PLANE", dur, ORANGE, body)
 
 
 # ---------------------------------------------------------------------------
-# 06. Strict Total-O(1) Flat VRAM 4K -> 1M (Scene10FlatO11m)
+# Strict Total-O(1) Flat VRAM 4K -> 1M
 # ---------------------------------------------------------------------------
 
 def build_anim_06_flat_o1_1m() -> str:
@@ -522,7 +863,6 @@ def build_anim_06_flat_o1_1m() -> str:
     px0, pw = cx0 + 28, cw - 28
     ticks = [(0.0, "4K"), (0.25, "16K"), (0.5, "64K"), (0.75, "256K"), (1.0, "1M")]
 
-    # Grid lines
     grids = []
     for mib_v, lbl in [(16384, "16 GB"), (1024, "1 GB"), (64, "64 MB")]:
         gy = y_for_mib(mib_v)
@@ -533,7 +873,6 @@ def build_anim_06_flat_o1_1m() -> str:
             f'<text x="{cx0 - 16}" y="{gy + 5:.1f}" text-anchor="end" font-family="{FONT_MONO}" font-weight="{"600" if is_ceil else "400"}" font-size="14" fill="{ORANGE if is_ceil else INK_MUTED}">{lbl}</text>'
         )
 
-    # O(T) Full-KV curve
     fkv_pts = []
     for frac, _ in ticks:
         toks = 4096 * (256 ** frac)
@@ -583,102 +922,7 @@ def build_anim_06_flat_o1_1m() -> str:
 <text x="{cx0 + cw - 12}" y="{y_flat - 44:.1f}" text-anchor="end" font-family="{FONT_DISPLAY}" font-weight="300" font-size="68" letter-spacing="-1.5" fill="{BLUE}">Δ = 0 B</text>
 <text x="{W / 2:.1f}" y="532" text-anchor="middle" font-family="{FONT_SANS}" font-size="13.5" fill="{INK_SEC}">GPU KV VRAM stays strictly flat at 61.9 MiB (Qwen2.5-3B) from 4K to 1M tokens — 0 B growth.</text>
 """
-    return svg_shell("a06", "06", "Strict Total-O(1) VRAM Across 4K → 1M Tokens", "INV-4 · INV-5 · INV-6", dur, BLUE, body, extra_defs=extra_defs)
-
-
-# ---------------------------------------------------------------------------
-# 07. One-Command Retrofit CLI (Scene04OneCommand)
-# ---------------------------------------------------------------------------
-
-def build_anim_07_one_command() -> str:
-    dur = 6.5
-    tw, th = 1040, 344
-    tx, ty = (W - tw) / 2, 108
-    cmd_x, cmd_y = tx + 68, ty + 168
-    bar_x, bar_y, bar_w = cmd_x, ty + 250, 770
-
-    extra_defs = (
-        f'<clipPath id="a07-type-clip"><rect x="{cmd_x}" y="{cmd_y - 36}" width="880" height="52">'
-        f'<animate attributeName="width" values="880;880;880;140;880;880" keyTimes="0;0.42;0.44;0.45;0.84;1" dur="{dur:.1f}s" repeatCount="indefinite"/>'
-        f"</rect></clipPath>"
-    )
-
-    body = f"""
-<rect x="{tx:.1f}" y="{ty}" width="{tw}" height="{th}" rx="0" fill="{TERM_BG}" stroke="{INK}" stroke-width="2"/>
-<rect x="{tx:.1f}" y="{ty}" width="{tw}" height="36" rx="0" fill="{TERM_BAR}"/>
-<line x1="{tx:.1f}" y1="{ty + 36}" x2="{tx + tw:.1f}" y2="{ty + 36}" stroke="{TERM_BORDER}" stroke-width="1"/>
-<rect x="{tx + 18:.1f}" y="{ty + 13}" width="10" height="10" rx="0" fill="{TERM_BORDER}"/>
-<rect x="{tx + 36:.1f}" y="{ty + 13}" width="10" height="10" rx="0" fill="{TERM_BORDER}"/>
-<rect x="{tx + 54:.1f}" y="{ty + 13}" width="10" height="10" rx="0" fill="{TERM_BORDER}"/>
-<text x="{tx + tw - 18:.1f}" y="{ty + 23}" text-anchor="end" font-family="{FONT_MONO}" font-size="11" fill="{TERM_DIM}">noesis-halo · strict-o1</text>
-
-<text x="{cmd_x:.1f}" y="{cmd_y}" font-family="{FONT_MONO}" font-size="25.5" fill="{TERM_INK}" opacity="0.22" xml:space="preserve"><tspan fill="{BLUE}" font-weight="600">$</tspan><tspan> noesis-halo auto --model </tspan><tspan fill="#FFFFFF" font-weight="600">Qwen2.5-3B</tspan><tspan fill="{TERM_DIM}"> --mode strict-o1</tspan></text>
-<g clip-path="url(#a07-type-clip)">
-  <text x="{cmd_x:.1f}" y="{cmd_y}" font-family="{FONT_MONO}" font-size="25.5" fill="{TERM_INK}" xml:space="preserve"><tspan fill="{BLUE}" font-weight="600">$</tspan><tspan> noesis-halo auto --model </tspan><tspan fill="#FFFFFF" font-weight="600">Qwen2.5-3B</tspan><tspan fill="{TERM_DIM}"> --mode strict-o1</tspan></text>
-</g>
-
-<!-- Sliding block cursor -->
-<rect x="{cmd_x + 882:.1f}" y="{cmd_y - 22}" width="13" height="27" rx="0" fill="{SAGE}">
-  <animate attributeName="x" values="{cmd_x + 882:.1f};{cmd_x + 882:.1f};{cmd_x + 882:.1f};{cmd_x + 142:.1f};{cmd_x + 882:.1f};{cmd_x + 882:.1f}" keyTimes="0;0.42;0.44;0.45;0.84;1" dur="{dur:.1f}s" repeatCount="indefinite"/>
-  <animate attributeName="fill" values="{SAGE};{SAGE};{BLUE};{BLUE};{SAGE};{SAGE}" keyTimes="0;0.43;0.45;0.86;0.88;1" dur="{dur:.1f}s" repeatCount="indefinite"/>
-  <animate attributeName="opacity" values="1;0;1;1;1;0;1" keyTimes="0;0.18;0.34;0.45;0.84;0.92;1" dur="{dur:.1f}s" repeatCount="indefinite"/>
-</rect>
-
-<rect x="{bar_x:.1f}" y="{bar_y}" width="{bar_w}" height="8" rx="0" fill="{TERM_BORDER}"/>
-<rect x="{bar_x:.1f}" y="{bar_y}" width="{bar_w}" height="8" rx="0" fill="{SAGE}">
-  <animate attributeName="width" values="{bar_w};{bar_w};0;0;{bar_w};{bar_w}" keyTimes="0;0.42;0.45;0.58;0.88;1" dur="{dur:.1f}s" repeatCount="indefinite"/>
-  <animate attributeName="fill" values="{SAGE};{SAGE};{BLUE};{BLUE};{SAGE};{SAGE}" keyTimes="0;0.42;0.45;0.86;0.88;1" dur="{dur:.1f}s" repeatCount="indefinite"/>
-</rect>
-<text x="{tx + tw - 68:.1f}" y="{bar_y + 9}" text-anchor="end" font-family="{FONT_MONO}" font-weight="600" font-size="18" fill="{SAGE}" opacity="1">
-  READY
-  <animate attributeName="opacity" values="1;1;0.25;0.25;1;1" keyTimes="0;0.42;0.46;0.84;0.90;1" dur="{dur:.1f}s" repeatCount="indefinite"/>
-</text>
-<text x="{cmd_x:.1f}" y="{bar_y + 42}" font-family="{FONT_MONO}" font-size="12" fill="{TERM_DIM}">→ 0-bit base weights preserved · WikiText-2 Gist trained (~3s) · SafeTensors merged</text>
-
-<text x="{W / 2:.1f}" y="528" text-anchor="middle" font-family="{FONT_SANS}" font-size="13.5" fill="{INK_SEC}">One CLI command retrofits any pretrained Hugging Face LLM into Strict Total-O(1) mode.</text>
-"""
-    return svg_shell("a07", "07", "One-Command Strict O(1) Retrofit", "CLI · ZERO RETRAINING", dur, SAGE, body, extra_defs=extra_defs)
-
-
-# ---------------------------------------------------------------------------
-# 08. WikiText-2 Perplexity Preserved (Scene11PplIntact)
-# ---------------------------------------------------------------------------
-
-def build_anim_08_ppl_intact() -> str:
-    dur = 6.5
-    y_base = 428.0
-    max_h = 276.0
-    ppl_nh, ppl_sw = 0.045, 3.449
-    h_sw = max_h
-    h_nh = max(4.0, max_h * (ppl_nh / ppl_sw))
-    col_w = 220.0
-    x_left, x_right = 300.0, 760.0
-
-    body = f"""
-<rect x="{x_left}" y="{y_base - h_sw:.1f}" width="{col_w}" height="{h_sw:.1f}" rx="0" fill="{ORANGE_BG}" stroke="{ORANGE}" stroke-width="1.2" stroke-dasharray="5 4" opacity="0.40"/>
-<rect x="{x_left}" y="{y_base - h_sw:.1f}" width="{col_w}" height="{h_sw:.1f}" rx="0" fill="{ORANGE_BG}" stroke="{ORANGE}" stroke-width="2.4">
-  <animate attributeName="height" values="{h_sw:.1f};{h_sw:.1f};12;{h_sw:.1f};{h_sw:.1f}" keyTimes="0;0.42;0.46;0.78;1" dur="{dur:.1f}s" repeatCount="indefinite"/>
-  <animate attributeName="y" values="{y_base - h_sw:.1f};{y_base - h_sw:.1f};{y_base - 12:.1f};{y_base - h_sw:.1f};{y_base - h_sw:.1f}" keyTimes="0;0.42;0.46;0.78;1" dur="{dur:.1f}s" repeatCount="indefinite"/>
-</rect>
-<rect x="{x_left}" y="{y_base - h_sw:.1f}" width="{col_w}" height="8" rx="0" fill="{ORANGE}">
-  <animate attributeName="y" values="{y_base - h_sw:.1f};{y_base - h_sw:.1f};{y_base - 12:.1f};{y_base - h_sw:.1f};{y_base - h_sw:.1f}" keyTimes="0;0.42;0.46;0.78;1" dur="{dur:.1f}s" repeatCount="indefinite"/>
-</rect>
-<text x="{x_left + col_w / 2:.1f}" y="{y_base - h_sw - 18:.1f}" text-anchor="middle" font-family="{FONT_MONO}" font-weight="600" font-size="38" fill="{ORANGE}">+3.45%</text>
-<text x="{x_left + col_w / 2:.1f}" y="{y_base + 34:.1f}" text-anchor="middle" font-family="{FONT_MONO}" font-size="15" fill="{INK_MUTED}" letter-spacing="1.5">SLIDING WINDOW</text>
-
-<rect x="{x_right}" y="{y_base - h_nh:.1f}" width="{col_w}" height="{h_nh:.1f}" rx="0" fill="{SAGE}"/>
-<text x="{x_right + col_w / 2:.1f}" y="{y_base - h_nh - 26:.1f}" text-anchor="middle" font-family="{FONT_MONO}" font-weight="600" font-size="44" fill="{SAGE}">
-  +0.045%
-  <animate attributeName="opacity" values="1;1;0.45;1;1" keyTimes="0;0.42;0.54;0.82;1" dur="{dur:.1f}s" repeatCount="indefinite"/>
-</text>
-<text x="{x_right + col_w / 2:.1f}" y="{y_base - h_nh - 78:.1f}" text-anchor="middle" font-family="{FONT_MONO}" font-size="13" fill="{INK_SEC}">76× LOWER PPL DRIFT</text>
-<text x="{x_right + col_w / 2:.1f}" y="{y_base + 34:.1f}" text-anchor="middle" font-family="{FONT_MONO}" font-weight="600" font-size="15" fill="{INK}" letter-spacing="1.5">NOESIS-HALO v2</text>
-
-<line x1="168" y1="{y_base:.1f}" x2="1112" y2="{y_base:.1f}" stroke="{INK}" stroke-width="2.2"/>
-<text x="152" y="{y_base + 5:.1f}" text-anchor="end" font-family="{FONT_MONO}" font-size="14" fill="{INK_MUTED}">0%</text>
-<text x="{W / 2:.1f}" y="530" text-anchor="middle" font-family="{FONT_SANS}" font-size="13.5" fill="{INK_SEC}">WikiText-2 PPL drift at T=4,096 (Qwen2.5-3B): +0.045% (+0.028% on 30B INT4) vs +3.45% Sliding Window.</text>
-"""
-    return svg_shell("a08", "08", "WikiText-2 Perplexity Preserved", "TRUE 76:1 PROPORTIONAL SCALE", dur, SAGE, body)
+    return svg_shell("a06", "Strict Total-O(1) VRAM Across 4K → 1M Tokens", "INV-4 · INV-5 · INV-6", dur, BLUE, body, extra_defs=extra_defs)
 
 
 def _find_browser() -> Path:
@@ -720,8 +964,8 @@ body {{ margin: 20px; background: #F0F0F0; font-family: 'Cascadia Mono', Consola
                 "--headless=new",
                 "--disable-gpu",
                 "--hide-scrollbars",
-                "--virtual-time-budget=3800",
-                "--window-size=2040,1920",
+                "--virtual-time-budget=4200",
+                "--window-size=2040,1480",
                 "--force-device-scale-factor=1",
                 f"--screenshot={out_png}",
                 hp.as_uri(),
@@ -733,8 +977,8 @@ body {{ margin: 20px; background: #F0F0F0; font-family: 'Cascadia Mono', Consola
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Generate technical animated SVGs for Noesis-Halo README (no logo).")
-    ap.add_argument("--qa-out", type=Path, default=None, help="Optional path to render a 2x4 visual QA contact sheet PNG.")
+    ap = argparse.ArgumentParser(description="Generate 6 technical animated SVGs for Noesis-Halo README (no logo, no numbered badges).")
+    ap.add_argument("--qa-out", type=Path, default=None, help="Optional path to render a 2x3 visual QA contact sheet PNG.")
     args = ap.parse_args()
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -745,8 +989,6 @@ def main() -> int:
         ("anim_04_tier_d_bypass.svg", build_anim_04_tier_d_bypass),
         ("anim_05_abstention_gate.svg", build_anim_05_abstention_gate),
         ("anim_06_flat_o1_1m.svg", build_anim_06_flat_o1_1m),
-        ("anim_07_one_command.svg", build_anim_07_one_command),
-        ("anim_08_ppl_intact.svg", build_anim_08_ppl_intact),
     ]
     paths: list[Path] = []
     for fname, fn in specs:

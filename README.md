@@ -256,8 +256,6 @@ g++ -std=c++17 -O2 -Wall -Wextra -Werror \
 
 ## 7. Quickstart & CLI
 
-![One-Command Strict O(1) Retrofit (Animated)](docs/assets/anim_07_one_command.svg)
-
 ### Installation
 ```bash
 git clone https://github.com/Altena-Works/Noesis-Halo.git
@@ -369,7 +367,7 @@ Noesis-Halo/
     ├── verify_gate5_3_muse_glimmer_30b.py # 30B INT4 real-weights audit & OOC Gist integration
     ├── verify_llm_jp_42_8b_thinking_v2.py # 8B Thinking model (Harmony ThinkingGuard) verification
     ├── plot_summary_overview_v2.py      # Single-page executive summary figure generator
-    ├── build_readme_animated_svgs.py    # 8 GitHub-native animated scene SVG generator
+    ├── build_readme_animated_svgs.py    # 6 GitHub-native technical animated SVG generator
     ├── plot_architecture_v2.py          # Architecture diagram generator
     ├── plot_muse_glimmer_30b_benchmark.py # 30B INT4 v2 benchmark comparison figure generator
     ├── plot_v2_vs_v1_baseline.py        # Baseline / v1 / v2 comprehensive comparison figure generator
@@ -381,8 +379,6 @@ Noesis-Halo/
 ## 9. Verification Summary (Standard LLM / v1 / v2)
 
 All evaluations below were measured on a single 16 GB GPU (RTX 5070 Ti), directly comparing **Noesis-Halo v2** (single locked configuration `W=1024, S=4, K=512`, abstention gate always ON) against **standard LLMs (`Full-KV` O(T) / `Sliding Window K=0`) and v1**.
-
-![WikiText-2 Perplexity Preserved (Animated)](docs/assets/anim_08_ppl_intact.svg)
 
 ![Noesis-Halo Baseline / v1 / v2 Comprehensive Comparison](docs/assets/comparison_baseline_v1_v2.png)
 
