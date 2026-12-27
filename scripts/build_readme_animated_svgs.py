@@ -112,7 +112,6 @@ def build_anim_01_zero_bit_lock() -> str:
     ]
 
     band_svg = []
-    scan_x0 = vx + vw - 118
     for lbl, desc, by, bh, is_tap in bands:
         stroke = BLUE if is_tap else BORDER
         fill = BLUE_BG if is_tap else BG
@@ -130,25 +129,15 @@ def build_anim_01_zero_bit_lock() -> str:
             tx = vx + vw - 184 + ci * 13
             ty = by + 9
             th = bh - 18
-            base_col = SAGE if ci in (4, 5) else BORDER_MID
-            t_hit = (0.10 + (ci / 11.0) * 0.65) % 1.0
-            t_pre = max(0.01, t_hit - 0.04)
-            t_post = min(0.98, t_hit + 0.08)
             band_svg.append(
-                f'<rect x="{tx}" y="{ty}" width="9" height="{th}" rx="0" fill="{base_col}">'
-                f'<animate attributeName="fill" values="{BORDER_MID};{BORDER_MID};{SAGE};{BORDER_MID};{BORDER_MID}" '
-                f'keyTimes="0;{t_pre:.3f};{t_hit:.3f};{t_post:.3f};1" dur="{dur:.1f}s" repeatCount="indefinite"/>'
-                f"</rect>"
+                f'<rect x="{tx}" y="{ty}" width="9" height="{th}" rx="0" fill="{BORDER_MID}"/>'
             )
 
     seal_strip = f"""
 <rect x="{vx + 16}" y="376" width="{vw - 32}" height="40" rx="0" fill="{SAGE_BG}" stroke="{SAGE}" stroke-width="1.2"/>
 <text x="{vx + 28}" y="400" font-family="{FONT_MONO}" font-weight="600" font-size="11.5" fill="{SAGE}">SHA-256 LOCKED</text>
 <text x="{vx + 164}" y="400" font-family="{FONT_MONO}" font-size="11" fill="{INK_SEC}">338 / 338 tensors immutable · 0 LoRA · 0 monkey-patch</text>
-<text x="{vx + vw - 28}" y="400" text-anchor="end" font-family="{FONT_MONO}" font-weight="600" font-size="11" fill="{SAGE}">
-  MATCH
-  <animate attributeName="opacity" values="1;0.45;0.45;1;1" keyTimes="0;0.15;0.68;0.78;1" dur="{dur:.1f}s" repeatCount="indefinite"/>
-</text>
+<text x="{vx + vw - 28}" y="400" text-anchor="end" font-family="{FONT_MONO}" font-weight="600" font-size="11" fill="{SAGE}">MATCH</text>
 """
 
     bx_wall = 754
@@ -171,8 +160,6 @@ def build_anim_01_zero_bit_lock() -> str:
             f'<text x="{sx + sw - 28}" y="{gy + 13}" text-anchor="end" font-family="{FONT_MONO}" font-size="10" fill="{INK_MUTED}">{gshape}</text>'
         )
 
-    extra_defs = f'<clipPath id="a01-vault-clip"><rect x="{vx + 2}" y="{vy + 2}" width="{vw - 4}" height="{vh - 4}"/></clipPath>'
-
     body = f"""
 <text x="{vx}" y="82" font-family="{FONT_MONO}" font-weight="600" font-size="11.5" fill="{INK}" letter-spacing="1.2">FROZEN PRETRAINED BACKBONE</text>
 <text x="{vx + vw}" y="82" text-anchor="end" font-family="{FONT_MONO}" font-size="11" fill="{SAGE}" letter-spacing="0.8">READ-ONLY WEIGHT VAULT</text>
@@ -185,17 +172,6 @@ def build_anim_01_zero_bit_lock() -> str:
 <rect x="{vx}" y="{vy}" width="{vw}" height="{vh}" rx="0" fill="{SURFACE}" stroke="{INK}" stroke-width="2.0"/>
 {''.join(band_svg)}
 {seal_strip}
-
-<!-- Sweeping SHA-256 verification scanline -->
-<g clip-path="url(#a01-vault-clip)">
-  <rect x="{scan_x0 - 16}" y="{vy}" width="32" height="{vh}" fill="{SAGE}" opacity="0.14">
-    <animate attributeName="x" values="{scan_x0 - 16};{vx + vw + 10};{vx - 40};{scan_x0 - 16}" keyTimes="0;0.24;0.25;1" dur="{dur:.1f}s" repeatCount="indefinite"/>
-  </rect>
-  <line x1="{scan_x0}" y1="{vy}" x2="{scan_x0}" y2="{vy + vh}" stroke="{SAGE}" stroke-width="1.8" opacity="0.82">
-    <animate attributeName="x1" values="{scan_x0};{vx + vw + 26};{vx - 24};{scan_x0}" keyTimes="0;0.24;0.25;1" dur="{dur:.1f}s" repeatCount="indefinite"/>
-    <animate attributeName="x2" values="{scan_x0};{vx + vw + 26};{vx - 24};{scan_x0}" keyTimes="0;0.24;0.25;1" dur="{dur:.1f}s" repeatCount="indefinite"/>
-  </line>
-</g>
 
 <!-- Vertical Read-Only Boundary Wall -->
 <line x1="{bx_wall}" y1="{vy}" x2="{bx_wall}" y2="{vy + vh}" stroke="{BORDER_MID}" stroke-width="1.5" stroke-dasharray="5 5"/>
@@ -265,7 +241,7 @@ def build_anim_01_zero_bit_lock() -> str:
 <text x="1014" y="492" font-family="{FONT_MONO}" font-weight="600" font-size="11" fill="{INK}">MODEL CODE EDITS</text>
 <text x="1014" y="508" font-family="{FONT_SANS}" font-size="11" fill="{INK_SEC}">hooks &amp; Cache API only</text>
 """
-    return svg_shell("a01", "Zero-Bit Frozen Backbone Lock", "INV-1 · INV-2 · INV-3", dur, SAGE, body, extra_defs=extra_defs)
+    return svg_shell("a01", "Zero-Bit Frozen Backbone Lock", "INV-1 · INV-2 · INV-3", dur, SAGE, body)
 
 
 # ---------------------------------------------------------------------------
@@ -919,7 +895,7 @@ def build_anim_06_flat_o1_1m() -> str:
 <line x1="{cx0}" y1="{cy0 + ch}" x2="{cx0 + cw}" y2="{cy0 + ch}" stroke="{INK}" stroke-width="1.8"/>
 {''.join(x_labels)}
 <text x="{cx0 + cw + 14}" y="{y_flat + 5:.1f}" font-family="{FONT_MONO}" font-weight="600" font-size="16" fill="{BLUE}">61.9 MiB</text>
-<text x="{cx0 + cw - 12}" y="{y_flat - 44:.1f}" text-anchor="end" font-family="{FONT_DISPLAY}" font-weight="300" font-size="68" letter-spacing="-1.5" fill="{BLUE}">Δ = 0 B</text>
+<text x="{cx0 + cw - 12}" y="{y_flat - 38:.1f}" text-anchor="end" font-family="{FONT_DISPLAY}" font-weight="300" font-size="52" letter-spacing="-1.0" fill="{BLUE}">Δ = 0 B</text>
 <text x="{W / 2:.1f}" y="532" text-anchor="middle" font-family="{FONT_SANS}" font-size="13.5" fill="{INK_SEC}">GPU KV VRAM stays strictly flat at 61.9 MiB (Qwen2.5-3B) from 4K to 1M tokens — 0 B growth.</text>
 """
     return svg_shell("a06", "Strict Total-O(1) VRAM Across 4K → 1M Tokens", "INV-4 · INV-5 · INV-6", dur, BLUE, body, extra_defs=extra_defs)
