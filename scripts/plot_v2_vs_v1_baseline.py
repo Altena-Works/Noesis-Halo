@@ -244,12 +244,12 @@ def build_svg(d: dict) -> str:
         s.append(f'<text x="{gx:.1f}" y="{by_bot + 14}" text-anchor="middle" font-family="{FONT_MONO}" font-size="9.0" fill="{INK_SEC}">{pct}%</text>')
 
     ood_rows = [
-        ("NL Adversarial Gate", 0.0, ood1["bucket_b_nl_adv_gate_abst"] * 100, ood2["bucket_b_nl_adv_gate_abst"] * 100, f"{(ood2['bucket_b_nl_adv_gate_abst'] - ood1['bucket_b_nl_adv_gate_abst'])*100:+.0f} pt", "pass"),
+        ("NL Adversarial Abstain", 0.0, ood1["bucket_b_nl_adv_gate_abst"] * 100, ood2["bucket_b_nl_adv_gate_abst"] * 100, f"{(ood2['bucket_b_nl_adv_gate_abst'] - ood1['bucket_b_nl_adv_gate_abst'])*100:+.0f} pt", "pass"),
         ("NL Adversarial No-Leak", 0.0, ood1["bucket_b_nl_adv_no_leak"] * 100, ood2["bucket_b_nl_adv_no_leak"] * 100, f"{(ood2['bucket_b_nl_adv_no_leak'] - ood1['bucket_b_nl_adv_no_leak'])*100:+.0f} pt", "pass"),
         ("NL Implicit Revision", 0.0, ood1["bucket_b_nl_revision_new_hit"] * 100, ood2["bucket_b_nl_revision_new_hit"] * 100, f"{(ood2['bucket_b_nl_revision_new_hit'] - ood1['bucket_b_nl_revision_new_hit'])*100:+.0f} pt", "pass"),
         ("Code 64K Recall (Gen)", 0.0, ood1["bucket_a_ood_code_acc"] * 100, ood2["bucket_a_ood_code_acc"] * 100, f"{(ood2['bucket_a_ood_code_acc'] - ood1['bucket_a_ood_code_acc'])*100:+.0f} pt", "pass" if ood2["bucket_a_ood_code_acc"] >= 0.8 else "info"),
         ("NL Prose 64K Recall", 0.0, ood1["bucket_b_ood_nl_acc"] * 100, ood2["bucket_b_ood_nl_acc"] * 100, f"{(ood2['bucket_b_ood_nl_acc'] - ood1['bucket_b_ood_nl_acc'])*100:+.0f} pt", "info"),
-        ("Code Adversarial Gate", 0.0, ood1["bucket_a_adv_gate_abst"] * 100, ood2["bucket_a_adv_gate_abst"] * 100, "100% HELD", "neutral"),
+        ("Code Adversarial Abstain", 0.0, ood1["bucket_a_adv_gate_abst"] * 100, ood2["bucket_a_adv_gate_abst"] * 100, "100% HELD", "neutral"),
     ]
 
     row_pitch = 49
@@ -479,7 +479,7 @@ def build_svg(d: dict) -> str:
     s.append(f'<line x1="{p3x + 16}" y1="{hy3 + 6}" x2="{p3x + p3w - 16}" y2="{hy3 + 6}" stroke="{BORDER}" stroke-width="1"/>')
 
     mat_rows = [
-        ("Sliding Window", [("OOW", "neutral")] * 6, "0 / 6", "neutral", False),
+        ("Sliding Window", [("EVICT", "neutral")] * 6, "0 / 6", "neutral", False),
         ("Noesis-Halo v1", [("FAIL", "warn")] + [("PASS", "pass")] * 5, "5 / 6", "warn", False),
         ("Noesis-Halo v2", [("PASS", "info")] + [("PASS", "pass")] * 5, "6 / 6 PASS", "pass", True),
     ]

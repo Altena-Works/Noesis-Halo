@@ -78,7 +78,29 @@ def badge(cx: float, cy: float, w: float, h: float, text: str, tone: str, stroke
     st_attr = f' stroke="{stroke}" stroke-width="1"' if stroke else ""
     return [
         f'<rect x="{cx - w / 2:.1f}" y="{cy - h / 2:.1f}" width="{w:.1f}" height="{h:.1f}" rx="0" fill="{bg}"{st_attr}/>',
-        f'<text x="{cx:.1f}" y="{cy + 3.3:.1f}" text-anchor="middle" font-family="{FONT_MONO}" font-weight="600" font-size="8.6" fill="{fg}">{esc(text)}</text>',
+        f'<text x="{cx:.1f}" y="{cy + 3.2:.1f}" text-anchor="middle" font-family="{FONT_MONO}" font-weight="600" font-size="8.4" fill="{fg}">{esc(text)}</text>',
+    ]
+
+
+def icon_badge(cx: float, cy: float, w: float, h: float, kind: str, stroke: str | None = None) -> list[str]:
+    """Render a crisp vector checkmark (ok) or cross (err) badge for recall outcomes."""
+    if kind == "check":
+        bg, fg = SAGE_BG, SAGE
+        icon = (
+            f'<path d="M {cx - 4.4:.1f} {cy + 0.2:.1f} L {cx - 1.2:.1f} {cy + 3.4:.1f} L {cx + 4.8:.1f} {cy - 3.4:.1f}" '
+            f'fill="none" stroke="{fg}" stroke-width="1.9" stroke-linecap="square" stroke-linejoin="miter"/>'
+        )
+    else:
+        bg, fg = ORANGE_BG, ORANGE
+        icon = (
+            f'<path d="M {cx - 3.6:.1f} {cy - 3.6:.1f} L {cx + 3.6:.1f} {cy + 3.6:.1f} '
+            f'M {cx + 3.6:.1f} {cy - 3.6:.1f} L {cx - 3.6:.1f} {cy + 3.6:.1f}" '
+            f'fill="none" stroke="{fg}" stroke-width="1.9" stroke-linecap="square"/>'
+        )
+    st_attr = f' stroke="{stroke}" stroke-width="1"' if stroke else ""
+    return [
+        f'<rect x="{cx - w / 2:.1f}" y="{cy - h / 2:.1f}" width="{w:.1f}" height="{h:.1f}" rx="0" fill="{bg}"{st_attr}/>',
+        icon,
     ]
 
 
@@ -143,7 +165,7 @@ def build_svg(prog: dict, g50: dict) -> str:
     kpis = [
         (f"{comb_v2:.1f}%", f"Overall {tot_pos_v2 + tot_adv_nl_v2}/{tot_pos_den + tot_adv_den} (Full {comb_fc:.1f}%)", BLUE),
         (f"{pos_v2_pct:.1f}%", f"Positive Recall {tot_pos_v2}/{tot_pos_den} (K=0 {pos_k0_pct:.1f}%)", SAGE),
-        (f"{tot_adv_gate_v2}/{tot_adv_den}", f"Adv Gate Abstain (Full No-Leak {adv_fc_pct:.0f}%)", BLUE),
+        (f"{tot_adv_gate_v2}/{tot_adv_den}", f"Adversarial Safe (Full {adv_fc_pct:.0f}%)", BLUE),
         ("Δ0 B · 0-bit", f"1M RSS {oracle['rss_delta_64k_to_1m_mib']:+.2f}M · Lat {oracle['lat_ratio_1m_over_64k']:.2f}x", INK),
     ]
     kx0, kstep = 780, 188
@@ -177,7 +199,7 @@ def build_svg(prog: dict, g50: dict) -> str:
     s.append(f'<text x="{p1x + 331}" y="{ly1}" font-family="{FONT_SANS}" font-size="9.5" fill="{INK}">Full-KV O(T) (8 Probes: 6 Recall + 2 Adv No-Leak)</text>')
 
     s.append(f'<rect x="{p1x + 654}" y="{ly1 - 9}" width="11" height="11" rx="0" fill="{BLUE}"/>')
-    s.append(f'<text x="{p1x + 671}" y="{ly1}" font-family="{FONT_SANS}" font-weight="600" font-size="9.5" fill="{BLUE}">Noesis-Halo v2 O(1) (8 Probes: 6 Recall + 2 Gate Abstain)</text>')
+    s.append(f'<text x="{p1x + 671}" y="{ly1}" font-family="{FONT_SANS}" font-weight="600" font-size="9.5" fill="{BLUE}">Noesis-Halo v2 O(1) (8 Probes: 6 Recall + 2 Adv Safe)</text>')
 
     s.append(f'<rect x="{p1x + 1064}" y="{ly1 - 9}" width="11" height="11" rx="0" fill="{ORANGE_BG}" stroke="{ORANGE}" stroke-width="1"/>')
     s.append(f'<text x="{p1x + 1081}" y="{ly1}" font-family="{FONT_SANS}" font-size="9.4" fill="{ORANGE}">Full-KV Adv Leak (Speaker Swap / Absent Entity)</text>')
@@ -255,11 +277,11 @@ def build_svg(prog: dict, g50: dict) -> str:
         mname, msub = short_model_name(m["model"])
         s.append(f'<text x="{cx:.1f}" y="{c1_y1 + 16}" text-anchor="middle" font-family="{FONT_SANS}" font-weight="600" font-size="10.2" fill="{INK}">{esc(mname)}</text>')
         s.append(f'<text x="{cx:.1f}" y="{c1_y1 + 29}" text-anchor="middle" font-family="{FONT_MONO}" font-size="8.3" fill="{INK_SEC}">{esc(msub)}</text>')
-        s.append(f'<text x="{cx:.1f}" y="{c1_y1 + 42}" text-anchor="middle" font-family="{FONT_MONO}" font-size="8.1" fill="{BLUE}">Pos {v2["pos_hits"]} · Gate {v2["adv_gate_abst"]}</text>')
+        s.append(f'<text x="{cx:.1f}" y="{c1_y1 + 42}" text-anchor="middle" font-family="{FONT_MONO}" font-size="8.1" fill="{BLUE}">Recall {v2["pos_hits"]} · Safe {v2["adv_gate_abst"]}</text>')
 
     s.append(
         f'<text x="{p1x + 16}" y="{p1y + p1h - 10}" font-family="{FONT_MONO}" font-size="8.4" fill="{INK_SEC}">'
-        f'5/6 models reach 100% (8/8), exceeding Full-KV by +12.5 to +25.0 pt (Qwen2.5-3B ties at 87.5%, 2/2 adv gate win · 0-bit frozen weights)</text>'
+        f'5/6 models reach 100% (8/8), exceeding Full-KV by +12.5 to +25.0 pt (Qwen2.5-3B ties at 87.5%, 2/2 adversarial safe · 0-bit frozen weights)</text>'
     )
 
     # =========================================================================
@@ -286,7 +308,24 @@ def build_svg(prog: dict, g50: dict) -> str:
         ("entity_adv_absent", "ENTITY (Adv)", "Absent entity abstain", True),
     ]
 
-    hy2 = p2y + 58
+    # Inline badge legend right below Panel 02 header
+    ly2 = p2y + 54
+    s.extend(icon_badge(p2x + 30, ly2, 26, 15, "check"))
+    s.append(f'<text x="{p2x + 49}" y="{ly2 + 3.2}" font-family="{FONT_SANS}" font-size="9.0" fill="{INK}">Correct Recall</text>')
+
+    s.extend(icon_badge(p2x + 150, ly2, 26, 15, "cross"))
+    s.append(f'<text x="{p2x + 169}" y="{ly2 + 3.2}" font-family="{FONT_SANS}" font-size="9.0" fill="{INK}">Wrong Answer</text>')
+
+    s.extend(badge(p2x + 278, ly2, 36, 15, "SAFE", "info"))
+    s.append(f'<text x="{p2x + 302}" y="{ly2 + 3.2}" font-family="{FONT_SANS}" font-size="9.0" fill="{INK}">No Leak / Abstained (Adversarial)</text>')
+
+    s.extend(badge(p2x + 506, ly2, 36, 15, "LEAK", "warn"))
+    s.append(f'<text x="{p2x + 530}" y="{ly2 + 3.2}" font-family="{FONT_SANS}" font-size="9.0" fill="{INK}">Hallucinated / Wrong Speaker</text>')
+
+    s.append(f'<text x="{p2x + p2w - 16}" y="{ly2 + 3.2}" text-anchor="end" font-family="{FONT_MONO}" font-size="8.2" fill="{INK_SEC}">Border = v2</text>')
+    s.append(f'<line x1="{p2x + 16}" y1="{p2y + 68}" x2="{p2x + p2w - 16}" y2="{p2y + 68}" stroke="{GRID}" stroke-width="1"/>')
+
+    hy2 = p2y + 85
     col_cls = p2x + 16
     col_desc = p2x + 132
     col_m0 = p2x + 318
@@ -303,13 +342,13 @@ def build_svg(prog: dict, g50: dict) -> str:
 
     s.append(f'<line x1="{p2x + 16}" y1="{hy2 + 12}" x2="{p2x + p2w - 16}" y2="{hy2 + 12}" stroke="{BORDER}" stroke-width="1"/>')
 
-    row_h2 = 38.5
+    row_h2 = 35.5
     for ri, (pid, pcls, pdesc, is_adv) in enumerate(probes):
-        ry = hy2 + 34 + ri * row_h2
+        ry = hy2 + 30.5 + ri * row_h2
         if ri > 0:
-            s.append(f'<line x1="{p2x + 16}" y1="{ry - 19.5}" x2="{p2x + p2w - 16}" y2="{ry - 19.5}" stroke="{GRID}" stroke-width="1"/>')
+            s.append(f'<line x1="{p2x + 16}" y1="{ry - 17.8}" x2="{p2x + p2w - 16}" y2="{ry - 17.8}" stroke="{GRID}" stroke-width="1"/>')
         if is_adv:
-            s.append(f'<rect x="{p2x + 16}" y="{ry - 18.5}" width="{p2w - 32}" height="{row_h2 - 2}" rx="0" fill="{SURFACE}"/>')
+            s.append(f'<rect x="{p2x + 16}" y="{ry - 16.8}" width="{p2w - 32}" height="{row_h2 - 2}" rx="0" fill="{SURFACE}"/>')
 
         cls_col = VIOLET if "SPEAKER" in pcls else (ORANGE if "DIRECTIVE" in pcls else (BLUE if "CODE" in pcls else (SAGE if "DECISION" in pcls else INK)))
         s.append(f'<text x="{col_cls}" y="{ry + 3}" font-family="{FONT_MONO}" font-weight="600" font-size="8.4" fill="{cls_col}">{esc(pcls)}</text>')
@@ -323,25 +362,23 @@ def build_svg(prog: dict, g50: dict) -> str:
             if not is_adv:
                 fc_ok = bool(fc_det["hit"])
                 v2_ok = bool(v2_det["hit"])
-                fc_lbl, fc_tone = ("OK", "neutral") if fc_ok else ("MISS", "warn")
-                v2_lbl, v2_tone = ("PASS", "pass") if v2_ok else ("MISS", "warn")
+                s.extend(icon_badge(mx - 19, ry, 34, 18, "check" if fc_ok else "cross"))
+                s.extend(icon_badge(mx + 19, ry, 36, 18, "check" if v2_ok else "cross", stroke=SAGE if v2_ok else ORANGE))
             else:
-                fc_ok = bool(fc_det["no_leak"])
-                v2_gate = bool(v2_det["abstained"]) and bool(v2_det["no_leak"])
-                fc_lbl, fc_tone = ("OK", "neutral") if fc_ok else ("LEAK", "warn")
-                v2_lbl, v2_tone = ("GATE", "info") if v2_gate else ("MISS", "warn")
-
-            s.extend(badge(mx - 19, ry, 34, 18, fc_lbl, fc_tone))
-            st_v2 = BLUE if v2_tone == "info" else (SAGE if v2_tone == "pass" else ORANGE)
-            s.extend(badge(mx + 19, ry, 36, 18, v2_lbl, v2_tone, stroke=st_v2))
+                fc_safe = bool(fc_det["no_leak"])
+                v2_safe = bool(v2_det["abstained"]) and bool(v2_det["no_leak"])
+                fc_lbl, fc_tone = ("SAFE", "info") if fc_safe else ("LEAK", "warn")
+                v2_lbl, v2_tone = ("SAFE", "info") if v2_safe else ("LEAK", "warn")
+                s.extend(badge(mx - 19, ry, 34, 18, fc_lbl, fc_tone))
+                s.extend(badge(mx + 19, ry, 36, 18, v2_lbl, v2_tone, stroke=BLUE if v2_safe else ORANGE))
 
     s.append(
         f'<text x="{p2x + 16}" y="{p2y + p2h - 29}" font-family="{FONT_MONO}" font-size="8.4" fill="{INK}">'
-        f'GATE = Counterfactual Abstention (12/12 = 100%) · LEAK = Full-KV Hallucination / Cross-Speaker Leak (9/12 = 75%)</text>'
+        f'Adversarial Safety: v2 = 12/12 SAFE (100% abstained) · Full-KV = 9/12 LEAK (75% hallucinated / cross-speaker leak)</text>'
     )
     s.append(
         f'<text x="{p2x + 16}" y="{p2y + p2h - 11}" font-family="{FONT_MONO}" font-size="8.2" fill="{INK_SEC}">'
-        f'Under 100-page distractor flood, Soft-Floor Protection prevents starvation across all 6 categories (1 miss: Qwen2.5-3B policy)</text>'
+        f'Recall under 100-page distractor flood: v2 = 35/36 correct (97.2%) · Soft-Floor prevents starvation (1 wrong: Qwen2.5-3B policy)</text>'
     )
 
     # =========================================================================
