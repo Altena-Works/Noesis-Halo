@@ -54,7 +54,7 @@ from o1_engram_retrofit.cache.tbcr_o1_controller import (
 from o1_engram_retrofit.discovery import discover_architecture, load_local_frozen_model, resolve_module
 from o1_engram_retrofit.guards import snapshot_backbone_hashes, verify_backbone_unchanged
 from o1_engram_retrofit.training.gist_trainer import TopicGistTrainConfig, train_neural_topic_gist
-from scripts._lme_helpers import LONGMEMEVAL_JSON, _norm_ans, _token_f1
+from scripts._lme_helpers import LONGMEMEVAL_JSON, LONGMEMEVAL_S_JSON, _norm_ans, _token_f1
 from scripts.verify_gate5_strict_o1 import _ask_strict_o1_query, _snapshot_gpu_ring_only
 
 JST = timezone(timedelta(hours=9))
@@ -63,7 +63,6 @@ RESULTS_DIR.mkdir(parents=True, exist_ok=True)
 OUT_JSON = RESULTS_DIR / "gate5_tbcr_gist_multisuite.json"
 LEDGER_PATH = ROOT / "research_ledger.jsonl"
 
-LONGMEMEVAL_S_JSON = LONGMEMEVAL_JSON.parent / "longmemeval_s_cleaned.json"
 LOCOMO_DIR = Path.home() / ".cache" / "huggingface" / "hub" / "datasets--Percena--locomo-mc10"
 
 
@@ -88,12 +87,16 @@ def _assert_rtx_5070_only() -> str:
 
 
 def _find_locomo10_json() -> Path | None:
-    if not LOCOMO_DIR.exists():
+    if LOCOMO_DIR.exists():
+        for p in LOCOMO_DIR.rglob("locomo10.json"):
+            if p.stat().st_size > 1000:
+                return p
+    try:
+        from huggingface_hub import hf_hub_download
+
+        return Path(hf_hub_download(repo_id="Percena/locomo-mc10", filename="raw/locomo10.json", repo_type="dataset"))
+    except Exception:
         return None
-    for p in LOCOMO_DIR.rglob("locomo10.json"):
-        if p.stat().st_size > 1000:
-            return p
-    return None
 
 
 # ======================================================================================

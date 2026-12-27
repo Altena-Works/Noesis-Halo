@@ -4,16 +4,22 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-LONGMEMEVAL_JSON = (
-    Path.home()
-    / ".cache"
-    / "huggingface"
-    / "hub"
-    / "datasets--xiaowu0162--longmemeval-cleaned"
-    / "snapshots"
-    / "98d7416c24c778c2fee6e6f3006e7a073259d48f"
-    / "longmemeval_oracle.json"
-)
+def resolve_longmemeval_file(filename: str = "longmemeval_oracle.json") -> Path:
+    hub_dir = Path.home() / ".cache" / "huggingface" / "hub" / "datasets--xiaowu0162--longmemeval-cleaned" / "snapshots"
+    if hub_dir.is_dir():
+        for cand in sorted(hub_dir.rglob(filename)):
+            if cand.is_file() and cand.stat().st_size > 1000:
+                return cand
+    try:
+        from huggingface_hub import hf_hub_download
+
+        return Path(hf_hub_download(repo_id="xiaowu0162/longmemeval-cleaned", filename=filename, repo_type="dataset"))
+    except Exception:
+        return hub_dir / "98d7416c24c778c2fee6e6f3006e7a073259d48f" / filename
+
+
+LONGMEMEVAL_JSON = resolve_longmemeval_file("longmemeval_oracle.json")
+LONGMEMEVAL_S_JSON = resolve_longmemeval_file("longmemeval_s_cleaned.json")
 
 
 def _norm_ans(s: str) -> str:
