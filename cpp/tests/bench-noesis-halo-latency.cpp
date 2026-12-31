@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: LicenseRef-MITNC-1.0
+// SPDX-License-Identifier: MIT
 // Copyright (c) 2026 Altena Works
 // bench-noesis-halo-latency.cpp — Native C++17 Host Latency Microbenchmark (4K -> 1M tokens)
 // Measures per-1K-token host ingestion (INT8 quant + RoPE coarsening + Dict + Gist)

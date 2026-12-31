@@ -373,7 +373,7 @@ def _load_openfrontier_non_claude_sequences(
     n_train: int = 32,
     n_val: int = 8,
 ) -> tuple[torch.Tensor, torch.Tensor]:
-    """Loads strictly non-Anthropic/non-Claude rows from OpenFrontier-10K (MITNC-1.0 clean)."""
+    """Loads strictly non-Anthropic/non-Claude rows from OpenFrontier-10K."""
     import json
 
     preferred = (
@@ -389,7 +389,7 @@ def _load_openfrontier_non_claude_sequences(
     for r in rows:
         m = str(r.get("model", "")).lower()
         if "anthropic" in m or "claude" in m:
-            raise ValueError(f"MITNC-1.0 violation: found Anthropic/Claude row in {jsonl_path}: {m}")
+            raise ValueError(f"Unexpected Anthropic/Claude row in {jsonl_path}: {m}")
 
     by_dom: dict[str, list[dict[str, Any]]] = {d: [] for d in preferred}
     other: list[dict[str, Any]] = []
@@ -650,7 +650,7 @@ def train_neural_topic_gist_ooc(
 
     meta: dict[str, Any] = {
         "train_corpus": (
-            "wikitext-2-raw-v1:train + OpenFrontier-10K(non-Claude gemini-4-neon ONLY, MITNC-1.0 clean)"
+            "wikitext-2-raw-v1:train + OpenFrontier-10K(non-Claude gemini-4-neon ONLY)"
             if use_of else "wikitext-2-raw-v1:train"
         ),
         "jlens_affine_enabled": bool(use_jlens and j_evals is not None),

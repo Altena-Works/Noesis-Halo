@@ -192,7 +192,7 @@
 <rect x="1102" y="726" width="3" height="94" rx="0" fill="#6A5A9E"/>
 <text x="1115" y="746" font-family="'Helvetica Neue', Arial, 'Segoe UI', sans-serif" font-weight="600" font-size="11.1" fill="#1A1A1A">Standalone Retrofit Bundle</text>
 <text x="1115" y="764.0" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="9.0" fill="#4E5560">0-bit unchanged upstream SafeTensors shards</text>
-<text x="1115" y="780.5" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="9.0" fill="#4E5560">noesis_halo.safetensors + adapter config (MITNC-1.0)</text>
+<text x="1115" y="780.5" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="9.0" fill="#4E5560">noesis_halo.safetensors + adapter config (MIT)</text>
 <text x="1115" y="797.0" font-family="'Consolas', 'Cascadia Mono', 'Courier New', monospace" font-size="9.0" fill="#4E5560">Atomic os.replace + SHA-256 integrity verification</text>
 <rect x="1102" y="834" width="406" height="96" rx="0" fill="#F6F7F9" stroke="#8C939D" stroke-width="1"/>
 <rect x="1102" y="834" width="3" height="96" rx="0" fill="#2E7D63"/>

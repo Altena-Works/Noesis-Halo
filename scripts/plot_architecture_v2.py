@@ -378,7 +378,7 @@ def build_svg() -> str:
         "Standalone Retrofit Bundle",
         [
             "0-bit unchanged upstream SafeTensors shards",
-            "noesis_halo.safetensors + adapter config (MITNC-1.0)",
+            "noesis_halo.safetensors + adapter config (MIT)",
             "Atomic os.replace + SHA-256 integrity verification",
         ],
         fill=BG, stroke=RULE_DARK, accent=PLUM, line_h=16.5,

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: LicenseRef-MITNC-1.0
+// SPDX-License-Identifier: MIT
 // Copyright (c) 2026 Altena Works
 // Fused CPU (OpenMP/SIMD) & CUDA kernels for Noesis-Halo PyTorch runtime:
 //   - Bit-exact 0-bit frozen backbone dequantizers (fractional_q4, int4_affine, int8_symmetric)

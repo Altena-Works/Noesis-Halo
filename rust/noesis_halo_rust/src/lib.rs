@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: LicenseRef-MITNC-1.0
+// SPDX-License-Identifier: MIT
 // Copyright (c) 2026 Altena Works
 // Pure-std Rust native hot-path kernels for Noesis-Halo (zero external crates, C ABI):
 //   1. Bit-exact FNV-1a + SplitMix64 hashing (`nh_hash_u64_bytes`, `nh_hash_ngram_u64`)

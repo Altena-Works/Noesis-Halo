@@ -1,10 +1,10 @@
 Noesis-Halo
-Copyright (c) 2026 Altena Works
+Copyright (c) 2026-2027 Altena Works
 
 This repository (source code, architecture specifications, benchmarks,
 documentation, and neural topic-gist integration utilities authored by
-Altena Works) is licensed under the MIT + NO CLAUDE License (MITNC-1.0),
-SPDX-License-Identifier: LicenseRef-MITNC-1.0. See LICENSE for full terms.
+Altena Works) is licensed under the MIT License (SPDX-License-Identifier: MIT).
+See LICENSE for full terms.
 
 Third-Party Models & Ecosystem Notices:
 - Noesis-Halo retrofits third-party pretrained language models (such as
@@ -14,6 +14,6 @@ Third-Party Models & Ecosystem Notices:
   licenses and usage policies.
 - The standalone C++17 core in cpp/ is designed to integrate with
   Altena-Works/llama.cpp-noesis (a fork of ggml-org/llama.cpp). Altena Works'
-  additions and derivative repository are licensed under MITNC-1.0, while all
-  unmodified upstream llama.cpp code retains its original MIT license and
+  additions and derivative repository are licensed under the MIT License, while
+  all unmodified upstream llama.cpp code retains its original MIT license and
   copyright notices.

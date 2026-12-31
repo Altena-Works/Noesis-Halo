@@ -5,7 +5,7 @@
   <img alt="Python 3.10+" src="https://img.shields.io/badge/Python-3.10%2B-35505B?style=for-the-badge&labelColor=182D36&logo=python&logoColor=white">
   <img alt="C++17 Zero-Dep" src="https://img.shields.io/badge/C%2B%2B17-Zero--Dep-35505B?style=for-the-badge&labelColor=182D36&logo=cplusplus&logoColor=white">
   <img alt="Memory Strict Total-O(1)" src="https://img.shields.io/badge/Memory-Strict_Total--O(1)-35505B?style=for-the-badge&labelColor=182D36">
-  <a href="LICENSE"><img alt="License MITNC-1.0" src="https://img.shields.io/badge/License-MITNC--1.0-35505B?style=for-the-badge&labelColor=182D36"></a>
+  <a href="LICENSE"><img alt="License MIT" src="https://img.shields.io/badge/License-MIT-35505B?style=for-the-badge&labelColor=182D36"></a>
   <a href="docs/technical_report_ja.md"><img alt="Docs Technical Report" src="https://img.shields.io/badge/Docs-Technical_Report-35505B?style=for-the-badge&labelColor=182D36&logo=readthedocs&logoColor=white"></a>
   <a href="https://huggingface.co/4ltena/Muse-Glimmer-1.5-30B-INT4-noesis-halo-v2"><img alt="Hugging Face 30B INT4 v2" src="https://img.shields.io/badge/Hugging_Face-30B_INT4_v2-35505B?style=for-the-badge&labelColor=182D36&logo=huggingface&logoColor=white"></a>
 </p>
@@ -304,9 +304,9 @@ runtime.reset()
 Noesis-Halo/
 ├── README.md                            # English README
 ├── README_ja.md                         # 日本語 README（本ファイル）
-├── LICENSE                              # MIT + NO CLAUDE License (MITNC-1.0)
+├── LICENSE                              # MIT License
 ├── NOTICE                               # サードパーティモデル & エコシステム表記
-├── pyproject.toml                       # Python パッケージ定義 (LicenseRef-MITNC-1.0)
+├── pyproject.toml                       # Python パッケージ定義 (MIT)
 ├── o1_retrofit.py                       # CLI エントリポイントラッパー
 ├── cpp/
 │   ├── CMakeLists.txt                   # 共有ライブラリ (`noesis_halo_core`) & C++ テストビルド
@@ -427,8 +427,7 @@ Noesis-Halo/
 
 ## License
 
-**MIT + NO CLAUDE License (`MITNC-1.0`)** — `SPDX-License-Identifier: LicenseRef-MITNC-1.0` (source-available, not OSI Open Source).
+**MIT License (`MIT`)** — `SPDX-License-Identifier: MIT`。
 
-- Copyright (c) 2026 Altena Works. Full verbatim terms in [`LICENSE`](LICENSE); third-party model and ecosystem notices in [`NOTICE`](NOTICE).
-- Commercial use, modification, redistribution, and sublicensing are permitted free of charge for all non-Excluded parties; all rights (including text-and-data-mining rights under EU Directive 2019/790 Art. 4(3) and equivalent laws worldwide) are reserved against Excluded Parties as defined in Section 2 of [`LICENSE`](LICENSE).
-- Retrofitted third-party pretrained checkpoints (such as [`4ltena/Muse-Glimmer-1.5-30B-INT4-noesis-halo-v2`](https://huggingface.co/4ltena/Muse-Glimmer-1.5-30B-INT4-noesis-halo-v2)) preserve all upstream backbone licenses intact.
+- Copyright (c) 2026-2027 Altena Works。条文全文は [`LICENSE`](LICENSE)、サードパーティモデル・エコシステム帰属表記は [`NOTICE`](NOTICE) を参照してください。
+- Retrofitted third-party pretrained checkpoints（[`4ltena/Muse-Glimmer-1.5-30B-INT4-noesis-halo-v2`](https://huggingface.co/4ltena/Muse-Glimmer-1.5-30B-INT4-noesis-halo-v2) 等）は上流バックボーンのライセンスをそのまま保持します。

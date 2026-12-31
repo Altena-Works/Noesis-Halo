@@ -6,7 +6,7 @@
 **著者**: Altena Works  
 **対象リポジトリ**: [`Altena-Works/Noesis-Halo`](https://github.com/Altena-Works/Noesis-Halo)（v1 アーカイブ: [`tag/v1`](https://github.com/Altena-Works/Noesis-Halo/tree/v1)） / [`Altena-Works/llama.cpp-noesis`](https://github.com/Altena-Works/llama.cpp-noesis)  
 **対象モデルバンドル**: [`4ltena/Muse-Glimmer-1.5-30B-INT4-noesis-halo-v2`](https://huggingface.co/4ltena/Muse-Glimmer-1.5-30B-INT4-noesis-halo-v2)（v1: [`4ltena/Muse-Glimmer-1.5-30B-INT4-noesis-halo`](https://huggingface.co/4ltena/Muse-Glimmer-1.5-30B-INT4-noesis-halo)）  
-**ライセンス**: MIT + NO CLAUDE License (`MITNC-1.0` / `LicenseRef-MITNC-1.0`、上流ベース重みは `Apache-2.0` 等を無改変保持)
+**ライセンス**: MIT License (`MIT`、上流ベース重みは `Apache-2.0` 等を無改変保持)
 
 ---
 
@@ -207,8 +207,8 @@ PyTorch 参照実装と数理・不変条件を同期した外部依存ゼロの
 
 ## ライセンスと配布先
 
-- **コード・仕様書・C++17 コア**: [`Altena-Works/Noesis-Halo`](https://github.com/Altena-Works/Noesis-Halo) — `MITNC-1.0` (`LicenseRef-MITNC-1.0`)
-- **C++ / GGUF 推論エンジン**: [`Altena-Works/llama.cpp-noesis`](https://github.com/Altena-Works/llama.cpp-noesis) — `MITNC-1.0` (`LicenseRef-MITNC-1.0`、上流 `llama.cpp` コードは原 `MIT` 保持)
+- **コード・仕様書・C++17 コア**: [`Altena-Works/Noesis-Halo`](https://github.com/Altena-Works/Noesis-Halo) — `MIT`
+- **C++ / GGUF 推論エンジン**: [`Altena-Works/llama.cpp-noesis`](https://github.com/Altena-Works/llama.cpp-noesis) — `MIT`（上流 `llama.cpp` コードは原 `MIT` 保持）
 - **30B INT4 Retrofit バンドル（v2 最新）**: [`4ltena/Muse-Glimmer-1.5-30B-INT4-noesis-halo-v2`](https://huggingface.co/4ltena/Muse-Glimmer-1.5-30B-INT4-noesis-halo-v2)（v1: [`4ltena/Muse-Glimmer-1.5-30B-INT4-noesis-halo`](https://huggingface.co/4ltena/Muse-Glimmer-1.5-30B-INT4-noesis-halo)、上流 30B 重みは 0-bit 無改変・`Apache-2.0` および `USAGE_POLICY.md` 保持） · [`Q4_K GGUF (14.61 GiB)`](https://huggingface.co/4ltena/Muse-Glimmer-1.5-30B-INT4-noesis-halo-v2-GGUF)
 
 ---

@@ -6,7 +6,7 @@
 **Author**: Altena Works  
 **Target Repositories**: [`Altena-Works/Noesis-Halo`](https://github.com/Altena-Works/Noesis-Halo) (v1 archive: [`tag/v1`](https://github.com/Altena-Works/Noesis-Halo/tree/v1)) / [`Altena-Works/llama.cpp-noesis`](https://github.com/Altena-Works/llama.cpp-noesis)  
 **Target Model Bundles**: [`4ltena/Muse-Glimmer-1.5-30B-INT4-noesis-halo-v2`](https://huggingface.co/4ltena/Muse-Glimmer-1.5-30B-INT4-noesis-halo-v2) (v1: [`4ltena/Muse-Glimmer-1.5-30B-INT4-noesis-halo`](https://huggingface.co/4ltena/Muse-Glimmer-1.5-30B-INT4-noesis-halo))  
-**License**: MIT + NO CLAUDE License (`MITNC-1.0` / `LicenseRef-MITNC-1.0`; upstream base weights remain 0-bit unchanged under `Apache-2.0` etc.)
+**License**: MIT License (`MIT`; upstream base weights remain 0-bit unchanged under `Apache-2.0` etc.)
 
 ---
 
@@ -207,8 +207,8 @@ A zero-dependency C++17 core synchronized with the PyTorch reference math and ha
 
 ## Licensing & Distribution
 
-- **Code, Specifications & C++17 Core**: [`Altena-Works/Noesis-Halo`](https://github.com/Altena-Works/Noesis-Halo) — `MITNC-1.0` (`LicenseRef-MITNC-1.0`)
-- **C++ / GGUF Inference Engine**: [`Altena-Works/llama.cpp-noesis`](https://github.com/Altena-Works/llama.cpp-noesis) — `MITNC-1.0` (`LicenseRef-MITNC-1.0`; upstream `llama.cpp` files retain original `MIT`)
+- **Code, Specifications & C++17 Core**: [`Altena-Works/Noesis-Halo`](https://github.com/Altena-Works/Noesis-Halo) — `MIT`
+- **C++ / GGUF Inference Engine**: [`Altena-Works/llama.cpp-noesis`](https://github.com/Altena-Works/llama.cpp-noesis) — `MIT` (upstream `llama.cpp` files retain original `MIT`)
 - **30B INT4 Retrofit Bundle (v2 Latest)**: [`4ltena/Muse-Glimmer-1.5-30B-INT4-noesis-halo-v2`](https://huggingface.co/4ltena/Muse-Glimmer-1.5-30B-INT4-noesis-halo-v2) (v1: [`4ltena/Muse-Glimmer-1.5-30B-INT4-noesis-halo`](https://huggingface.co/4ltena/Muse-Glimmer-1.5-30B-INT4-noesis-halo); upstream 30B weights remain 0-bit unchanged under `Apache-2.0` and `USAGE_POLICY.md`) · [`Q4_K GGUF (14.61 GiB)`](https://huggingface.co/4ltena/Muse-Glimmer-1.5-30B-INT4-noesis-halo-v2-GGUF)
 
 ---
